@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.venv/
+# Raw Entrata responses contain resident PII. Only sanitized snapshots are committed.
+data/**/raw/

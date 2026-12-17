@@ -1,0 +1,75 @@
+{
+  "log": [
+    {
+      "at": "2026-12-17T00:00:00+00:00",
+      "count": 5,
+      "endpoint": "(earlier tests and comp pull, before this ledger)",
+      "params": {},
+      "status": 200
+    },
+    {
+      "at": "2026-12-17T16:01:56+00:00",
+      "endpoint": "avm/rent/long-term",
+      "params": {
+        "address": "6709 Riverine Dr, Charlotte, NC 28216",
+        "bathrooms": 2.5,
+        "bedrooms": 3,
+        "compCount": 25,
+        "propertyType": "Townhouse",
+        "squareFootage": 1500
+      },
+      "status": 200
+    },
+    {
+      "at": "2026-12-17T16:01:57+00:00",
+      "endpoint": "avm/rent/long-term",
+      "params": {
+        "address": "6709 Riverine Dr, Charlotte, NC 28216",
+        "bathrooms": 2.5,
+        "bedrooms": 3,
+        "compCount": 25,
+        "propertyType": "Townhouse",
+        "squareFootage": 1925
+      },
+      "status": 200
+    },
+    {
+      "at": "2026-12-17T16:01:58+00:00",
+      "endpoint": "avm/rent/long-term",
+      "params": {
+        "address": "6709 Riverine Dr, Charlotte, NC 28216",
+        "bathrooms": 2.5,
+        "bedrooms": 4,
+        "compCount": 25,
+        "propertyType": "Townhouse",
+        "squareFootage": 1925
+      },
+      "status": 200
+    },
+    {
+      "at": "2026-12-17T16:01:58+00:00",
+      "endpoint": "listings/rental/long-term",
+      "params": {
+        "address": "6709 Riverine Dr, Charlotte, NC 28216",
+        "limit": 500,
+        "propertyType": "Townhouse|Single Family",
+        "radius": 3.0,
+        "status": "Active"
+      },
+      "status": 200
+    },
+    {
+      "at": "2026-12-17T16:01:59+00:00",
+      "endpoint": "markets",
+      "params": {
+        "dataType": "Rental",
+        "historyRange": 12,
+        "zipCode": "28216"
+      },
+      "status": 200
+    }
+  ],
+  "months": {
+    "2026-12": 10
+  }
+}

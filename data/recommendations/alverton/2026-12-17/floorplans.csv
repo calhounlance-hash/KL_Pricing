@@ -1,0 +1,4 @@
+floorplan,units,leased_units,available_units,market_rent,comp_rent,avm_rent,comps_used,current_base,current_concession_weeks,current_effective,demand_adj_pct,dom_adj_pct,target_effective,recommended_base,recommended_concession_weeks,recommended_effective
+Whitley,10,1,9,1972.24,1914.79,2110,60,2125.0,8.67,1770.7,-0.0048,-0.02,1859.23,2125.0,6.5,1859.38
+Royston Loft,21,1,20,2216.39,2227.7,2190,62,2289.0,8.67,1907.35,-0.008,-0.02,2002.72,2289.0,6.5,2002.88
+Royston,29,0,29,2343.7,2275.44,2900,22,2399.0,8.67,1999.01,-0.0324,-0.01,2098.96,2399.0,6.5,2099.12

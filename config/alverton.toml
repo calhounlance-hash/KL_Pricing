@@ -1,0 +1,35 @@
+# Alverton Townhomes: new BTR townhome community in lease-up.
+[property]
+key = "alverton"
+name = "Alverton Townhomes"
+entrata_property_id = 100176428
+address = "6709 Riverine Dr, Charlotte, NC 28216"
+zip = "28216"
+total_units = 60
+segment = "BTR"
+year_built = 2026
+rentcast_property_type = "Townhouse"
+stage = "auto"              # auto | lease_up | stabilized
+
+[floorplans.Whitley]
+bedrooms = 3
+bathrooms = 2.5
+sqft = 1500
+garage = true
+
+[floorplans."Royston Loft"]
+bedrooms = 3
+bathrooms = 2.5
+sqft = 1925
+loft = true
+garage = true
+
+[floorplans.Royston]
+bedrooms = 4
+bathrooms = 2.5
+sqft = 1925
+garage = true
+
+[leaseup]
+# 60 units; ~8 a month stabilizes in about 7 to 8 months. Placeholder until LC sets it.
+target_leases_per_month = 8.0
