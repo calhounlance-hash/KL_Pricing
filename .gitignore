@@ -5,3 +5,6 @@ __pycache__/
 .venv/
 # Raw Entrata responses contain resident PII. Only sanitized snapshots are committed.
 data/**/raw/
+
+# Built web page holds pricing data; not committed while the repo is public (pending LC).
+docs/site/

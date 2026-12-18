@@ -37,7 +37,13 @@ def main(argv: list[str] | None = None) -> None:
             s.add_argument("--offline-rentcast", action="store_true", help="never call RentCast; use cache only")
             s.add_argument("--force-rentcast", action="store_true", help="refresh RentCast even if cache is fresh")
             s.add_argument("--skip-rentcast", action="store_true")
+    s = sub.add_parser("site", help="build the static web page (docs/site) from the latest recommendations")
+    s.add_argument("properties", nargs="+")
     args = ap.parse_args(argv)
+    if args.cmd == "site":
+        from .site import build_site
+        print(f"Site: {build_site(args.properties)}")
+        return
     cfg = load_config(args.property)
     if args.cmd in ("pull", "nightly"):
         snap = pull_entrata(cfg)
@@ -46,6 +52,9 @@ def main(argv: list[str] | None = None) -> None:
             print("RentCast:", json.dumps(pull_rentcast(cfg, force=args.force_rentcast, offline=args.offline_rentcast)))
     if args.cmd in ("recommend", "nightly"):
         print(f"Recommendation: {run_recommend(args.property)}")
+    if args.cmd == "nightly":
+        from .site import build_site
+        print(f"Site: {build_site([args.property])}")
 
 
 if __name__ == "__main__":
