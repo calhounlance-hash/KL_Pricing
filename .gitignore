@@ -13,3 +13,6 @@ docs/site/
 data/entrata/greenway_townes/
 data/comp_surveys/greenway_townes/
 data/recommendations/greenway_townes/
+
+# Traffic history (Entrata getLeads, PII already stripped) stays off the public repo for every property.
+data/entrata_leads/

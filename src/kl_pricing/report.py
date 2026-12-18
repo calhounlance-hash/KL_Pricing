@@ -52,11 +52,36 @@ def render_markdown(rec: dict) -> str:
                              f"| {c.status} | {c.days_on_market if c.days_on_market is not None else ''} "
                              f"| {c.distance_mi if c.distance_mi is not None else ''} | {_money(c.rent)} "
                              f"| {_money(a.adjusted_rent)} |")
-        grid = [g for g in p.term_grid if g["premium_pct"] or g["term_months"] == 12]
-        if grid:
-            lines += ["", "Lease terms priced away from base:", ""]
-            lines += [f"- {g['term_months']} mo (ends {g['expires']}): {_money(g['rent'])}"
-                      + (f" ({g['notes']})" if g["notes"] else "") for g in grid]
+        if p.term_grid:
+            lines += ["", "Lease terms by move-in date (base rent; * = term to promote):", "",
+                      "| Move-in | " + " | ".join(f"{t} mo" for t in sorted({g['term_months'] for g in p.term_grid})) + " |",
+                      "|---|" + "---|" * len({g['term_months'] for g in p.term_grid})]
+            by_mi: dict = {}
+            for g in p.term_grid:
+                by_mi.setdefault(g["move_in"], []).append(g)
+            for mi, gs in by_mi.items():
+                lines.append(f"| {mi} | " + " | ".join(f"{_money(g['rent'])}{'*' if g['promote'] else ''}"
+                                                       f" (ends {g['expires_month']})" for g in gs) + " |")
+    ep = rec.get("expiration_profile") or []
+    if ep:
+        sea = rec["seasonality"]
+        lines += ["", "## Lease expirations by month", "",
+                  f"Share of {rec['total_units']} units whose lease ends in each month (signed + pending + "
+                  f"projected lease-up + month-to-month spread) vs the cap. Seasonal demand index: "
+                  f"{sea['own_weight']:.0%} own traffic ({sea['own_months']} months), rest US lease-start pattern.", "",
+                  "| Month | Signed | Pending | Projected | Total | Share | Cap | Demand idx |", "|---|---|---|---|---|---|---|---|"]
+        for r in ep:
+            lines.append(f"| {r['month']} | {r['signed']:g} | {r['pending']:g} | {r['projected_leaseup']:g} | {r['total']:g} "
+                         f"| {r['share']:.1%}{' over' if r['over_cap'] else ''} | {r['cap']:.0%} | {r['demand_index']:.2f} |")
+    ren = rec.get("renewals") or []
+    if ren:
+        lines += ["", "## Renewal offers", "",
+                  "| Unit | Plan | Lease end | Offer by | Current | Market | Rec. 12 mo | Increase | Retention | Promote | Notes |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|"]
+        for r in ren:
+            lines.append(f"| {r['unit_number']} | {r['floorplan']} | {r['lease_end'] or 'MTM'} | {r['offer_by']} "
+                         f"| {_money(r['current_rent'])} | {_money(r['market_rent'])} | {_money(r['rec_rent_12'])} "
+                         f"| {r['rec_increase_pct']:+.1%} | {r['expected_retention']:.0%} | {r['promote_term']} mo | {r['notes']} |")
     lines += ["", "Data: Entrata (own data) and RentCast public listings and AVM. No nonpublic competitor data.", ""]
     return "\n".join(lines)
 
@@ -68,6 +93,9 @@ def write_outputs(cfg: Config, rec: dict, data_dir: Path = DATA_DIR) -> Path:
     _csv(out / "floorplans.csv", plans)
     _csv(out / "units.csv", rec["units"])
     _csv(out / "term_grid.csv", [{"floorplan": p.floorplan, **g} for p in rec["plans"] for g in p.term_grid])
+    _csv(out / "expiration_profile.csv", rec.get("expiration_profile") or [])
+    _csv(out / "renewals.csv", rec.get("renewals") or [])
+    _csv(out / "leaseup_projection.csv", rec.get("leaseup_projection") or [])
     _csv(out / "comps.csv", [{"floorplan": p.floorplan, **a.row()} for p in rec["plans"] for a in p.market.comps])
     # Comp-set summary for the pricing page: leveling of each comp-set plan to each subject plan.
     adj_rows = []

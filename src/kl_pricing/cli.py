@@ -7,7 +7,7 @@ from datetime import date
 from pathlib import Path
 
 from .config import DATA_DIR, load_config
-from .pull import latest_snapshot, load_rentcast, pull_entrata, pull_rentcast
+from .pull import latest_snapshot, load_leads, load_rentcast, pull_entrata, pull_leads, pull_rentcast
 from .recommend import recommend
 from .report import write_outputs
 
@@ -21,7 +21,7 @@ def run_recommend(key: str, as_of: date | None = None, data_dir: Path = DATA_DIR
     snap = latest_snapshot(cfg, data_dir)
     today = as_of or date.fromisoformat(snap.name)
     rec = recommend(cfg, _load(snap, "units"), _load(snap, "leases"), _load(snap, "specials"),
-                    load_rentcast(cfg, data_dir), today)
+                    load_rentcast(cfg, data_dir), today, leads=load_leads(cfg, data_dir))
     return write_outputs(cfg, rec, data_dir)
 
 
@@ -48,6 +48,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.cmd in ("pull", "nightly"):
         snap = pull_entrata(cfg)
         print(f"Entrata snapshot: {snap}")
+        print("Entrata traffic:", json.dumps(pull_leads(cfg)))
         if not args.skip_rentcast:
             print("RentCast:", json.dumps(pull_rentcast(cfg, force=args.force_rentcast, offline=args.offline_rentcast)))
     if args.cmd in ("recommend", "nightly"):

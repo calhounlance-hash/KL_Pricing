@@ -67,7 +67,25 @@ API keys are never in code: the cloud environment's proxy injects them for `apis
 3. **Two levers.** Base (face) rent and concession (weeks free) are recommended separately.
    `concession_first` holds face rent and solves for weeks free, burning concessions off before raising
    base; `base_first` moves base first. Base moves are capped per run.
-4. **Lease expirations** price the term grid: terms that would land in a month already over
-   `max_share_per_month` get a premium, short terms carry a premium per month.
+4. **Seasonality.** A demand index by month (US lease-start shape, blended with the property's own Entrata
+   guest-card history once it has 12+ months) nudges new-lease rent for move-ins in the next 45 days
+   (`[seasonality]`).
+5. **Lease terms and expirations** (`src/kl_pricing/expirations.py`, `[expirations]`). Each offered term
+   (9/12/15/18/24) is priced off the 12-month rent for move-ins now, +30 and +60 days: the move-out cost at
+   the end of the term (make-ready, leasing, vacant days for that season) spread over the term; a premium when
+   the term ends in a month over its seasonal cap (LC: spring 8%, summer 12%, fall 6%, winter 3% of units) and
+   a small discount when it ends in a month with room; a lock-in charge on terms past 12 months for the
+   renewal increase given up (`market_growth_pct`; optional month-13 step-up, off by default); and a premium
+   for holding a ready unit for a later move-in. The cheapest term is flagged "promote". In a lease-up,
+   unleased units are projected to lease from their Entrata delivery dates at the target pace, so the
+   first-year expiration wave counts against the caps before it is signed (`[leaseup_plan]`).
+6. **Renewals** (`src/kl_pricing/renewals.py`, `[renewals]`). Leases ending within 150 days get an offer, due
+   `offer_lead_days` before the end. The increase maximizes expected revenue (renew vs. turnover and re-lease
+   at our new-lease rent), within never-reduce / minimum increase, max % and $, and a cap on rent plus other
+   charges together, and honors a budgeted retention goal. Each offer comes with the same term grid and a
+   month-to-month rate.
+
+Traffic history (Entrata getLeads, names and contacts stripped) is cached per month in `data/entrata_leads/`
+(gitignored).
 
 Nightly scheduling is documented in `docs/nightly.md` but is **not** set up.
