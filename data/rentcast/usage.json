@@ -67,9 +67,70 @@
         "zipCode": "28216"
       },
       "status": 200
+    },
+    {
+      "at": "2026-12-18T21:23:53+00:00",
+      "endpoint": "avm/rent/long-term",
+      "params": {
+        "address": "615 Brown Ave NW, Cleveland, TN 37311",
+        "bathrooms": 1,
+        "bedrooms": 1,
+        "compCount": 25,
+        "propertyType": "Townhouse",
+        "squareFootage": 650
+      },
+      "status": 200
+    },
+    {
+      "at": "2026-12-18T21:23:53+00:00",
+      "endpoint": "avm/rent/long-term",
+      "params": {
+        "address": "615 Brown Ave NW, Cleveland, TN 37311",
+        "bathrooms": 2,
+        "bedrooms": 2,
+        "compCount": 25,
+        "propertyType": "Townhouse",
+        "squareFootage": 900
+      },
+      "status": 200
+    },
+    {
+      "at": "2026-12-18T21:23:53+00:00",
+      "endpoint": "avm/rent/long-term",
+      "params": {
+        "address": "615 Brown Ave NW, Cleveland, TN 37311",
+        "bathrooms": 2,
+        "bedrooms": 3,
+        "compCount": 25,
+        "propertyType": "Townhouse",
+        "squareFootage": 1150
+      },
+      "status": 200
+    },
+    {
+      "at": "2026-12-18T21:23:53+00:00",
+      "endpoint": "listings/rental/long-term",
+      "params": {
+        "address": "615 Brown Ave NW, Cleveland, TN 37311",
+        "limit": 500,
+        "propertyType": "Townhouse|Apartment",
+        "radius": 3.0,
+        "status": "Active"
+      },
+      "status": 200
+    },
+    {
+      "at": "2026-12-18T21:23:53+00:00",
+      "endpoint": "markets",
+      "params": {
+        "dataType": "Rental",
+        "historyRange": 12,
+        "zipCode": "37311"
+      },
+      "status": 200
     }
   ],
   "months": {
-    "2026-12": 10
+    "2026-12": 15
   }
 }
