@@ -55,6 +55,10 @@ API keys are never in code: the cloud environment's proxy injects them for `apis
    Comp rents are effective (public special spread over 12 months). A blank `concession_weeks` in the survey
    means no special is posted; if other active comps post one, the median public special is assumed for it
    (`assume_concession_when_unposted`), and the summary marks it "assumed".
+2. **Construction / rehab.** While a site is under construction (auto-detected from Entrata delivery dates) or in
+   rehab, it is priced below the leveled market (`[construction]`): about -5% with nothing delivered, easing to -1%
+   at the last delivery and 0 after a punch-list period. Lease-up plus construction discounts are capped together.
+   Units in `adjacent_buildings` get extra weeks free.
 2. **Target effective rent** = market x (1 + positioning premium) x (1 + demand) x (1 + days on market),
    kept inside a floor/ceiling band around market and within one run's step of today's effective rent.
    - Demand in **lease-up** is pace: signed leases plus weighted applications in the last 30 days vs. target

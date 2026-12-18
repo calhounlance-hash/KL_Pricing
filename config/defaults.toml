@@ -73,6 +73,24 @@ occupancy_curve = [[0.85, -0.06], [0.90, -0.02], [0.93, 0.0], [0.95, 0.02], [0.9
 over_budget_pct_per_point = 0.005
 over_budget_max_pct = 0.02
 
+[construction]
+# Construction / rehab discount (LC 2026-12-18): "people like new, but they don't like seeing how the
+# sausage is made." Price below the leveled comp market while work is visible on site. Placeholders.
+enabled = true
+status = "auto"          # auto (from Entrata unit available dates), under_construction, rehab, none
+# Under construction: [share of units delivered, position] points, straight lines between them.
+construction_curve = [[0.0, -0.05], [0.5, -0.03], [0.9, -0.015], [1.0, -0.01]]
+post_completion_days = 45        # after the last delivery: landscaping, punch list
+post_completion_pct = 0.01
+ignore_delivery_after_days = 270 # available dates further out are treated as placeholders (e.g. model/office)
+# Rehab: [share of rehab complete, position]; set property.rehab_share_complete in the property file.
+rehab_curve = [[0.0, -0.04], [0.5, -0.025], [1.0, 0.0]]
+# Units in these Entrata buildings sit next to active work: extra discount, given as extra weeks free.
+adjacent_buildings = []
+adjacent_extra_pct = 0.02
+# Lease-up and construction discounts together stay within this.
+max_combined_discount_pct = 0.14
+
 [leaseup]
 # Used while leased share < stabilized_threshold.
 stabilized_threshold = 0.90

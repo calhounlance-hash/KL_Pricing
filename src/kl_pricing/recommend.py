@@ -223,6 +223,8 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
     current_weeks = max(active_weeks) if active_weeks else 0.0
     expirations = expiration_counts(leases, lc["applicant_weight"])
 
+    con_adj, con_note, con_info = construction_position(cfg, units, today)
+
     # Concession ceiling follows occupancy the same way price position does.
     kc = dict(kc)
     kc["max_weeks"], weeks_note = concession_cap(stage, leased_share, cfg)
@@ -278,9 +280,22 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
         occ_adj, occ_note = occupancy_position(stage, leased_share, cfg)
         signals["occupancy_position_pct"] = round(occ_adj, 4)
         drivers.append(f"{occ_note} -> {occ_adj:+.1%}")
+        if con_adj:
+            ccap = cfg.section("construction").get("max_combined_discount_pct", 1.0)
+            if occ_adj + con_adj < -ccap:
+                con_adj_p = min(0.0, -ccap - occ_adj)
+                drivers.append(f"{con_note} -> {con_adj_p:+.1%} (limited so lease-up plus construction "
+                               f"discounts stay within {ccap:.0%})")
+            else:
+                con_adj_p = con_adj
+                drivers.append(f"{con_note} -> {con_adj_p:+.1%}")
+            occ_adj_total = occ_adj + con_adj_p
+            signals["construction_position_pct"] = round(con_adj_p, 4)
+        else:
+            occ_adj_total = occ_adj
         target_eff = None
         if mr.market_rent:
-            target_eff = mr.market_rent * (1 + premium) * (1 + occ_adj) * (1 + demand) * (1 + dom_adj)
+            target_eff = mr.market_rent * (1 + premium) * (1 + occ_adj_total) * (1 + demand) * (1 + dom_adj)
             lo, hi = gc["floor_pct_of_market"] * mr.market_rent, gc["ceiling_pct_of_market"] * mr.market_rent
             if not lo <= target_eff <= hi:
                 drivers.append("Target held inside the floor/ceiling band around market rent")
@@ -324,6 +339,9 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
         for u in avail:
             udom = days_on_market(u, today)
             extra = dom_adjustment(udom, dc) - dom_adj
+            adj_bldg = str(u.get("building")) in {str(b) for b in con_info.get("adjacent_buildings", [])}
+            if adj_bldg:
+                extra -= con_info.get("adjacent_extra_pct", 0.0)
             extra_weeks = round(max(0.0, -extra) * term_weeks * 2) / 2
             unit_rows.append({
                 "unit_number": u["unit_number"], "floorplan": p, "status": u["status"],
@@ -332,6 +350,7 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
                 "recommended_base": rec_base,
                 "recommended_concession_weeks": min(kc["max_weeks"], rec_weeks + extra_weeks) if kc["enabled"] else 0,
                 "aged_unit_extra_weeks": extra_weeks,
+                "next_to_construction": adj_bldg,
             })
 
         results.append(PlanRecommendation(
@@ -349,6 +368,7 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
         "comp_set": {"survey": compset_info.get("survey"), "used": compset_info.get("used", []),
                      "skipped": compset_info.get("skipped", []),
                      "status": {k: v.get("status") for k, v in compset_info.get("comp_set", {}).items()}},
+        "construction": con_info,
         "expirations_by_month": {f"{y}-{m:02d}": v for (y, m), v in sorted(expirations.items())},
     }
 
@@ -386,6 +406,58 @@ def occupancy_position(stage: str, leased_share: float, cfg: Config) -> tuple[fl
         adj += extra
         note += f", {(leased_share - budget) * 100:.1f} pts over the {budget:.0%} budget"
     return adj, note
+
+
+def construction_position(cfg: Config, units: list[dict], today: date) -> tuple[float, str, dict]:
+    """Discount while the site is under construction or in rehab (LC 2026-12-18).
+
+    Renters like new but not living next to a job site, so price under the
+    leveled market while work is visible, easing as the work finishes:
+    - under construction: by the share of units delivered (Entrata available
+      date on or before today), along ``construction_curve``; then
+      ``post_completion_pct`` for ``post_completion_days`` after the last delivery
+      (landscaping, punch list).
+    - rehab: by ``property.rehab_share_complete`` along ``rehab_curve``.
+    ``status`` is auto (from Entrata delivery dates), under_construction, rehab or none;
+    a property file can set it under [construction] or property.construction_status.
+    """
+    cc = cfg.section("construction")
+    info: dict = {"status": "none", "adjacent_buildings": cc.get("adjacent_buildings", []),
+                  "adjacent_extra_pct": cc.get("adjacent_extra_pct", 0.0)}
+    if not cc.get("enabled", False):
+        return 0.0, "", info
+    status = cfg.prop.get("construction_status") or cc.get("status", "auto")
+    if status == "rehab":
+        share = float(cfg.prop.get("rehab_share_complete", cc.get("rehab_share_complete", 0.0)))
+        adj = _interp(cc["rehab_curve"], share)
+        info.update(status="rehab", share_complete=share)
+        return adj, f"Rehab {share:.0%} complete, priced below comps while work is visible", info
+    horizon = today + timedelta(days=cc.get("ignore_delivery_after_days", 270))
+    dates = [(_d(u.get("available_date")), u) for u in units]
+    dated = [(d, u) for d, u in dates if d]
+    ignored = [u["unit_number"] for d, u in dated if d > horizon]
+    dated = [(d, u) for d, u in dated if d <= horizon]
+    if not dated:
+        return 0.0, "", info
+    delivered = sum(1 for d, _ in dated if d <= today)
+    share = delivered / len(dated)
+    last = max(d for d, _ in dated)
+    info.update(delivered_units=delivered, scheduled_units=len(dated), last_delivery=last.isoformat(),
+                ignored_far_dates=ignored)
+    if status == "auto":
+        status = "under_construction" if last > today else "none"
+        if status == "none" and (today - last).days <= cc.get("post_completion_days", 0):
+            status = "post_completion"
+    info["status"] = status
+    if status == "under_construction":
+        adj = _interp(cc["construction_curve"], share)
+        info["share_delivered"] = round(share, 3)
+        return adj, (f"Under construction: {delivered} of {len(dated)} units delivered, last building due "
+                     f"{last:%b %-d, %Y}; priced below comps while the site is active"), info
+    if status == "post_completion":
+        return -cc.get("post_completion_pct", 0.0), (f"Construction finished {last:%b %-d, %Y}; small discount "
+                                                    f"through the punch-list period"), info
+    return 0.0, "", info
 
 
 def concession_cap(stage: str, leased_share: float, cfg: Config) -> tuple[float, str]:
