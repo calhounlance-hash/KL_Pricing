@@ -33,3 +33,12 @@ garage = true
 [leaseup]
 # 60 units; ~8 a month stabilizes in about 7 to 8 months. Placeholder until LC sets it.
 target_leases_per_month = 8.0
+
+[subject_features]
+# What Alverton offers, on the same scale as config/comp_sets/alverton.toml.
+# From livealverton.com and Entrata: attached 2-car garages, no community amenities listed.
+garage_cars = 2
+pedestrian_score = 20
+# Required monthly fees on top of base rent (Entrata "Amenity Fee"). Comps are compared on
+# total monthly cost, then this is taken back off to get Alverton's base rent.
+required_monthly_fees = 69

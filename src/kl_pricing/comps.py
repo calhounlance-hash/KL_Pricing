@@ -30,10 +30,15 @@ class Comp:
     removed_date: str | None
     distance_mi: float | None
     correlation: float | None
-    source: str             # avm | listing
+    source: str             # avm | listing | survey
+    features: dict | None = None    # tracked comps: amenities, garage, walkability (see comp_sets)
+    comp_key: str | None = None
+    base_rent: float | None = None  # survey: base rent before fees and concession
+    fees: float = 0.0               # required monthly fees included in ``rent``
+    concession_weeks: float = 0.0
 
 
-ADJUSTMENT_KEYS = ("size", "bedrooms", "loft", "age", "stale")
+ADJUSTMENT_KEYS = ("size", "bedrooms", "loft", "age", "stale", "amenities_usd", "garage_usd", "walk_usd", "fees_usd")
 
 
 @dataclass
@@ -45,6 +50,7 @@ class AdjustedComp:
 
     def row(self) -> dict:
         d = asdict(self.comp)
+        d["features"] = ";".join(f"{k}={v}" for k, v in sorted((d.get("features") or {}).items()))
         d.update(adjusted_rent=round(self.adjusted_rent, 2), weight=round(self.weight, 4),
                  **{f"adj_{k}": round(self.adjustments.get(k, 0.0), 4) for k in ADJUSTMENT_KEYS})
         return d
@@ -127,7 +133,41 @@ def _parse_day(s: str | None) -> date | None:
     return datetime.fromisoformat(s.replace("Z", "+00:00")).date()
 
 
-def adjust_comp(c: Comp, fp: FloorPlan, cc: dict, today: date) -> AdjustedComp | None:
+def feature_adjustment(c: Comp, subject: dict | None, adj: dict) -> float:
+    """$ adjustment for amenities, garage, walkability and fees: value x (subject has - comp has).
+
+    ``subject`` carries the subject's features, the [adjustments] values (under
+    "_values") and the subject's required monthly fees. Comps without a feature
+    profile (RentCast homes) are assumed to have no community amenities; garage
+    and walkability unknown on either side count as equal.
+    """
+    if not subject:
+        return 0.0
+    vals = subject["_values"]
+    feats = c.features or {}
+    amen = 0.0
+    for k in AMENITY_KEYS:
+        if k in vals:
+            amen += vals[k] * (int(bool(subject.get(k))) - int(bool(feats.get(k))))
+    garage = 0.0
+    if "garage_cars" in subject and "garage_cars" in feats:
+        garage = vals.get("garage_per_car", 0) * (subject["garage_cars"] - feats["garage_cars"])
+    walk = 0.0
+    if "pedestrian_score" in subject and "pedestrian_score" in feats:
+        walk = vals.get("pedestrian_per_point", 0) * (subject["pedestrian_score"] - feats["pedestrian_score"])
+    loc = 0.0
+    if feats.get("location_adj_pct"):
+        loc = -c.rent * feats["location_adj_pct"]
+    fees = -float(subject.get("required_monthly_fees", 0) or 0)
+    adj["amenities_usd"], adj["garage_usd"], adj["walk_usd"], adj["fees_usd"] = amen, garage, walk + loc, fees
+    return amen + garage + walk + loc + fees
+
+
+AMENITY_KEYS = ("pool", "clubhouse", "fitness", "dog_park", "outdoor_kitchen", "controlled_access",
+                "coworking", "private_yard", "smart_home", "washer_dryer")
+
+
+def adjust_comp(c: Comp, fp: FloorPlan, cc: dict, today: date, subject: dict | None = None) -> AdjustedComp | None:
     adj: dict[str, float] = {}
     rent = c.rent
     # size
@@ -147,9 +187,11 @@ def adjust_comp(c: Comp, fp: FloorPlan, cc: dict, today: date) -> AdjustedComp |
         f = 1 + cc["age_adjust_pct_per_decade"] * (cc["new_construction_year"] - c.year_built) / 10
         adj["age"] = f - 1
         rent *= f
-    if c.status == "Active" and (c.days_on_market or 0) > cc["stale_listing_days"]:
+    if c.source != "survey" and c.status == "Active" and (c.days_on_market or 0) > cc["stale_listing_days"]:
         adj["stale"] = -cc["stale_listing_haircut_pct"]
         rent *= 1 - cc["stale_listing_haircut_pct"]
+
+    rent += feature_adjustment(c, subject, adj)
 
     w = cc["type_weights"].get(c.property_type, 0.0)
     w *= cc["active_weight"] if c.status == "Active" else cc["leased_weight"]
@@ -171,7 +213,7 @@ def _eligible(c: Comp, fp: FloorPlan, cc: dict, today: date, bed_tol: int) -> bo
         return False
     if c.bedrooms is None or abs(c.bedrooms - fp.bedrooms) > bed_tol:
         return False
-    if c.distance_mi is not None and c.distance_mi > cc["max_distance_mi"]:
+    if c.source != "survey" and c.distance_mi is not None and c.distance_mi > cc["max_distance_mi"]:
         return False
     if c.sqft and abs(c.sqft - fp.sqft) / fp.sqft > cc["sqft_tolerance"]:
         return False
@@ -202,6 +244,9 @@ class MarketRent:
     comps_used: int
     widened: bool
     comps: list[AdjustedComp]
+    survey_rent: float | None = None
+    survey_comps: int = 0
+    compset_share: float = 0.0
 
     def summary(self) -> dict:
         rents = [a.adjusted_rent for a in self.comps]
@@ -212,6 +257,8 @@ class MarketRent:
             "market_rent": round(self.market_rent, 2) if self.market_rent else None,
             "comps_used": self.comps_used,
             "widened_to_adjacent_bedrooms": self.widened,
+            "compset_rent": round(self.survey_rent, 2) if self.survey_rent else None,
+            "compset_comps": self.survey_comps, "compset_share": self.compset_share,
             "adjusted_rent_p25": round(_pct(rents, 0.25), 2) if rents else None,
             "adjusted_rent_p75": round(_pct(rents, 0.75), 2) if rents else None,
         }
@@ -225,25 +272,46 @@ def _pct(xs: list[float], q: float) -> float:
 
 
 def market_rent_for(fp: FloorPlan, comps: list[Comp], avm_entry: dict | None, cfg: Config,
-                    today: date) -> MarketRent:
-    cc = cfg.section("comps")
+                    today: date, subject: dict | None = None) -> MarketRent:
+    cc = dict(cfg.section("comps"))
+    cs = cfg.section("compset")
+    has_survey = any(c.source == "survey" for c in comps)
+    if has_survey:
+        cc["type_weights"] = {**{k: v * cs.get("rentcast_weight_with_compset", 1.0) for k, v in cc["type_weights"].items()},
+                              "Survey": cs.get("survey_weight", 3.0)}
+        cc["sqft_tolerance"] = max(cc["sqft_tolerance"], cs.get("max_sqft_gap", 0.3))
     widened = False
     chosen = [c for c in comps if _eligible(c, fp, cc, today, bed_tol=0)]
     if len(chosen) < cc["min_comps"]:
         widened = True
         chosen = [c for c in comps if _eligible(c, fp, cc, today, bed_tol=1)]
-    adjusted = [a for c in chosen if (a := adjust_comp(c, fp, cc, today))]
-    if adjusted:
-        mid = median(a.adjusted_rent for a in adjusted)
+    adjusted = [a for c in chosen if (a := adjust_comp(c, fp, cc, today, subject))]
+    survey = [a for a in adjusted if a.comp.source == "survey"]
+    public = [a for a in adjusted if a.comp.source != "survey"]
+    if public:
+        mid = median(a.adjusted_rent for a in public)
         band = cc["outlier_band_pct"]
-        adjusted = [a for a in adjusted if abs(a.adjusted_rent / mid - 1) <= band]
-    comp_rent = weighted_median([a.adjusted_rent for a in adjusted], [a.weight for a in adjusted]) if adjusted else None
+        public = [a for a in public if abs(a.adjusted_rent / mid - 1) <= band]
+    rc_rent = weighted_median([a.adjusted_rent for a in public], [a.weight for a in public]) if public else None
     avm_rent = (avm_entry or {}).get("data", {}).get("rent") if avm_entry else None
-    if comp_rent and avm_rent:
+    if rc_rent and avm_rent:
         dev = cc["avm_max_deviation_pct"]
-        avm_used = min(max(avm_rent, comp_rent * (1 - dev)), comp_rent * (1 + dev))
-        market = (1 - cc["avm_weight"]) * comp_rent + cc["avm_weight"] * avm_used
+        avm_used = min(max(avm_rent, rc_rent * (1 - dev)), rc_rent * (1 + dev))
+        rc_market = (1 - cc["avm_weight"]) * rc_rent + cc["avm_weight"] * avm_used
     else:
-        market = comp_rent or avm_rent
+        rc_market = rc_rent or avm_rent
+    # Tracked comp set (public website survey), leveled to the subject: weighted mean, no outlier trim.
+    survey_rent = None
+    if survey:
+        tw = sum(a.weight for a in survey)
+        survey_rent = sum(a.adjusted_rent * a.weight for a in survey) / tw
+    share = cs.get("compset_share", 0.7) if len(survey) >= cs.get("min_survey_comps", 2) else 0.0
+    if survey_rent and rc_market and share:
+        market = share * survey_rent + (1 - share) * rc_market
+    else:
+        market = rc_market or survey_rent
+    comp_rent = rc_rent
+    adjusted = survey + public
     return MarketRent(fp.name, comp_rent, avm_rent, market, len(adjusted), widened,
-                      sorted(adjusted, key=lambda a: -a.weight))
+                      sorted(adjusted, key=lambda a: (a.comp.source != "survey", -a.weight)),
+                      survey_rent=survey_rent, survey_comps=len(survey), compset_share=share)

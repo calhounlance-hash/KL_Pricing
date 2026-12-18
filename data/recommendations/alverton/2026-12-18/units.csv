@@ -1,0 +1,59 @@
+unit_number,floorplan,status,available_date,days_on_market,current_rent,recommended_base,recommended_concession_weeks,aged_unit_extra_weeks
+01B,Whitley,Vacant Ready (Unavailable),2026-10-30,49,2125.0,2125.0,6.5,0.0
+30B,Whitley,Vacant Ready (Available),2026-10-30,49,2125.0,2125.0,6.5,0.0
+06A,Whitley,Vacant Ready (Available),2026-11-24,24,2125.0,2125.0,6.5,0.0
+06B,Whitley,Vacant Ready (Available),2026-11-24,24,2125.0,2125.0,6.5,0.0
+13A,Whitley,Vacant Ready (Available),2026-12-29,,2125.0,2125.0,6.5,0.0
+13B,Whitley,Vacant Ready (Available),2026-12-29,,2125.0,2125.0,6.5,0.0
+14A,Whitley,Vacant Ready (Available),2027-02-15,,2125.0,2125.0,6.5,0.0
+14B,Whitley,Vacant Ready (Available),2027-02-15,,2125.0,2125.0,6.5,0.0
+30A,Whitley,Vacant Ready (Available),2027-12-31,,2125.0,2125.0,6.5,0.0
+28A,Royston Loft,Vacant Ready (Available),2026-10-29,50,2289.0,2289.0,7.0,0.5
+03B,Royston Loft,Vacant Ready (Available),2026-10-30,49,2289.0,2289.0,6.5,0.0
+07B,Royston Loft,Vacant Ready (Available),2026-11-24,24,2289.0,2289.0,6.5,0.0
+26A,Royston Loft,Vacant Ready (Available),2026-11-30,18,2289.0,2289.0,6.5,0.0
+16A,Royston Loft,Vacant Ready (Available),2026-12-29,,2289.0,2289.0,6.5,0.0
+17A,Royston Loft,Vacant Ready (Available),2026-12-29,,2289.0,2289.0,6.5,0.0
+19B,Royston Loft,Vacant Ready (Available),2026-12-29,,2289.0,2289.0,6.5,0.0
+21B,Royston Loft,Vacant Ready (Available),2026-12-29,,2289.0,2289.0,6.5,0.0
+23A,Royston Loft,Vacant Ready (Available),2026-12-29,,2289.0,2289.0,6.5,0.0
+04B,Royston Loft,Vacant Ready (Available),2026-12-31,,2289.0,2289.0,6.5,0.0
+22A,Royston Loft,Vacant Ready (Available),2026-12-31,,2289.0,2289.0,6.5,0.0
+27A,Royston Loft,Vacant Ready (Available),2026-12-31,,2289.0,2289.0,6.5,0.0
+08B,Royston Loft,Vacant Ready (Available),2027-01-15,,2289.0,2289.0,6.5,0.0
+09B,Royston Loft,Vacant Ready (Available),2027-01-15,,2289.0,2289.0,6.5,0.0
+10B,Royston Loft,Vacant Ready (Available),2027-01-15,,2289.0,2289.0,6.5,0.0
+15A,Royston Loft,Vacant Ready (Available),2027-01-15,,2289.0,2289.0,6.5,0.0
+11B,Royston Loft,Vacant Ready (Available),2027-02-15,,2289.0,2289.0,6.5,0.0
+20B,Royston Loft,Vacant Ready (Available),2027-02-15,,2289.0,2289.0,6.5,0.0
+24A,Royston Loft,Vacant Ready (Available),2027-02-15,,2289.0,2289.0,6.5,0.0
+25A,Royston Loft,Vacant Ready (Available),2027-02-15,,2289.0,2289.0,6.5,0.0
+28B,Royston,Vacant Ready (Available),2026-10-29,50,2399.0,2399.0,7.5,1.0
+29B,Royston,Vacant Ready (Available),2026-10-29,50,2399.0,2399.0,7.5,1.0
+03A,Royston,Vacant Ready (Available),2026-10-30,49,2399.0,2399.0,7.0,0.5
+05A,Royston,Vacant Ready (Available),2026-11-24,24,2399.0,2399.0,6.5,0.0
+05B,Royston,Vacant Ready (Available),2026-11-24,24,2399.0,2399.0,6.5,0.0
+07A,Royston,Vacant Ready (Available),2026-11-24,24,2399.0,2399.0,6.5,0.0
+18A,Royston,Vacant Ready (Available),2026-11-30,18,2399.0,2399.0,6.5,0.0
+18B,Royston,Vacant Ready (Available),2026-11-30,18,2399.0,2399.0,6.5,0.0
+26B,Royston,Vacant Ready (Available),2026-11-30,18,2399.0,2399.0,6.5,0.0
+27B,Royston,Vacant Ready (Available),2026-11-30,18,2399.0,2399.0,6.5,0.0
+12A,Royston,Vacant Ready (Available),2026-12-29,,2399.0,2399.0,6.5,0.0
+12B,Royston,Vacant Ready (Available),2026-12-29,,2399.0,2399.0,6.5,0.0
+16B,Royston,Vacant Ready (Available),2026-12-29,,2399.0,2399.0,6.5,0.0
+17B,Royston,Vacant Ready (Available),2026-12-29,,2399.0,2399.0,6.5,0.0
+19A,Royston,Vacant Ready (Available),2026-12-29,,2399.0,2399.0,6.5,0.0
+21A,Royston,Vacant Ready (Available),2026-12-29,,2399.0,2399.0,6.5,0.0
+23B,Royston,Vacant Ready (Available),2026-12-29,,2399.0,2399.0,6.5,0.0
+04A,Royston,Vacant Ready (Available),2026-12-31,,2399.0,2399.0,6.5,0.0
+22B,Royston,Vacant Ready (Available),2026-12-31,,2399.0,2399.0,6.5,0.0
+02A,Royston,Vacant Ready (Available),2027-01-15,,2399.0,2399.0,6.5,0.0
+02B,Royston,Vacant Ready (Available),2027-01-15,,2399.0,2399.0,6.5,0.0
+08A,Royston,Vacant Ready (Available),2027-01-15,,2399.0,2399.0,6.5,0.0
+09A,Royston,Vacant Ready (Available),2027-01-15,,2399.0,2399.0,6.5,0.0
+10A,Royston,Vacant Ready (Available),2027-01-15,,2399.0,2399.0,6.5,0.0
+15B,Royston,Vacant Ready (Available),2027-01-15,,2399.0,2399.0,6.5,0.0
+11A,Royston,Vacant Ready (Available),2027-02-15,,2399.0,2399.0,6.5,0.0
+20A,Royston,Vacant Ready (Available),2027-02-15,,2399.0,2399.0,6.5,0.0
+24B,Royston,Vacant Ready (Available),2027-02-15,,2399.0,2399.0,6.5,0.0
+25B,Royston,Vacant Ready (Available),2027-02-15,,2399.0,2399.0,6.5,0.0

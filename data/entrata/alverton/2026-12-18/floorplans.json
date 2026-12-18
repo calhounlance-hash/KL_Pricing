@@ -1,0 +1,35 @@
+[
+ {
+  "bathrooms": 2.5,
+  "bedrooms": 4,
+  "floorplan": "Royston",
+  "floorplan_id": 1048765,
+  "market_rent_max": 2399.0,
+  "market_rent_min": 2399.0,
+  "sqft": 1925,
+  "unit_count": 29,
+  "units_available": 29
+ },
+ {
+  "bathrooms": 2.5,
+  "bedrooms": 3,
+  "floorplan": "Royston Loft",
+  "floorplan_id": 1048766,
+  "market_rent_max": 2289.0,
+  "market_rent_min": 2289.0,
+  "sqft": 1925,
+  "unit_count": 21,
+  "units_available": 20
+ },
+ {
+  "bathrooms": 2.5,
+  "bedrooms": 3,
+  "floorplan": "Whitley",
+  "floorplan_id": 1048764,
+  "market_rent_max": 2125.0,
+  "market_rent_min": 2125.0,
+  "sqft": 1500,
+  "unit_count": 10,
+  "units_available": 8
+ }
+]

@@ -196,6 +196,15 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
     term_weeks = term * 52 / 12
 
     comps, _ = collect_comps(rentcast)
+    compset_info: dict = {}
+    subject: dict | None = None
+    if cfg.section("compset").get("enabled", False):
+        from .compset import compset_streets, survey_comps
+        surveyed, compset_info = survey_comps(cfg, today)
+        if surveyed:
+            streets = compset_streets(compset_info["comp_set"])
+            comps = [c for c in comps if c.address.split(",")[0].strip().lower() not in streets] + surveyed
+        subject = {**cfg.section("subject_features"), "_values": cfg.section("adjustments")}
     leased = leased_units_by_plan(leases)
     leased_ids = set().union(*leased.values()) if leased else set()
     leased_share = len(leased_ids) / max(total_units, 1)
@@ -219,7 +228,7 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
     for p in plans:
         fp = cfg.floorplans.get(p)
         plan_units = units_by_plan[p]
-        mr = market_rent_for(fp, comps, (rentcast.get("avm") or {}).get(p), cfg, today)
+        mr = market_rent_for(fp, comps, (rentcast.get("avm") or {}).get(p), cfg, today, subject)
         asks = [u.get("rent_12mo") or u.get("asking_rent") for u in plan_units if (u.get("rent_12mo") or u.get("asking_rent"))]
         cur_base = median(asks) if asks else None
         cur_eff = effective_rent(cur_base, current_weeks, term) if cur_base else None
@@ -277,9 +286,15 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
                                    f"effective ${cur_eff:,.0f}; moving part way")
                     signals["model_target_effective"] = round(target_eff, 2)
                 target_eff = _clip(target_eff, step_lo, step_hi)
-            drivers.insert(0, f"Comp market rent ${mr.market_rent:,.0f} ({mr.comps_used} comps"
-                              f"{', widened to adjacent bedroom counts' if mr.widened else ''}; "
-                              f"comp median ${mr.comp_rent or 0:,.0f}, RentCast AVM ${mr.avm_rent or 0:,.0f})")
+            if mr.survey_rent and mr.compset_share:
+                drivers.insert(0, f"Comp market rent ${mr.market_rent:,.0f}: {mr.compset_share:.0%} tracked comp set "
+                                  f"(${mr.survey_rent:,.0f} from {mr.survey_comps} leveled plans) + "
+                                  f"{1 - mr.compset_share:.0%} RentCast homes (median ${mr.comp_rent or 0:,.0f}, "
+                                  f"AVM ${mr.avm_rent or 0:,.0f})")
+            else:
+                drivers.insert(0, f"Comp market rent ${mr.market_rent:,.0f} ({mr.comps_used} comps"
+                                  f"{', widened to adjacent bedroom counts' if mr.widened else ''}; "
+                                  f"comp median ${mr.comp_rent or 0:,.0f}, RentCast AVM ${mr.avm_rent or 0:,.0f})")
             if premium:
                 drivers.insert(1, f"Positioning premium {premium:+.1%}")
 
@@ -323,6 +338,9 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
         "leased_units": len(leased_ids), "total_units": total_units, "leased_share": round(leased_share, 3),
         "current_specials": [s for s in specials if s["active"]],
         "plans": results, "units": unit_rows,
+        "comp_set": {"survey": compset_info.get("survey"), "used": compset_info.get("used", []),
+                     "skipped": compset_info.get("skipped", []),
+                     "status": {k: v.get("status") for k, v in compset_info.get("comp_set", {}).items()}},
         "expirations_by_month": {f"{y}-{m:02d}": v for (y, m), v in sorted(expirations.items())},
     }
 

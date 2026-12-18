@@ -15,6 +15,9 @@ market stats). No nonpublic competitor data is pooled or used.
 | `src/kl_pricing/entrata.py` | Read-only Entrata client; normalizers strip resident PII before anything is written. |
 | `src/kl_pricing/rentcast.py` | RentCast client with a committed cache, per-endpoint TTLs and a monthly call budget. |
 | `src/kl_pricing/pull.py` | Nightly-ready pull: Entrata every run, RentCast only when its cache expires. |
+| `config/comp_sets/<property>.toml` | Tracked comp set: each comp's status (active / watch / drop), website, and features (amenities, garage, walkability, location). |
+| `data/comp_surveys/<property>/<date>.csv` | Rents, fees, specials and availability captured from each comp's **public** website. |
+| `src/kl_pricing/compset.py` | Loads the comp set and latest survey; normalizes quoted prices to total monthly effective cost. |
 | `src/kl_pricing/comps.py` | Comp selection, adjustment (size, bedrooms, loft, age, stale listings) and weighting. |
 | `src/kl_pricing/recommend.py` | Baseline recommender: market rent, demand and days-on-market adjustments, base vs. concession levers, lease-term grid. |
 | `data/entrata/<property>/<date>/` | Sanitized daily snapshots (units, floor plans, leases, specials). |
@@ -42,6 +45,13 @@ API keys are never in code: the cloud environment's proxy injects them for `apis
    (size elasticity, bedroom delta, loft, age, stale-listing haircut), weighted by type, status (recently
    leased beats asking), distance and similarity, trimmed for outliers, and the weighted median is
    blended with the RentCast AVM (clipped to stay near the comps).
+   **Tracked comp set.** Every BTR/MFR property gets a comp set. CoStar or other licensed data is used only to
+   find comps and their physical facts; rents, fees, specials and availability come only from each comp's own
+   public site, logged in a dated survey. Comps without public rents are `watch` or `drop`, not priced.
+   Survey comps are **leveled** to the subject: size and bedrooms (%), then a $ value per amenity, garage
+   space, walkability point and location (`[adjustments]` in `config/defaults.toml`), and fees (compared on
+   total monthly cost, then the subject's own required fees are taken off). Market rent is
+   `compset_share` x leveled comp-set rent + the rest x the RentCast-derived rent.
 2. **Target effective rent** = market x (1 + positioning premium) x (1 + demand) x (1 + days on market),
    kept inside a floor/ceiling band around market and within one run's step of today's effective rent.
    - Demand in **lease-up** is pace: signed leases plus weighted applications in the last 30 days vs. target

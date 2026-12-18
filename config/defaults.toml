@@ -89,3 +89,33 @@ max_effective_decrease_pct_per_run = 0.08
 floor_pct_of_market = 0.85
 ceiling_pct_of_market = 1.25
 rounding = 5
+
+[compset]
+# Tracked comp set (config/comp_sets/<key>.toml) priced from public website surveys
+# (data/comp_surveys/<key>/<date>.csv). Survey comps outweigh RentCast comps.
+enabled = true
+survey_weight = 3.0          # vs. 1.0 for an active RentCast listing
+max_survey_age_days = 21     # older surveys are ignored
+assumed_fees_if_unknown = 75 # when a comp quotes "total price" but doesn't publish its fees (placeholder)
+rentcast_weight_with_compset = 0.5   # scale RentCast comp weights when a survey is in use
+compset_share = 0.70         # market rent = share x comp-set rent + rest x RentCast-derived rent
+min_survey_comps = 2         # below this many leveled comp-set plans, RentCast alone sets market
+max_sqft_gap = 0.30          # survey plans further than this from the subject plan are skipped
+
+[adjustments]
+# Monthly $ value of each feature. Adjusted comp rent = comp rent + value x (subject has - comp has).
+# A comp with more amenities than the subject is adjusted DOWN. Placeholders until set.
+pool = 40
+clubhouse = 20
+fitness = 20
+dog_park = 10
+outdoor_kitchen = 10
+controlled_access = 15
+coworking = 10
+private_yard = 50
+smart_home = 10
+washer_dryer = 40
+garage_per_car = 75
+pedestrian_per_point = 0.5
+# Comps from RentCast (scattered homes) are assumed to have none of the community amenities;
+# garage and yard are unknown, so they are treated as equal to the subject.
