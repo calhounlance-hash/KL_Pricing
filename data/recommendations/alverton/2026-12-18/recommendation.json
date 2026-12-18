@@ -23,9 +23,10 @@
    "available_date": "2026-10-30",
    "days_on_market": 49,
    "current_rent": 2125.0,
-   "recommended_base": 2060,
+   "recommended_base": 2020,
    "recommended_concession_weeks": 7.5,
-   "aged_unit_extra_weeks": 0.0
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "30B",
@@ -34,9 +35,10 @@
    "available_date": "2026-10-30",
    "days_on_market": 49,
    "current_rent": 2125.0,
-   "recommended_base": 2060,
+   "recommended_base": 2020,
    "recommended_concession_weeks": 7.5,
-   "aged_unit_extra_weeks": 0.0
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "06A",
@@ -45,9 +47,10 @@
    "available_date": "2026-11-24",
    "days_on_market": 24,
    "current_rent": 2125.0,
-   "recommended_base": 2060,
+   "recommended_base": 2020,
    "recommended_concession_weeks": 7.5,
-   "aged_unit_extra_weeks": 0.0
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "06B",
@@ -56,9 +59,10 @@
    "available_date": "2026-11-24",
    "days_on_market": 24,
    "current_rent": 2125.0,
-   "recommended_base": 2060,
+   "recommended_base": 2020,
    "recommended_concession_weeks": 7.5,
-   "aged_unit_extra_weeks": 0.0
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "13A",
@@ -67,9 +71,10 @@
    "available_date": "2026-12-29",
    "days_on_market": null,
    "current_rent": 2125.0,
-   "recommended_base": 2060,
+   "recommended_base": 2020,
    "recommended_concession_weeks": 7.5,
-   "aged_unit_extra_weeks": 0.0
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "13B",
@@ -78,9 +83,10 @@
    "available_date": "2026-12-29",
    "days_on_market": null,
    "current_rent": 2125.0,
-   "recommended_base": 2060,
+   "recommended_base": 2020,
    "recommended_concession_weeks": 7.5,
-   "aged_unit_extra_weeks": 0.0
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "14A",
@@ -89,9 +95,10 @@
    "available_date": "2027-02-15",
    "days_on_market": null,
    "current_rent": 2125.0,
-   "recommended_base": 2060,
+   "recommended_base": 2020,
    "recommended_concession_weeks": 7.5,
-   "aged_unit_extra_weeks": 0.0
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "14B",
@@ -100,9 +107,10 @@
    "available_date": "2027-02-15",
    "days_on_market": null,
    "current_rent": 2125.0,
-   "recommended_base": 2060,
+   "recommended_base": 2020,
    "recommended_concession_weeks": 7.5,
-   "aged_unit_extra_weeks": 0.0
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "30A",
@@ -111,9 +119,10 @@
    "available_date": "2027-12-31",
    "days_on_market": null,
    "current_rent": 2125.0,
-   "recommended_base": 2060,
+   "recommended_base": 2020,
    "recommended_concession_weeks": 7.5,
-   "aged_unit_extra_weeks": 0.0
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "28A",
@@ -123,8 +132,9 @@
    "days_on_market": 50,
    "current_rent": 2289.0,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 7.0,
-   "aged_unit_extra_weeks": 0.5
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.5,
+   "next_to_construction": false
   },
   {
    "unit_number": "03B",
@@ -134,8 +144,9 @@
    "days_on_market": 49,
    "current_rent": 2289.0,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.0,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "07B",
@@ -145,8 +156,9 @@
    "days_on_market": 24,
    "current_rent": 2289.0,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.0,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "26A",
@@ -156,8 +168,9 @@
    "days_on_market": 18,
    "current_rent": 2289.0,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.0,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "16A",
@@ -167,8 +180,9 @@
    "days_on_market": null,
    "current_rent": 2289.0,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.0,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "17A",
@@ -178,8 +192,9 @@
    "days_on_market": null,
    "current_rent": 2289.0,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.0,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "19B",
@@ -189,8 +204,9 @@
    "days_on_market": null,
    "current_rent": 2289.0,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.0,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "21B",
@@ -200,8 +216,9 @@
    "days_on_market": null,
    "current_rent": 2289.0,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.0,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "23A",
@@ -211,8 +228,9 @@
    "days_on_market": null,
    "current_rent": 2289.0,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.0,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "04B",
@@ -222,8 +240,9 @@
    "days_on_market": null,
    "current_rent": 2289.0,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.0,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "22A",
@@ -233,8 +252,9 @@
    "days_on_market": null,
    "current_rent": 2289.0,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.0,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "27A",
@@ -244,8 +264,9 @@
    "days_on_market": null,
    "current_rent": 2289.0,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.0,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "08B",
@@ -255,8 +276,9 @@
    "days_on_market": null,
    "current_rent": 2289.0,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.0,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "09B",
@@ -266,8 +288,9 @@
    "days_on_market": null,
    "current_rent": 2289.0,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.0,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "10B",
@@ -277,8 +300,9 @@
    "days_on_market": null,
    "current_rent": 2289.0,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.0,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "15A",
@@ -288,8 +312,9 @@
    "days_on_market": null,
    "current_rent": 2289.0,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.0,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "11B",
@@ -299,8 +324,9 @@
    "days_on_market": null,
    "current_rent": 2289.0,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.0,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "20B",
@@ -310,8 +336,9 @@
    "days_on_market": null,
    "current_rent": 2289.0,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.0,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "24A",
@@ -321,8 +348,9 @@
    "days_on_market": null,
    "current_rent": 2289.0,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.0,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "25A",
@@ -332,8 +360,9 @@
    "days_on_market": null,
    "current_rent": 2289.0,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.0,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "28B",
@@ -343,8 +372,9 @@
    "days_on_market": 50,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 7.5,
-   "aged_unit_extra_weeks": 1.0
+   "recommended_concession_weeks": 7.777777777777779,
+   "aged_unit_extra_weeks": 1.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "29B",
@@ -354,8 +384,9 @@
    "days_on_market": 50,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 7.5,
-   "aged_unit_extra_weeks": 1.0
+   "recommended_concession_weeks": 7.777777777777779,
+   "aged_unit_extra_weeks": 1.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "03A",
@@ -365,8 +396,9 @@
    "days_on_market": 49,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 7.0,
-   "aged_unit_extra_weeks": 0.5
+   "recommended_concession_weeks": 7.777777777777779,
+   "aged_unit_extra_weeks": 0.5,
+   "next_to_construction": false
   },
   {
    "unit_number": "05A",
@@ -376,8 +408,9 @@
    "days_on_market": 24,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "05B",
@@ -387,8 +420,9 @@
    "days_on_market": 24,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "07A",
@@ -398,8 +432,9 @@
    "days_on_market": 24,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "18A",
@@ -409,8 +444,9 @@
    "days_on_market": 18,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "18B",
@@ -420,8 +456,9 @@
    "days_on_market": 18,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "26B",
@@ -431,8 +468,9 @@
    "days_on_market": 18,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "27B",
@@ -442,8 +480,9 @@
    "days_on_market": 18,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "12A",
@@ -453,8 +492,9 @@
    "days_on_market": null,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "12B",
@@ -464,8 +504,9 @@
    "days_on_market": null,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "16B",
@@ -475,8 +516,9 @@
    "days_on_market": null,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "17B",
@@ -486,8 +528,9 @@
    "days_on_market": null,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "19A",
@@ -497,8 +540,9 @@
    "days_on_market": null,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "21A",
@@ -508,8 +552,9 @@
    "days_on_market": null,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "23B",
@@ -519,8 +564,9 @@
    "days_on_market": null,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "04A",
@@ -530,8 +576,9 @@
    "days_on_market": null,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "22B",
@@ -541,8 +588,9 @@
    "days_on_market": null,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "02A",
@@ -552,8 +600,9 @@
    "days_on_market": null,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "02B",
@@ -563,8 +612,9 @@
    "days_on_market": null,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "08A",
@@ -574,8 +624,9 @@
    "days_on_market": null,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "09A",
@@ -585,8 +636,9 @@
    "days_on_market": null,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "10A",
@@ -596,8 +648,9 @@
    "days_on_market": null,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "15B",
@@ -607,8 +660,9 @@
    "days_on_market": null,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "11A",
@@ -618,8 +672,9 @@
    "days_on_market": null,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "20A",
@@ -629,8 +684,9 @@
    "days_on_market": null,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "24B",
@@ -640,8 +696,9 @@
    "days_on_market": null,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   },
   {
    "unit_number": "25B",
@@ -651,8 +708,9 @@
    "days_on_market": null,
    "current_rent": 2399.0,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "aged_unit_extra_weeks": 0.0
+   "recommended_concession_weeks": 7.5,
+   "aged_unit_extra_weeks": 0.0,
+   "next_to_construction": false
   }
  ],
  "comp_set": {
@@ -678,6 +736,18 @@
    "villages_at_creedmore": "drop"
   }
  },
+ "construction": {
+  "status": "under_construction",
+  "adjacent_buildings": [],
+  "adjacent_extra_pct": 0.02,
+  "delivered_units": 20,
+  "scheduled_units": 59,
+  "last_delivery": "2027-02-15",
+  "ignored_far_dates": [
+   "30A"
+  ],
+  "share_delivered": 0.339
+ },
  "expirations_by_month": {
   "2027-10": 0.5,
   "2027-11": 2.0,
@@ -700,16 +770,19 @@
    "current_effective": 1770.7,
    "demand_adj_pct": -0.0048,
    "dom_adj_pct": -0.02,
-   "target_effective": 1753.88,
-   "recommended_base": 2060,
+   "target_effective": 1691.38,
+   "recommended_base": 2020,
    "recommended_concession_weeks": 7.5,
-   "recommended_effective": 1762.88,
+   "recommended_effective": 1728.65,
    "drivers": [
     "Comp market rent $1,990: 70% tracked comp set ($2,028 from 4 leveled plans) + 30% RentCast homes (median $1,844, AVM $2,110)",
     "Lease-up pace 1.1 vs target 1.2 in the last 30 days (0 signed, 2.2 applications) -> -0.5%",
     "Median 36 days on market across 4 ready units -> -2.0%",
     "Lease-up position: 3% leased of a 90% stabilization target, so priced below stabilized comps -> -9.6%",
-    "Concession cap 7.8 weeks for a lease-up at 3% leased"
+    "Under construction: 20 of 59 units delivered, last building due Feb 15, 2027; priced below comps while the site is active -> -3.6%",
+    "Target held inside the floor/ceiling band around market rent",
+    "Concession cap 7.8 weeks for a lease-up at 3% leased",
+    "Base-rent guardrails and half-week concession steps leave effective rent $1,729 vs step target $1,691"
    ],
    "signals": {
     "stage": "lease_up",
@@ -720,7 +793,8 @@
     "applications_in_window": 2.16,
     "median_days_on_market": 36.5,
     "units_on_market": 4,
-    "occupancy_position_pct": -0.0963
+    "occupancy_position_pct": -0.0963,
+    "construction_position_pct": -0.0364
    },
    "market": {
     "floorplan": "Whitley",
@@ -750,16 +824,17 @@
    "current_effective": 1907.35,
    "demand_adj_pct": -0.008,
    "dom_adj_pct": -0.02,
-   "target_effective": 2002.72,
+   "target_effective": 1964.8,
    "recommended_base": 2289.0,
-   "recommended_concession_weeks": 6.5,
-   "recommended_effective": 2002.88,
+   "recommended_concession_weeks": 7.0,
+   "recommended_effective": 1980.87,
    "drivers": [
     "Comp market rent $2,312: 70% tracked comp set ($2,382 from 4 leveled plans) + 30% RentCast homes (median $2,130, AVM $2,190)",
     "Lease-up pace 2.2 vs target 2.7 in the last 30 days (1 signed, 2.3 applications) -> -0.8%",
     "Median 36 days on market across 4 ready units -> -2.0%",
     "Lease-up position: 3% leased of a 90% stabilization target, so priced below stabilized comps -> -9.6%",
-    "Model target $2,031 is more than one run's step from current effective $1,907; moving part way",
+    "Under construction: 20 of 59 units delivered, last building due Feb 15, 2027; priced below comps while the site is active -> -3.6%",
+    "Target held inside the floor/ceiling band around market rent",
     "Concession cap 7.8 weeks for a lease-up at 3% leased"
    ],
    "signals": {
@@ -772,7 +847,7 @@
     "median_days_on_market": 36.5,
     "units_on_market": 4,
     "occupancy_position_pct": -0.0963,
-    "model_target_effective": 2030.7
+    "construction_position_pct": -0.0364
    },
    "market": {
     "floorplan": "Royston Loft",
@@ -802,15 +877,17 @@
    "current_effective": 1999.01,
    "demand_adj_pct": -0.0324,
    "dom_adj_pct": -0.01,
-   "target_effective": 2082.8,
+   "target_effective": 2045.05,
    "recommended_base": 2399.0,
-   "recommended_concession_weeks": 6.5,
-   "recommended_effective": 2099.12,
+   "recommended_concession_weeks": 7.5,
+   "recommended_effective": 2052.99,
    "drivers": [
     "Comp market rent $2,406: 70% tracked comp set ($2,463 from 3 leveled plans) + 30% RentCast homes (median $2,206, AVM $2,900)",
     "Lease-up pace 0.8 vs target 3.9 in the last 30 days (0 signed, 1.5 applications) -> -3.2%",
     "Median 24 days on market across 10 ready units -> -1.0%",
     "Lease-up position: 3% leased of a 90% stabilization target, so priced below stabilized comps -> -9.6%",
+    "Under construction: 20 of 59 units delivered, last building due Feb 15, 2027; priced below comps while the site is active -> -3.6%",
+    "Target held inside the floor/ceiling band around market rent",
     "Concession cap 7.8 weeks for a lease-up at 3% leased"
    ],
    "signals": {
@@ -822,7 +899,8 @@
     "applications_in_window": 1.5,
     "median_days_on_market": 24.0,
     "units_on_market": 10,
-    "occupancy_position_pct": -0.0963
+    "occupancy_position_pct": -0.0963,
+    "construction_position_pct": -0.0364
    },
    "market": {
     "floorplan": "Royston",

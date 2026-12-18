@@ -105,3 +105,19 @@ def test_concession_cap_tracks_occupancy():
     assert concession_cap("lease_up", 0.0, CFG)[0] > concession_cap("lease_up", 0.6, CFG)[0] >= 2.0
     assert concession_cap("stabilized", 0.96, CFG)[0] == 0
     assert concession_cap("stabilized", 0.88, CFG)[0] > concession_cap("stabilized", 0.92, CFG)[0]
+
+
+def test_construction_position_by_delivered_share():
+    from kl_pricing.recommend import construction_position
+    today = date(2026, 12, 18)
+    units = ([{"unit_number": f"d{i}", "available_date": "2026-11-01"} for i in range(5)]
+             + [{"unit_number": f"f{i}", "available_date": "2027-01-15"} for i in range(5)]
+             + [{"unit_number": "model", "available_date": "2028-06-01"}])
+    adj, note, info = construction_position(CFG, units, today)
+    assert info["status"] == "under_construction" and info["ignored_far_dates"] == ["model"]
+    assert round(adj, 4) == -0.03  # 50% delivered on the default curve
+    # after the last delivery: small punch-list discount, then nothing
+    adj2, _, info2 = construction_position(CFG, units, date(2027, 2, 1))
+    assert info2["status"] == "post_completion" and adj2 == -0.01
+    adj3, _, _ = construction_position(CFG, units, date(2027, 6, 1))
+    assert adj3 == 0.0

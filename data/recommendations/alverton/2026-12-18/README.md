@@ -7,9 +7,9 @@ Effective rents assume a 12-month lease with the concession spread over the term
 
 | Floor plan | Units (leased) | Market rent | Current base | Current weeks free | Current effective | Rec. base | Rec. weeks free | Rec. effective |
 |---|---|---|---|---|---|---|---|---|
-| Whitley | 10 (1) | $1,990 | $2,125 | 8.67 | $1,771 | $2,060 | 7.5 | $1,763 |
-| Royston Loft | 21 (1) | $2,312 | $2,289 | 8.67 | $1,907 | $2,289 | 6.5 | $2,003 |
-| Royston | 29 (0) | $2,406 | $2,399 | 8.67 | $1,999 | $2,399 | 6.5 | $2,099 |
+| Whitley | 10 (1) | $1,990 | $2,125 | 8.67 | $1,771 | $2,020 | 7.5 | $1,729 |
+| Royston Loft | 21 (1) | $2,312 | $2,289 | 8.67 | $1,907 | $2,289 | 7 | $1,981 |
+| Royston | 29 (0) | $2,406 | $2,399 | 8.67 | $1,999 | $2,399 | 7.5 | $2,053 |
 
 ## Whitley
 
@@ -17,7 +17,10 @@ Effective rents assume a 12-month lease with the concession spread over the term
 - Lease-up pace 1.1 vs target 1.2 in the last 30 days (0 signed, 2.2 applications) -> -0.5%
 - Median 36 days on market across 4 ready units -> -2.0%
 - Lease-up position: 3% leased of a 90% stabilization target, so priced below stabilized comps -> -9.6%
+- Under construction: 20 of 59 units delivered, last building due Feb 15, 2027; priced below comps while the site is active -> -3.6%
+- Target held inside the floor/ceiling band around market rent
 - Concession cap 7.8 weeks for a lease-up at 3% leased
+- Base-rent guardrails and half-week concession steps leave effective rent $1,729 vs step target $1,691
 
 Top comps by weight:
 
@@ -34,13 +37,13 @@ Top comps by weight:
 
 Lease terms priced away from base:
 
-- 6 mo (ends 2027-06): $2,185 (short term)
-- 7 mo (ends 2027-07): $2,165 (short term)
-- 8 mo (ends 2027-08): $2,140 (short term)
-- 9 mo (ends 2027-09): $2,120 (short term)
-- 10 mo (ends 2027-10): $2,100 (short term)
-- 11 mo (ends 2027-11): $2,080 (short term)
-- 12 mo (ends 2027-12): $2,060
+- 6 mo (ends 2027-06): $2,140 (short term)
+- 7 mo (ends 2027-07): $2,120 (short term)
+- 8 mo (ends 2027-08): $2,100 (short term)
+- 9 mo (ends 2027-09): $2,080 (short term)
+- 10 mo (ends 2027-10): $2,060 (short term)
+- 11 mo (ends 2027-11): $2,040 (short term)
+- 12 mo (ends 2027-12): $2,020
 
 ## Royston Loft
 
@@ -48,7 +51,8 @@ Lease terms priced away from base:
 - Lease-up pace 2.2 vs target 2.7 in the last 30 days (1 signed, 2.3 applications) -> -0.8%
 - Median 36 days on market across 4 ready units -> -2.0%
 - Lease-up position: 3% leased of a 90% stabilization target, so priced below stabilized comps -> -9.6%
-- Model target $2,031 is more than one run's step from current effective $1,907; moving part way
+- Under construction: 20 of 59 units delivered, last building due Feb 15, 2027; priced below comps while the site is active -> -3.6%
+- Target held inside the floor/ceiling band around market rent
 - Concession cap 7.8 weeks for a lease-up at 3% leased
 
 Top comps by weight:
@@ -80,6 +84,8 @@ Lease terms priced away from base:
 - Lease-up pace 0.8 vs target 3.9 in the last 30 days (0 signed, 1.5 applications) -> -3.2%
 - Median 24 days on market across 10 ready units -> -1.0%
 - Lease-up position: 3% leased of a 90% stabilization target, so priced below stabilized comps -> -9.6%
+- Under construction: 20 of 59 units delivered, last building due Feb 15, 2027; priced below comps while the site is active -> -3.6%
+- Target held inside the floor/ceiling band around market rent
 - Concession cap 7.8 weeks for a lease-up at 3% leased
 
 Top comps by weight:
