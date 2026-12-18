@@ -69,6 +69,20 @@ def write_outputs(cfg: Config, rec: dict, data_dir: Path = DATA_DIR) -> Path:
     _csv(out / "units.csv", rec["units"])
     _csv(out / "term_grid.csv", [{"floorplan": p.floorplan, **g} for p in rec["plans"] for g in p.term_grid])
     _csv(out / "comps.csv", [{"floorplan": p.floorplan, **a.row()} for p in rec["plans"] for a in p.market.comps])
+    # Comp-set summary for the pricing page: leveling of each comp-set plan to each subject plan.
+    adj_rows = []
+    for p in rec["plans"]:
+        for a in p.market.comps:
+            if a.comp.source != "survey":
+                continue
+            d = {k: a.adjustments.get(k, 0.0) for k in ("amenities_usd", "garage_usd", "fees_usd", "walk_usd")}
+            unit = a.adjusted_rent - a.comp.rent - sum(d.values())
+            adj_rows.append({"subject_plan": p.floorplan, "comp_plan": a.comp.address, "comp_total": round(a.comp.rent),
+                             "size_beds_baths": round(unit), "amenities": round(d["amenities_usd"]), "garage": round(d["garage_usd"]),
+                             "fees": round(d["fees_usd"]), "location_walk": round(d["walk_usd"]),
+                             "total_adjustment": round(a.adjusted_rent - a.comp.rent), "leveled_rent": round(a.adjusted_rent),
+                             "weight": round(a.weight, 2)})
+    _csv(out / "comp_adjustments.csv", [{"id": i, **r} for i, r in enumerate(adj_rows)])
     summary = {k: v for k, v in rec.items() if k not in ("plans",)}
     summary["plans"] = [{**p.row(), "drivers": p.drivers, "signals": p.signals, "market": p.market.summary()}
                         for p in rec["plans"]]
