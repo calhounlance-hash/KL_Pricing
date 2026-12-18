@@ -1,0 +1,126 @@
+# Tracked comp set for Alverton Townhomes.
+#
+# Rule: CoStar (and anything else licensed) is used only to IDENTIFY comps and
+# for physical facts. Rents, availability and specials come only from each
+# comp's own public website or public listing pages, captured in
+# data/comp_surveys/alverton/<date>.csv. A comp whose rents and availability
+# we can't see publicly is kept out of pricing (status "watch" or "drop").
+#
+# status: active = priced from the survey | watch = track, not priced yet | drop = removed
+# features: what the comp offers, valued by [adjustments] in config/defaults.toml.
+#   garage_cars: 0, 1 or 2 (attached garage spaces in the typical home)
+#   pedestrian_score: 0-100 walkability (CoStar "Pedestrian Friendly" or Walk Score)
+#   location_adj_pct: manual location premium/discount vs. the subject (+ = better location)
+# Where a feature is unknown it is left out and the comp is treated like the subject on it.
+
+[comps.oak_lake]
+name = "Oak Lake Townhomes"
+address = "9100 Bluedale Rd, Charlotte, NC 28216"
+status = "active"
+website = "https://www.greystar.com/oak-lake-townhomes-charlotte-nc/p_21512"
+listing = "https://www.apartments.com/oak-lake-townhomes-charlotte-nc/e9n9w7n/"
+manager = "Greystar"
+units = 222
+year_built = 2024
+product = "BTR townhome"
+distance_mi = 0.4
+notes = "Closest and most similar comp. Public pages show total monthly price incl. $182 required fees; no public special (CoStar shows a concession but that is not public, so not used)."
+[comps.oak_lake.features]
+pool = true
+clubhouse = true
+fitness = true
+dog_park = true
+outdoor_kitchen = true
+private_yard = true
+smart_home = true
+washer_dryer = true
+garage_cars = 1          # "attached garages"; size not stated publicly - verify
+pedestrian_score = 20
+
+[comps.holly_gardens]
+name = "Holly Gardens"
+address = "1928 Mt Holly Huntersville Rd, Charlotte, NC 28214"
+status = "active"
+website = "https://communities.amh.com/communities/holly-gardens"
+manager = "AMH"
+units = 100
+year_built = 2023
+product = "BTR single-family"
+notes = "AMH shows total price incl. fixed monthly fees (amount not published; assumed below). Only special: 14-month lease at the 12-month rate."
+[comps.holly_gardens.features]
+pool = true
+private_yard = true
+garage_cars = 2
+pedestrian_score = 20
+
+[comps.bellhaven_townes]
+name = "Bellhaven Townes"
+address = "10317 Rozzelles Ferry Rd, Charlotte, NC 28214"
+status = "active"
+website = "https://www.amcharlotte.com/"
+listing = "https://www.apartments.com/bellhaven-townes-charlotte-nc/v1tev9d/"
+manager = "AM Realty"
+units = 19
+year_built = 2026
+product = "BTR townhome"
+notes = "Small, no amenities. Base rent shown; $110/mo required fees. Two units at $1,999 and one at $2,700 for the same plan - confirm."
+[comps.bellhaven_townes.features]
+garage_cars = 2
+pedestrian_score = 20
+
+[comps.hamlet_huntersville]
+name = "Hamlet Huntersville"
+address = "12143 Westeros Ln, Huntersville, NC 28078"
+status = "watch"
+website = "https://www.hamlethuntersville.com/"
+manager = "Middleburg Communities"
+units = 265
+year_built = 2025
+product = "BTR cottages and townhomes"
+notes = "Mostly 1-2 bed; 3-bed plans are 'call for rent', so no public 3/4-bed rents. Tracked for its concessions (up to 10 weeks free). Promote to active once 3-bed prices are public."
+[comps.hamlet_huntersville.features]
+pool = true
+clubhouse = true
+fitness = true
+dog_park = true
+controlled_access = true
+coworking = true
+washer_dryer = true
+garage_cars = 0          # garages "in select homes" only
+pedestrian_score = 20
+
+[comps.miranda]
+name = "Miranda (AMH)"
+address = "3030 Ed Reid St, Charlotte, NC 28216"
+status = "watch"
+website = "https://communities.amh.com/communities/miranda"
+manager = "AMH"
+units = 66
+year_built = 2019
+product = "BTR single-family, 5-bed only"
+notes = "All 5-bed, ~2,400-2,900 sq ft; one home publicly available. Too far from Alverton's 3/4-bed product to price from."
+[comps.miranda.features]
+private_yard = true
+garage_cars = 2
+pedestrian_score = 20
+
+[comps.peachtree]
+name = "Peachtree (1325 and 1331 Peachtree Rd)"
+address = "1325 Peachtree Rd, Charlotte, NC 28216"
+status = "watch"
+units = 304
+year_built = 2027
+product = "BTR townhome, under construction"
+notes = "Two 152-unit phases delivering mid-2027. Add to the survey when leasing opens."
+
+[comps.preservation_point]
+name = "Preservation Point"
+address = "4536 Mountain Island Dr, Charlotte, NC 28214"
+status = "drop"
+notes = "CoStar status 'Abandoned'; no rents or units."
+
+[comps.villages_at_creedmore]
+name = "Villages at Creedmore"
+address = "5399 Wolfridge Ave, Charlotte, NC 28214"
+status = "drop"
+notes = "CoStar status 'Abandoned'; no rents or units."

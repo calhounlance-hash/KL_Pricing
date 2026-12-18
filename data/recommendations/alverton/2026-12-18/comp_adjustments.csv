@@ -1,0 +1,12 @@
+id,subject_plan,comp_plan,comp_total,comp_special_weeks,special_source,size_beds_baths,amenities,garage,fees,location_walk,total_adjustment,leveled_rent,weight
+0,Whitley,Oak Lake Townhomes - Beachwood,2313,7.4,assumed,-7,-200,105,-69,0,-171,2141,2.43
+1,Whitley,Bellhaven Townes - 3BR townhome,2109,0.0,,-155,0,0,-69,0,-224,1885,2.32
+2,Whitley,Oak Lake Townhomes - Serenity,2579,7.4,assumed,-182,-200,105,-69,0,-346,2233,1.92
+3,Whitley,Holly Gardens - Coolidge,2288,7.4,public,-299,-90,0,-69,0,-458,1829,1.68
+4,Royston Loft,Holly Gardens - Coolidge,2288,7.4,public,68,-90,0,-69,0,-91,2197,2.92
+5,Royston Loft,Bellhaven Townes - 3BR townhome,2109,0.0,,206,0,0,-69,0,137,2246,2.42
+6,Royston Loft,Oak Lake Townhomes - Serenity,2579,7.4,assumed,260,-200,105,-69,0,96,2676,1.97
+7,Royston Loft,Oak Lake Townhomes - Beachwood,2313,7.4,assumed,418,-200,105,-69,0,254,2567,1.57
+8,Royston,Holly Gardens - Adams,2322,7.4,public,-169,-90,0,-69,0,-328,1994,2.33
+9,Royston,Oak Lake Townhomes - Haven,2819,7.4,assumed,94,-200,105,-69,0,-70,2750,2.11
+10,Royston,Oak Lake Townhomes - Preserve,2698,7.4,assumed,164,-200,105,-69,0,0,2698,2.07

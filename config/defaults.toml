@@ -1,0 +1,153 @@
+# Default model parameters. A property file (config/<key>.toml) overrides any
+# of these. Every number here is a placeholder until the owner's base
+# parameters arrive; change them here, not in code.
+
+[rentcast]
+monthly_limit = 50          # calls allowed by the RentCast plan
+reserve = 10                # never spend the last N calls automatically
+comp_count = 25             # comps per AVM call (RentCast max 25)
+listing_radius_mi = 3.0
+listing_property_types = ["Townhouse", "Single Family"]
+# Days a cached response stays fresh, by endpoint family. A nightly run only
+# calls RentCast when its cache has expired, so the defaults below spend about
+# (3 AVM / 30d) + (1 listings / 7d) + (1 market / 30d) ~= 8 calls a month.
+[rentcast.ttl_days]
+avm = 30
+listings = 7
+markets = 30
+
+[comps]
+max_distance_mi = 3.0
+sqft_tolerance = 0.30       # keep comps within +/-30% of subject square feet
+min_comps = 5               # below this, widen to +/-1 bedroom
+# Size, bedroom and bathroom leveling. "pct": rent x (subject sqft / comp sqft) ^ elasticity,
+# then +/- % per bedroom and bath. "usd": + $ per sq ft, per bedroom and per bath of difference.
+unit_adjust_method = "pct"
+size_elasticity = 0.6
+bed_adjust_pct = 0.06       # per bedroom of difference (comps with other bedroom counts)
+bath_adjust_pct = 0.02      # per bath of difference (half bath = 0.5)
+usd_per_sqft = 0.50         # used when unit_adjust_method = "usd"
+bed_adjust_usd = 150
+bath_adjust_usd = 50
+loft_premium_pct = 0.02     # added to comps for plans with a loft
+new_construction_year = 2020
+age_adjust_pct_per_decade = 0.03   # comps built before new_construction_year get this uplift per decade
+stale_listing_days = 90     # active listings older than this are probably overpriced
+stale_listing_haircut_pct = 0.04
+distance_decay_mi = 2.0     # weight = exp(-distance / decay)
+active_weight = 1.0         # current asking rents
+leased_weight = 1.2         # recently leased (RentCast "Inactive") rents are closer to achieved rent
+avm_weight = 0.30           # blend of the RentCast AVM estimate into the comp median
+avm_max_deviation_pct = 0.10  # AVM is clipped to comp median +/- this before blending
+outlier_band_pct = 0.35     # drop comps whose adjusted rent is this far from the unweighted median
+leased_lookback_days = 180  # ignore "Inactive" (off-market) comps removed longer ago than this
+
+[comps.type_weights]        # how much a comp of each RentCast property type counts
+Townhouse = 1.0
+"Single Family" = 0.7
+
+[positioning]
+target_premium_pct = 0.0    # target rent vs comp-derived market rent, before demand adjustments
+
+[demand]
+# Stabilized properties: price off forward exposure.
+exposure_horizon_days = 60
+target_exposure_pct = 0.06
+exposure_sensitivity = 0.50 # rent change per unit of exposure gap (0.5 => 10 pts over target = -5%)
+max_adjust_pct = 0.06
+# Days on market for vacant-ready units.
+dom_grace_days = 21
+dom_step_days = 14
+dom_step_pct = 0.01
+dom_max_pct = 0.05
+
+[occupancy]
+# Price position vs. leveled comp market rent, by occupancy (leased share of units).
+# Lease-up: start this far below market, stepping up to 0 as leasing reaches leaseup.stabilized_threshold.
+leaseup_start_discount_pct = 0.10
+leaseup_taper_power = 1.0   # 1 = straight line; >1 holds the discount longer, <1 drops it faster
+# Stabilized: [occupancy, position] points, straight lines between them.
+occupancy_curve = [[0.85, -0.06], [0.90, -0.02], [0.93, 0.0], [0.95, 0.02], [0.97, 0.04], [0.99, 0.05]]
+# Optional budgeted occupancy (a property file can set property.budget_occupancy instead).
+# Above budget, add this much per point over, capped.
+over_budget_pct_per_point = 0.005
+over_budget_max_pct = 0.02
+
+[leaseup]
+# Used while leased share < stabilized_threshold.
+stabilized_threshold = 0.90
+target_leases_per_month = 8.0
+pace_window_days = 30
+applicant_weight = 0.5      # a pending application counts as this much of a signed lease
+pace_sensitivity = 0.04     # rent change when pace is 100% off target
+max_adjust_pct = 0.06
+
+[expirations]
+standard_term = 12
+term_options = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+max_share_per_month = 0.10  # target ceiling of units expiring in any one month
+over_cap_premium_pct = 0.03 # charged on terms that land in an over-cap month
+short_term_premium_pct_per_month = 0.01   # per month shorter than standard
+long_term_discount_pct_per_month = 0.0    # per month longer than standard
+
+[concessions]
+enabled = true
+max_weeks = 8.0             # absolute ceiling
+# The cap moves with occupancy like price position does.
+# Lease-up: from leaseup_start_weeks at 0% leased down to leaseup_end_weeks at stabilization.
+leaseup_start_weeks = 8.0
+leaseup_end_weeks = 2.0
+# Stabilized: [occupancy, max weeks free] points; none at 95%+. Aged units still get extra weeks up to the cap.
+weeks_curve = [[0.85, 6.0], [0.90, 4.0], [0.93, 2.0], [0.95, 0.0]]
+min_weeks = 1.0             # don't recommend a concession smaller than this
+# How a price cut is delivered: "concession_first" keeps face rent and covers
+# the gap with weeks free; "base_first" cuts base rent and uses a concession
+# only for what the per-run guardrail won't allow.
+# In concession_first mode, rising demand burns off weeks free before base rent goes up.
+mode = "concession_first"
+
+[guardrails]
+max_increase_pct_per_run = 0.03          # base (face) rent
+max_decrease_pct_per_run = 0.05
+max_effective_increase_pct_per_run = 0.05  # effective rent, i.e. base and concession together
+max_effective_decrease_pct_per_run = 0.08
+floor_pct_of_market = 0.85
+ceiling_pct_of_market = 1.25
+rounding = 5
+
+[compset]
+# Tracked comp set (config/comp_sets/<key>.toml) priced from public website surveys
+# (data/comp_surveys/<key>/<date>.csv). Survey comps outweigh RentCast comps.
+enabled = true
+survey_weight = 3.0          # vs. 1.0 for an active RentCast listing
+max_survey_age_days = 21     # older surveys are ignored
+assumed_fees_if_unknown = 75 # when a comp quotes "total price" but doesn't publish its fees (placeholder)
+rentcast_weight_with_compset = 0.5   # scale RentCast comp weights when a survey is in use
+compset_share = 0.70         # market rent = share x comp-set rent + rest x RentCast-derived rent
+min_survey_comps = 2         # below this many leveled comp-set plans, RentCast alone sets market
+max_sqft_gap = 0.30          # survey plans further than this from the subject plan are skipped
+# Survey concession_weeks: a number = public special (0 = confirmed none); blank = no special posted.
+# LC 2026-12-18: if the other comps offer concessions, assume a blank comp does too.
+assume_concession_when_unposted = true
+min_comps_offering = 1        # other active comps that must post a special
+assumed_concession_share = 1.0  # x median public special of the comps that offer one
+assumed_concession_max_weeks = 8.0
+
+[adjustments]
+# Monthly $ value of each feature. Adjusted comp rent = comp rent + value x (subject has - comp has).
+# A comp with more amenities than the subject is adjusted DOWN. Placeholders until set.
+pool = 40
+clubhouse = 20
+fitness = 20
+dog_park = 10
+outdoor_kitchen = 10
+controlled_access = 15
+coworking = 10
+private_yard = 50
+smart_home = 10
+washer_dryer = 40
+# Monthly value of an attached garage by size (LC, 2026-12-18). Adjustment = subject value - comp value.
+garage_value = {0 = 0, 1 = 95, 2 = 200}
+pedestrian_per_point = 0.5
+# Comps from RentCast (scattered homes) are assumed to have none of the community amenities;
+# garage and yard are unknown, so they are treated as equal to the subject.
