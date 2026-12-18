@@ -126,6 +126,12 @@ rentcast_weight_with_compset = 0.5   # scale RentCast comp weights when a survey
 compset_share = 0.70         # market rent = share x comp-set rent + rest x RentCast-derived rent
 min_survey_comps = 2         # below this many leveled comp-set plans, RentCast alone sets market
 max_sqft_gap = 0.30          # survey plans further than this from the subject plan are skipped
+# Survey concession_weeks: a number = public special (0 = confirmed none); blank = no special posted.
+# LC 2026-12-18: if the other comps offer concessions, assume a blank comp does too.
+assume_concession_when_unposted = true
+min_comps_offering = 1        # other active comps that must post a special
+assumed_concession_share = 1.0  # x median public special of the comps that offer one
+assumed_concession_max_weeks = 8.0
 
 [adjustments]
 # Monthly $ value of each feature. Adjusted comp rent = comp rent + value x (subject has - comp has).

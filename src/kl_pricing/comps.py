@@ -36,6 +36,7 @@ class Comp:
     base_rent: float | None = None  # survey: base rent before fees and concession
     fees: float = 0.0               # required monthly fees included in ``rent``
     concession_weeks: float = 0.0
+    concession_assumed: bool = False  # special not public; assumed from other comps
 
 
 ADJUSTMENT_KEYS = ("size", "bedrooms", "bathrooms", "loft", "age", "stale", "amenities_usd", "garage_usd", "walk_usd", "fees_usd")

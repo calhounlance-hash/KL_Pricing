@@ -1,13 +1,13 @@
 unit_number,floorplan,status,available_date,days_on_market,current_rent,recommended_base,recommended_concession_weeks,aged_unit_extra_weeks
-01B,Whitley,Vacant Ready (Unavailable),2026-10-30,49,2125.0,2125.0,6.5,0.0
-30B,Whitley,Vacant Ready (Available),2026-10-30,49,2125.0,2125.0,6.5,0.0
-06A,Whitley,Vacant Ready (Available),2026-11-24,24,2125.0,2125.0,6.5,0.0
-06B,Whitley,Vacant Ready (Available),2026-11-24,24,2125.0,2125.0,6.5,0.0
-13A,Whitley,Vacant Ready (Available),2026-12-29,,2125.0,2125.0,6.5,0.0
-13B,Whitley,Vacant Ready (Available),2026-12-29,,2125.0,2125.0,6.5,0.0
-14A,Whitley,Vacant Ready (Available),2027-02-15,,2125.0,2125.0,6.5,0.0
-14B,Whitley,Vacant Ready (Available),2027-02-15,,2125.0,2125.0,6.5,0.0
-30A,Whitley,Vacant Ready (Available),2027-12-31,,2125.0,2125.0,6.5,0.0
+01B,Whitley,Vacant Ready (Unavailable),2026-10-30,49,2125.0,2060,7.5,0.0
+30B,Whitley,Vacant Ready (Available),2026-10-30,49,2125.0,2060,7.5,0.0
+06A,Whitley,Vacant Ready (Available),2026-11-24,24,2125.0,2060,7.5,0.0
+06B,Whitley,Vacant Ready (Available),2026-11-24,24,2125.0,2060,7.5,0.0
+13A,Whitley,Vacant Ready (Available),2026-12-29,,2125.0,2060,7.5,0.0
+13B,Whitley,Vacant Ready (Available),2026-12-29,,2125.0,2060,7.5,0.0
+14A,Whitley,Vacant Ready (Available),2027-02-15,,2125.0,2060,7.5,0.0
+14B,Whitley,Vacant Ready (Available),2027-02-15,,2125.0,2060,7.5,0.0
+30A,Whitley,Vacant Ready (Available),2027-12-31,,2125.0,2060,7.5,0.0
 28A,Royston Loft,Vacant Ready (Available),2026-10-29,50,2289.0,2289.0,7.0,0.5
 03B,Royston Loft,Vacant Ready (Available),2026-10-30,49,2289.0,2289.0,6.5,0.0
 07B,Royston Loft,Vacant Ready (Available),2026-11-24,24,2289.0,2289.0,6.5,0.0
