@@ -16,7 +16,8 @@ Effective rents assume a 12-month lease with the concession spread over the term
 - Comp market rent $2,155: 70% tracked comp set ($2,265 from 4 leveled plans) + 30% RentCast homes (median $1,844, AVM $2,110)
 - Lease-up pace 1.1 vs target 1.2 in the last 30 days (0 signed, 2.2 applications) -> -0.5%
 - Median 36 days on market across 4 ready units -> -2.0%
-- Model target $2,102 is more than one run's step from current effective $1,771; moving part way
+- Lease-up position: 3% leased of a 90% stabilization target, so priced below stabilized comps -> -9.6%
+- Model target $1,900 is more than one run's step from current effective $1,771; moving part way
 
 Top comps by weight:
 
@@ -46,7 +47,8 @@ Lease terms priced away from base:
 - Comp market rent $2,510: 70% tracked comp set ($2,665 from 4 leveled plans) + 30% RentCast homes (median $2,130, AVM $2,190)
 - Lease-up pace 2.2 vs target 2.7 in the last 30 days (1 signed, 2.3 applications) -> -0.8%
 - Median 36 days on market across 4 ready units -> -2.0%
-- Model target $2,440 is more than one run's step from current effective $1,907; moving part way
+- Lease-up position: 3% leased of a 90% stabilization target, so priced below stabilized comps -> -9.6%
+- Model target $2,205 is more than one run's step from current effective $1,907; moving part way
 
 Top comps by weight:
 
@@ -76,7 +78,8 @@ Lease terms priced away from base:
 - Comp market rent $2,680: 70% tracked comp set ($2,855 from 3 leveled plans) + 30% RentCast homes (median $2,206, AVM $2,900)
 - Lease-up pace 0.8 vs target 3.9 in the last 30 days (0 signed, 1.5 applications) -> -3.2%
 - Median 24 days on market across 10 ready units -> -1.0%
-- Model target $2,568 is more than one run's step from current effective $1,999; moving part way
+- Lease-up position: 3% leased of a 90% stabilization target, so priced below stabilized comps -> -9.6%
+- Model target $2,320 is more than one run's step from current effective $1,999; moving part way
 
 Top comps by weight:
 

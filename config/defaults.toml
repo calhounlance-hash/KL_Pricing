@@ -61,6 +61,18 @@ dom_step_days = 14
 dom_step_pct = 0.01
 dom_max_pct = 0.05
 
+[occupancy]
+# Price position vs. leveled comp market rent, by occupancy (leased share of units).
+# Lease-up: start this far below market, stepping up to 0 as leasing reaches leaseup.stabilized_threshold.
+leaseup_start_discount_pct = 0.10
+leaseup_taper_power = 1.0   # 1 = straight line; >1 holds the discount longer, <1 drops it faster
+# Stabilized: [occupancy, position] points, straight lines between them.
+occupancy_curve = [[0.85, -0.06], [0.90, -0.02], [0.93, 0.0], [0.95, 0.02], [0.97, 0.04], [0.99, 0.05]]
+# Optional budgeted occupancy (a property file can set property.budget_occupancy instead).
+# Above budget, add this much per point over, capped.
+over_budget_pct_per_point = 0.005
+over_budget_max_pct = 0.02
+
 [leaseup]
 # Used while leased share < stabilized_threshold.
 stabilized_threshold = 0.90

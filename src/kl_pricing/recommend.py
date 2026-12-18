@@ -271,9 +271,12 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
 
         # target ---------------------------------------------------------------
         premium = fp.target_premium_pct if fp.target_premium_pct is not None else pc["target_premium_pct"]
+        occ_adj, occ_note = occupancy_position(stage, leased_share, cfg)
+        signals["occupancy_position_pct"] = round(occ_adj, 4)
+        drivers.append(f"{occ_note} -> {occ_adj:+.1%}")
         target_eff = None
         if mr.market_rent:
-            target_eff = mr.market_rent * (1 + premium) * (1 + demand) * (1 + dom_adj)
+            target_eff = mr.market_rent * (1 + premium) * (1 + occ_adj) * (1 + demand) * (1 + dom_adj)
             lo, hi = gc["floor_pct_of_market"] * mr.market_rent, gc["ceiling_pct_of_market"] * mr.market_rent
             if not lo <= target_eff <= hi:
                 drivers.append("Target held inside the floor/ceiling band around market rent")
@@ -343,6 +346,41 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
                      "status": {k: v.get("status") for k, v in compset_info.get("comp_set", {}).items()}},
         "expirations_by_month": {f"{y}-{m:02d}": v for (y, m), v in sorted(expirations.items())},
     }
+
+
+def _interp(points: list[list[float]], x: float) -> float:
+    pts = sorted(points)
+    if x <= pts[0][0]:
+        return pts[0][1]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if x <= x1:
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    return pts[-1][1]
+
+
+def occupancy_position(stage: str, leased_share: float, cfg: Config) -> tuple[float, str]:
+    """Where to price vs. leveled comps given occupancy.
+
+    Lease-up: start ``leaseup_start_discount_pct`` below market and step up toward
+    zero as the leased share approaches the stabilized threshold.
+    Stabilized: follow ``occupancy_curve`` (below ~90% priced under market, above
+    ~95% priced over it), plus a premium for occupancy above budget.
+    """
+    oc = cfg.section("occupancy")
+    lc = cfg.section("leaseup")
+    if stage == "lease_up":
+        progress = min(1.0, leased_share / lc["stabilized_threshold"])
+        adj = -oc["leaseup_start_discount_pct"] * (1 - progress) ** oc["leaseup_taper_power"]
+        return adj, (f"Lease-up position: {leased_share:.0%} leased of a {lc['stabilized_threshold']:.0%} "
+                     f"stabilization target, so priced below stabilized comps")
+    adj = _interp(oc["occupancy_curve"], leased_share)
+    note = f"Occupancy {leased_share:.0%} on the occupancy curve"
+    budget = cfg.prop.get("budget_occupancy") or oc.get("budget_occupancy")
+    if budget and leased_share > budget:
+        extra = min(oc["over_budget_max_pct"], oc["over_budget_pct_per_point"] * (leased_share - budget) * 100)
+        adj += extra
+        note += f", {(leased_share - budget) * 100:.1f} pts over the {budget:.0%} budget"
+    return adj, note
 
 
 def split_levers(base: float, weeks: float, target_eff: float, term: int, kc: dict, gc: dict,

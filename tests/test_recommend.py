@@ -89,3 +89,12 @@ def test_end_to_end_on_committed_snapshot():
         lo = p.current_effective * (1 - GC["max_effective_decrease_pct_per_run"]) - 1
         hi = p.current_effective * (1 + GC["max_effective_increase_pct_per_run"]) + 1
         assert lo <= p.target_effective <= hi
+
+
+def test_occupancy_position():
+    from kl_pricing.recommend import occupancy_position
+    a, _ = occupancy_position("lease_up", 0.0, CFG)
+    b, _ = occupancy_position("lease_up", 0.45, CFG)
+    c, _ = occupancy_position("lease_up", 0.9, CFG)
+    assert a < b < c == 0
+    assert occupancy_position("stabilized", 0.88, CFG)[0] < 0 < occupancy_position("stabilized", 0.96, CFG)[0]
