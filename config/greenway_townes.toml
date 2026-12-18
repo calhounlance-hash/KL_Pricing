@@ -1,0 +1,77 @@
+# Greenway Townes: 1996 townhome community on the Cleveland Greenway, Cleveland TN.
+# Stabilized MFR (not a lease-up). Entrata lists 56 units; 36 are on the marketing feed
+# (Renovated and Refresh plans); the 20 "Classic" units are leased but not marketed or priced here.
+[property]
+key = "greenway_townes"
+name = "Greenway Townes"
+entrata_property_id = 100110971
+address = "615 Brown Ave NW, Cleveland, TN 37311"
+zip = "37311"
+total_units = 56
+segment = "MFR"
+year_built = 1996
+rentcast_property_type = "Townhouse"
+stage = "stabilized"
+# Existing 1996 property, no construction discount. If a rehab program is running, set
+# construction_status = "rehab" and rehab_share_complete (see [construction] in defaults.toml).
+construction_status = "none"
+# Target (budgeted) occupancy set by LC 2026-12-18.
+budget_occupancy = 0.925
+
+# Square feet: the property website and listings show 430 sq ft for the 1 BR and 900 for the
+# 2 BR, and nothing for the 3 BR. 430 looks wrong for a townhome 1 BR, so 1 BR and 3 BR sizes
+# below are PLACEHOLDERS until LC confirms them.
+[floorplans."1 BR Renovated"]
+bedrooms = 1
+bathrooms = 1
+sqft = 650
+
+[floorplans."1 BR Refresh"]
+bedrooms = 1
+bathrooms = 1
+sqft = 650
+
+[floorplans."2 BR Renovated"]
+bedrooms = 2
+bathrooms = 2
+sqft = 900
+
+[floorplans."2 BR Refresh"]
+bedrooms = 2
+bathrooms = 2
+sqft = 900
+target_premium_pct = -0.04   # Refresh finishes list below Renovated
+
+[floorplans."3 BR Renovated"]
+bedrooms = 3
+bathrooms = 2
+sqft = 1150
+
+[subject_features]
+# From greenwaytownes.com and its apartments.com listing: no pool, clubhouse, fitness or in-unit
+# laundry (FAQ: no in-unit or shared laundry); smart home features; balconies; no garages.
+# Direct access to the Cleveland Greenway; Walk Score 80 (walkscore.com, 2026-12-18).
+smart_home = true
+townhome = true
+utilities_included = false
+garage_cars = 0
+pedestrian_score = 80
+# Entrata's unit "rent" already includes the required monthly charges on top of base rent. Current and recommended rents here are on that all-in basis, so
+# comps are compared on total monthly cost and nothing is taken back off.
+required_monthly_fees = 0
+
+[comps]
+# Subject is a 1996 building: level comp age against 1996 in both directions
+# (newer comps are adjusted down). See comps.age_reference_year.
+age_reference_year = 1996
+age_adjust_both_ways = true
+
+[occupancy]
+# Neutral price position at LC's 92.5% target rather than 93%.
+occupancy_curve = [[0.85, -0.06], [0.90, -0.02], [0.925, 0.0], [0.95, 0.02], [0.97, 0.04], [0.99, 0.05]]
+
+[concessions]
+weeks_curve = [[0.85, 6.0], [0.90, 4.0], [0.925, 2.0], [0.95, 0.0]]
+
+[rentcast]
+listing_property_types = ["Townhouse", "Apartment"]

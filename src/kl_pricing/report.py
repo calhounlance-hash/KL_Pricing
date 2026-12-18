@@ -77,10 +77,14 @@ def write_outputs(cfg: Config, rec: dict, data_dir: Path = DATA_DIR) -> Path:
                 continue
             d = {k: a.adjustments.get(k, 0.0) for k in ("amenities_usd", "garage_usd", "fees_usd", "walk_usd")}
             unit = a.adjusted_rent - a.comp.rent - sum(d.values())
+            pre_age = a.comp.rent
+            for k in ("size", "bedrooms", "bathrooms", "loft"):
+                pre_age *= 1 + a.adjustments.get(k, 0.0)
+            age = pre_age * a.adjustments.get("age", 0.0)
             adj_rows.append({"subject_plan": p.floorplan, "comp_plan": a.comp.address, "comp_total": round(a.comp.rent),
                              "comp_special_weeks": a.comp.concession_weeks,
                              "special_source": ("assumed" if a.comp.concession_assumed else "public") if a.comp.concession_weeks else "",
-                             "size_beds_baths": round(unit), "amenities": round(d["amenities_usd"]), "garage": round(d["garage_usd"]),
+                             "size_beds_baths": round(unit - age), "age": round(age), "amenities": round(d["amenities_usd"]), "garage": round(d["garage_usd"]),
                              "fees": round(d["fees_usd"]), "location_walk": round(d["walk_usd"]),
                              "total_adjustment": round(a.adjusted_rent - a.comp.rent), "leveled_rent": round(a.adjusted_rent),
                              "weight": round(a.weight, 2)})

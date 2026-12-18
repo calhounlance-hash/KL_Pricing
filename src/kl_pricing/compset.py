@@ -18,7 +18,7 @@ from .comps import Comp
 from .config import CONFIG_DIR, DATA_DIR, Config
 
 FEATURE_KEYS = ("pool", "clubhouse", "fitness", "dog_park", "outdoor_kitchen", "controlled_access",
-                "coworking", "private_yard", "smart_home", "washer_dryer")
+                "coworking", "private_yard", "smart_home", "washer_dryer", "townhome", "utilities_included")
 
 
 def load_comp_set(key: str, config_dir: Path = CONFIG_DIR) -> dict:
