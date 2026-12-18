@@ -170,7 +170,7 @@ def expiration_counts(leases: list[dict], applicant_weight: float) -> Counter:
 # Main ---------------------------------------------------------------------------
 
 def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list[dict], rentcast: dict,
-              today: date, leads: list[dict] | None = None) -> dict:
+              today: date, leads: list[dict] | None = None, lead_events: list[dict] | None = None) -> dict:
     cc, pc, dc, lc, ec, kc, gc = (cfg.section(s) for s in
                                   ("comps", "positioning", "demand", "leaseup", "expirations", "concessions", "guardrails"))
     total_units = int(cfg.prop.get("total_units") or len(units))
@@ -212,6 +212,11 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
 
     con_adj, con_note, con_info = construction_position(cfg, units, today)
 
+    fun = None
+    if cfg.section("funnel").get("enabled", False):
+        from .funnel import funnel_signals
+        fun = funnel_signals(cfg, units, leases, leads, lead_events, plans, stage, leased, season, today)
+
     # Concession ceiling follows occupancy the same way price position does.
     kc = dict(kc)
     kc["max_weeks"], weeks_note = concession_cap(stage, leased_share, cfg)
@@ -232,7 +237,12 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
         signals: dict = {"stage": stage}
 
         # demand ---------------------------------------------------------------
-        if stage == "lease_up":
+        fp_sig = fun["plans"].get(p) if fun else None
+        if stage == "lease_up" and fp_sig:
+            demand = fp_sig["adj_pct"]
+            signals.update(funnel=fp_sig)
+            drivers.append(_pace_driver(fp_sig, demand))
+        elif stage == "lease_up":
             pinfo = pace[p]
             target = lc["target_leases_per_month"] * lc["pace_window_days"] / 30.44 * pinfo["unleased_share"]
             ratio = pinfo["pace"] / target if target else 1.0
@@ -255,6 +265,12 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
             signals.update(exposure=round(exposure, 3), exposure_target=dc["target_exposure_pct"])
             drivers.append(f"{dc['exposure_horizon_days']}-day exposure {exposure:.0%} vs target "
                            f"{dc['target_exposure_pct']:.0%} -> {demand:+.1%}")
+            if fp_sig:
+                cap = cfg.section("funnel")["combined_max_pct"]
+                pace_adj = _clip(demand + fp_sig["adj_pct"], -cap, cap) - demand
+                demand += pace_adj
+                signals.update(funnel=fp_sig)
+                drivers.append(_pace_driver(fp_sig, pace_adj))
 
         # days on market -------------------------------------------------------
         avail = [u for u in plan_units if str(u["unit_id"]) not in leased_ids]
@@ -374,6 +390,7 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
                      "status": {k: v.get("status") for k, v in compset_info.get("comp_set", {}).items()}},
         "construction": con_info,
         "expirations_by_month": {f"{y}-{m:02d}": v for (y, m), v in sorted(expirations.items())},
+        "funnel": fun,
         "seasonality": {"price_adj_pct": round(season_adj, 4), "forward_index": round(season_idx, 3),
                         "own_weight": season["own_weight"], "own_months": season["own_months"],
                         "guest_cards_last_12": season["guest_cards_last_12"],
@@ -386,6 +403,21 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
                                    plan_new_lease={r.floorplan: r.recommended_effective for r in results
                                                    if r.recommended_effective}, exposure_scale=xscale),
     }
+
+
+def _pace_driver(f: dict, adj: float) -> str:
+    t = (f"Lease pace {f['pace_per_week']:.2f}/wk ({f['signed']:g} signed + {f['live_applications']} live applications "
+         f"in {f['recent_weeks']} wks) vs {f['required_per_week']:.2f}/wk needed ({f['required_note']})")
+    funnel = (f"; funnel {f['leads']:g} leads, {f['tours']:g} tours, {f['applications']:g} applications, "
+              f"lead-to-app {f['lead_to_app']:.0%} vs {f['baseline_lead_to_app']:.0%} baseline")
+    if f.get("traffic_ratio") is not None:
+        funnel += f", traffic {f['traffic_ratio']:.0%} of seasonal normal"
+    tail = f" -> {adj:+.1%}"
+    if f["cut_share_kept"] < 1:
+        tail += f" (only {f['cut_share_kept']:.0%} of the {f['raw_adj_pct']:+.1%} pace cut: {f['diagnosis']})"
+    elif f["diagnosis"]:
+        tail += f" ({f['diagnosis']})"
+    return t + funnel + tail
 
 
 def _interp(points: list[list[float]], x: float) -> float:

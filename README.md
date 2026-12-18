@@ -61,8 +61,17 @@ API keys are never in code: the cloud environment's proxy injects them for `apis
    Units in `adjacent_buildings` get extra weeks free.
 2. **Target effective rent** = market x (1 + positioning premium) x (1 + demand) x (1 + days on market),
    kept inside a floor/ceiling band around market and within one run's step of today's effective rent.
-   - Demand in **lease-up** is pace: signed leases plus weighted applications in the last 30 days vs. target
-     leases per month. Once **stabilized** it is forward exposure (vacant + notice, net of pre-leased) vs. target.
+   - **Lease pace and funnel** (`src/kl_pricing/funnel.py`, `[funnel]`). Per plan, signed new leases plus live
+     applications (weighted by the site's own application-to-lease rate) per week over the last 6 weeks, against
+     the pace needed: lease-up = units left to reach 90% within `leaseup_plan.target_months` of the first lease;
+     stabilized = exposed units over the budget vacancy plus move-outs not yet on notice, over 60 days (never
+     below normal turnover). Price move = `pace_sensitivity` x ln(pace / needed), capped. The funnel (Entrata
+     guest cards, tours from getLeadEvents, applications, leases) then decides how much of a cut to take: a
+     plan converting normally but short on traffic, or whose applications stall before signing, keeps only
+     `traffic_limited_share` of the cut (LC's dead-market rule); poor lead-to-application conversion takes it
+     all. Lease-ups use this in place of the old pace rule; stabilized sites add it to forward exposure
+     (vacant + notice, net of pre-leased), capped together at `combined_max_pct`. Outputs `funnel.csv` and
+     `funnel_weekly.csv`. Traffic data is PII-free and stays in gitignored `data/entrata_leads/`.
    - Days on market uses each ready unit's available date.
 3. **Two levers.** Base (face) rent and concession (weeks free) are recommended separately.
    `concession_first` holds face rent and solves for weeks free, burning concessions off before raising

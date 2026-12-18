@@ -21,6 +21,8 @@ DEFAULT_ORG = "homerivergroup"
 LEASE_STATUS = {1: "Applicant", 2: "Cancelled", 3: "Future", 4: "Current", 5: "Notice", 6: "Past"}
 # Pulled in groups because one getLeases answer stops at 500 leases.
 LEASE_STATUS_GROUPS = ("4,5", "3", "1", "2", "6")
+# Entrata lead event types (getLeadPickLists): 9 Onsite Visit (walk-in), 17 Scheduled Appointment, 78 Tour.
+TOUR_EVENT_TYPES = (9, 17, 78)
 
 
 class EntrataError(RuntimeError):
@@ -84,6 +86,21 @@ class EntrataClient:
         if len(out) >= 500:
             raise EntrataError(f"getLeads returned {len(out)} leads for {from_date}..{to_date}: results were cut off")
         return out
+
+    def lead_events(self, property_id: int, from_date: date, to_date: date,
+                    type_ids: Iterable[int] = TOUR_EVENT_TYPES) -> list[dict]:
+        """Lead events (tours, appointments, walk-ins) dated between two days (raw; has agent names).
+
+        getLeadEvents ignores fromDate/toDate; eventDateFrom/eventDateTo filter by event date.
+        One answer stops at 500 prospects, so callers pull one month at a time.
+        """
+        res = self.call("leads", "getLeadEvents", {
+            "propertyId": str(property_id), "eventTypeIds": ",".join(str(t) for t in type_ids),
+            "eventDateFrom": f"{from_date:%m/%d/%Y}", "eventDateTo": f"{to_date:%m/%d/%Y}"})
+        pros = _as_list((res.get("prospects") or {}).get("prospect"))
+        if len(pros) >= 500:
+            raise EntrataError(f"getLeadEvents returned {len(pros)} prospects for {from_date}..{to_date}: results were cut off")
+        return pros
 
 
 # Helpers --------------------------------------------------------------------
@@ -291,16 +308,51 @@ def normalize_leads(leads: Iterable[dict]) -> list[dict]:
         lease = lease or {}
         created = (l.get("createdOn") or "")[:10]
         term = pref.get("desiredLeaseTerms")
+        unit = pref.get("desiredUnit") or {}
+        beds = pref.get("desiredNumBedrooms") or unit.get("unitBedrooms")
         rows.append({
-            "application_id": l.get("applicationId"),
+            "application_id": str(l["applicationId"]) if l.get("applicationId") is not None else None,
             "created_on": created or None,
             "status": l.get("status"),
             "lead_source": l.get("leadSource"),
             "desired_term_months": int(term) if str(term or "").isdigit() else None,
             "target_move_in": _mdy(pref.get("targetMoveInDate")) if pref.get("targetMoveInDate") else None,
             "desired_floorplan": pref.get("desiredFloorplan"),
+            "desired_floorplan_id": unit.get("floorplanId"),
+            "desired_unit_space_id": unit.get("unitSpaceId"),
+            "desired_bedrooms": int(float(beds)) if str(beds or "").replace(".", "", 1).isdigit() else None,
             "lease_id": lease.get("leaseId"),
             "lease_from": _mdy(lease.get("leaseFromDate")) if lease.get("leaseFromDate") else None,
             "lease_to": _mdy(lease.get("leaseToDate")) if lease.get("leaseToDate") else None,
         })
+    return rows
+
+
+SELF_GUIDED_RE = re.compile(r"self[- ]guided", re.I)
+
+
+def normalize_lead_events(prospects: Iterable[dict]) -> list[dict]:
+    """Tour and appointment events without agent names, comments or free text.
+
+    eventReason names the leasing agent, so only a self-guided flag is taken from it.
+    """
+    rows = []
+    for p in prospects:
+        for e in _as_list((p.get("events") or {}).get("event")):
+            spaces = e.get("unitSpaceIds")
+            if isinstance(spaces, (int, str)):
+                spaces = [s for s in str(spaces).split(",") if s.strip()]
+            rows.append({
+                "application_id": str(p["applicationId"]) if p.get("applicationId") is not None else None,
+                "event_id": e.get("eventId"),
+                "type_id": int(e.get("typeId") or 0),
+                "type": e.get("type"),
+                "subtype_id": e.get("subtypeId"),
+                "date": (e.get("date") or "")[:10] or None,
+                "appointment_date": (e.get("appointmentDate") or "")[:10] or None,
+                "result": e.get("eventResult"),
+                "self_guided": bool(SELF_GUIDED_RE.search(str(e.get("eventReason") or ""))),
+                "unit_space_ids": [str(x) for x in (spaces or [])],
+                "lease_id": e.get("leaseId"),
+            })
     return rows

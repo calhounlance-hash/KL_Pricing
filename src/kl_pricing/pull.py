@@ -17,8 +17,8 @@ from datetime import date
 from pathlib import Path
 
 from .config import DATA_DIR, Config
-from .entrata import (EntrataClient, normalize_floorplans, normalize_leads, normalize_leases, normalize_specials,
-                      normalize_units)
+from .entrata import (EntrataClient, normalize_floorplans, normalize_lead_events, normalize_leads, normalize_leases,
+                      normalize_specials, normalize_units)
 from .rentcast import BudgetExceeded, RentCastClient
 
 
@@ -153,22 +153,32 @@ def pull_leads(cfg: Config, client: EntrataClient | None = None, day: date | Non
     months = months or int(cfg.section("traffic").get("history_months", 24))
     out = leads_dir(cfg, data_dir)
     out.mkdir(parents=True, exist_ok=True)
+    (out / "events").mkdir(exist_ok=True)
     fetched = 0
     y, m = day.year, day.month
     for i in range(months):
-        path = out / f"{y}-{m:02d}.json"
-        if i >= 2 and path.exists():
-            pass
-        else:
-            last = calendar.monthrange(y, m)[1]
-            rows = normalize_leads(client.leads(cfg.entrata_property_id, date(y, m, 1),
-                                                min(date(y, m, last), day)))
-            _dump(path, rows)
+        last = min(date(y, m, calendar.monthrange(y, m)[1]), day)
+        # Guest cards, then tours / appointments / walk-ins (lead funnel). Both PII-free.
+        for path, fetch, norm in (
+                (out / f"{y}-{m:02d}.json", client.leads, normalize_leads),
+                (out / "events" / f"{y}-{m:02d}.json", client.lead_events, normalize_lead_events)):
+            if i >= 2 and path.exists():
+                continue
+            _dump(path, norm(fetch(cfg.entrata_property_id, date(y, m, 1), last)))
             fetched += 1
         m -= 1
         if m == 0:
             y, m = y - 1, 12
-    return {"months_fetched": fetched, "dir": str(out)}
+    return {"files_fetched": fetched, "dir": str(out)}
+
+
+def load_lead_events(cfg: Config, data_dir: Path = DATA_DIR) -> list[dict]:
+    root = leads_dir(cfg, data_dir) / "events"
+    rows: list[dict] = []
+    if root.exists():
+        for p in sorted(root.glob("*.json")):
+            rows.extend(json.loads(p.read_text()))
+    return rows
 
 
 def load_leads(cfg: Config, data_dir: Path = DATA_DIR) -> list[dict]:

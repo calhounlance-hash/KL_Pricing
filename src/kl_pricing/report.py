@@ -62,6 +62,29 @@ def render_markdown(rec: dict) -> str:
             for mi, gs in by_mi.items():
                 lines.append(f"| {mi} | " + " | ".join(f"{_money(g['rent'])}{'*' if g['promote'] else ''}"
                                                        f" (ends {g['expires_month']})" for g in gs) + " |")
+    fun = rec.get("funnel")
+    if fun:
+        b = fun["baseline"]
+        lines += ["", "## Leasing funnel and lease pace", "",
+                  f"Last {fun['recent_weeks']} weeks, by floor plan. Leads are Entrata guest cards (assigned to a plan by "
+                  f"the plan or bedroom count asked for); tours are agent tours, walk-ins and booked self-guided tours; "
+                  f"applications and signed leases are new leases only. Baseline: {b['source']} "
+                  f"({b['weeks']:g} weeks before the window: lead-to-tour {b['lead_to_tour']:.0%}, tour-to-application "
+                  f"{b['tour_to_app']:.0%}, application-to-lease {b['app_to_lease']:.0%}).", "",
+                  "| Plan | Leads | Tours | Apps | Signed | Traffic vs normal | Lead-to-app (baseline) | App-to-lease (baseline) "
+                  "| Pace /wk | Needed /wk | Pace move | Kept | Price move | Read |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        for pl, f in fun["plans"].items():
+            tr = f"{f['traffic_ratio']:.0%}" if f["traffic_ratio"] is not None else "new site"
+            lines.append(f"| {pl} | {f['leads']:g} | {f['tours']:g} | {f['applications']:g} | {f['signed']:g} | {tr} "
+                         f"| {f['lead_to_app']:.0%} ({f['baseline_lead_to_app']:.0%}) | {f['app_to_lease']:.0%} "
+                         f"({f['baseline_app_to_lease']:.0%}) | {f['pace_per_week']:.2f} | {f['required_per_week']:.2f} "
+                         f"| {f['raw_adj_pct']:+.1%} | {f['cut_share_kept']:.0%} | {f['adj_pct']:+.1%} | {f['diagnosis']} |")
+        lines += ["", "Weekly funnel (whole property):", "",
+                  "| Week of | Leads | Tours | Applications | Leases signed | Move-ins |", "|---|---|---|---|---|---|"]
+        for w in fun["weekly"]:
+            lines.append(f"| {w['week_of']}{' (partial)' if w['partial_week'] else ''} | {w['leads']} | {w['tours']} "
+                         f"| {w['applications']} | {w['leases_signed']} | {w['move_ins']} |")
     ep = rec.get("expiration_profile") or []
     if ep:
         sea = rec["seasonality"]
@@ -96,6 +119,9 @@ def write_outputs(cfg: Config, rec: dict, data_dir: Path = DATA_DIR) -> Path:
     _csv(out / "expiration_profile.csv", rec.get("expiration_profile") or [])
     _csv(out / "renewals.csv", rec.get("renewals") or [])
     _csv(out / "leaseup_projection.csv", rec.get("leaseup_projection") or [])
+    fun = rec.get("funnel") or {}
+    _csv(out / "funnel.csv", [{"floorplan": k, **v} for k, v in (fun.get("plans") or {}).items()])
+    _csv(out / "funnel_weekly.csv", fun.get("weekly") or [])
     _csv(out / "comps.csv", [{"floorplan": p.floorplan, **a.row()} for p in rec["plans"] for a in p.market.comps])
     # Comp-set summary for the pricing page: leveling of each comp-set plan to each subject plan.
     adj_rows = []
