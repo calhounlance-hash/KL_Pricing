@@ -52,6 +52,9 @@ API keys are never in code: the cloud environment's proxy injects them for `apis
    space, walkability point and location (`[adjustments]` in `config/defaults.toml`), and fees (compared on
    total monthly cost, then the subject's own required fees are taken off). Market rent is
    `compset_share` x leveled comp-set rent + the rest x the RentCast-derived rent.
+   Comp rents are effective (public special spread over 12 months). A blank `concession_weeks` in the survey
+   means no special is posted; if other active comps post one, the median public special is assumed for it
+   (`assume_concession_when_unposted`), and the summary marks it "assumed".
 2. **Target effective rent** = market x (1 + positioning premium) x (1 + demand) x (1 + days on market),
    kept inside a floor/ceiling band around market and within one run's step of today's effective rent.
    - Demand in **lease-up** is pace: signed leases plus weighted applications in the last 30 days vs. target
