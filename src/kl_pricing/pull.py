@@ -10,13 +10,14 @@ Nothing here schedules itself. See docs/nightly.md for how to run it nightly.
 """
 from __future__ import annotations
 
+import calendar
 import csv
 import json
 from datetime import date
 from pathlib import Path
 
 from .config import DATA_DIR, Config
-from .entrata import (EntrataClient, normalize_floorplans, normalize_leases, normalize_specials,
+from .entrata import (EntrataClient, normalize_floorplans, normalize_leads, normalize_leases, normalize_specials,
                       normalize_units)
 from .rentcast import BudgetExceeded, RentCastClient
 
@@ -134,3 +135,46 @@ def load_rentcast(cfg: Config, data_dir: Path = DATA_DIR) -> dict:
         else:
             out[key] = entry
     return out
+
+
+def leads_dir(cfg: Config, data_dir: Path = DATA_DIR) -> Path:
+    return data_dir / "entrata_leads" / cfg.key
+
+
+def pull_leads(cfg: Config, client: EntrataClient | None = None, day: date | None = None,
+               data_dir: Path = DATA_DIR, months: int | None = None) -> dict:
+    """Traffic history from Entrata getLeads, one cached file per calendar month.
+
+    Closed months are fetched once; the current and previous month are refreshed every run.
+    Only non-personal fields are written (see normalize_leads).
+    """
+    client = client or EntrataClient()
+    day = day or date.today()
+    months = months or int(cfg.section("traffic").get("history_months", 24))
+    out = leads_dir(cfg, data_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    fetched = 0
+    y, m = day.year, day.month
+    for i in range(months):
+        path = out / f"{y}-{m:02d}.json"
+        if i >= 2 and path.exists():
+            pass
+        else:
+            last = calendar.monthrange(y, m)[1]
+            rows = normalize_leads(client.leads(cfg.entrata_property_id, date(y, m, 1),
+                                                min(date(y, m, last), day)))
+            _dump(path, rows)
+            fetched += 1
+        m -= 1
+        if m == 0:
+            y, m = y - 1, 12
+    return {"months_fetched": fetched, "dir": str(out)}
+
+
+def load_leads(cfg: Config, data_dir: Path = DATA_DIR) -> list[dict]:
+    root = leads_dir(cfg, data_dir)
+    rows: list[dict] = []
+    if root.exists():
+        for p in sorted(root.glob("*.json")):
+            rows.extend(json.loads(p.read_text()))
+    return rows

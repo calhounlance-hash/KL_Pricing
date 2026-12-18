@@ -73,6 +73,18 @@ class EntrataClient:
             out.extend(batch)
         return out
 
+    def leads(self, property_id: int, from_date: date, to_date: date) -> list[dict]:
+        """Guest cards and applications created between two dates (raw; contains PII)."""
+        res = self.call("leads", "getLeads", {"propertyId": str(property_id),
+                                              "fromDate": f"{from_date:%m/%d/%Y}", "toDate": f"{to_date:%m/%d/%Y}"})
+        groups = _as_list(res.get("prospects"))
+        out: list[dict] = []
+        for g in groups:
+            out.extend(_as_list(g.get("prospect") if isinstance(g, dict) else None))
+        if len(out) >= 500:
+            raise EntrataError(f"getLeads returned {len(out)} leads for {from_date}..{to_date}: results were cut off")
+        return out
+
 
 # Helpers --------------------------------------------------------------------
 
@@ -261,5 +273,34 @@ def normalize_leases(leases: Iterable[dict]) -> list[dict]:
             "concession_total": concession_total or 0.0,
             "other_monthly_charges": other_monthly or 0.0,
             "is_month_to_month": int(l.get("isMonthToMonth") or 0),
+        })
+    return rows
+
+
+def normalize_leads(leads: Iterable[dict]) -> list[dict]:
+    """Traffic only: no names, phones, emails or addresses are kept."""
+    rows = []
+    for l in leads:
+        pref = l.get("customerPreferences")
+        if isinstance(pref, list):
+            pref = pref[0] if pref else {}
+        pref = pref or {}
+        lease = l.get("lease")
+        if isinstance(lease, list):
+            lease = lease[0] if lease else {}
+        lease = lease or {}
+        created = (l.get("createdOn") or "")[:10]
+        term = pref.get("desiredLeaseTerms")
+        rows.append({
+            "application_id": l.get("applicationId"),
+            "created_on": created or None,
+            "status": l.get("status"),
+            "lead_source": l.get("leadSource"),
+            "desired_term_months": int(term) if str(term or "").isdigit() else None,
+            "target_move_in": _mdy(pref.get("targetMoveInDate")) if pref.get("targetMoveInDate") else None,
+            "desired_floorplan": pref.get("desiredFloorplan"),
+            "lease_id": lease.get("leaseId"),
+            "lease_from": _mdy(lease.get("leaseFromDate")) if lease.get("leaseFromDate") else None,
+            "lease_to": _mdy(lease.get("leaseToDate")) if lease.get("leaseToDate") else None,
         })
     return rows

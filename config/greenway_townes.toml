@@ -75,3 +75,7 @@ weeks_curve = [[0.85, 6.0], [0.90, 4.0], [0.925, 2.0], [0.95, 0.0]]
 
 [rentcast]
 listing_property_types = ["Townhouse", "Apartment"]
+
+[renewals]
+# Entrata unit rents (and so market rent here) include $24 of required monthly charges; lease "rent" does not.
+market_fee_basis_usd = 24

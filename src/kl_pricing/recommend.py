@@ -22,6 +22,8 @@ from statistics import median
 
 from .comps import MarketRent, collect_comps, market_rent_for
 from .config import Config
+from . import expirations as xp
+from .renewals import renewal_offers
 
 LEASED_STATUSES = {3, 4, 5}  # Future, Current, Notice
 
@@ -165,30 +167,10 @@ def expiration_counts(leases: list[dict], applicant_weight: float) -> Counter:
     return c
 
 
-def term_grid(base: float, start: date, total_units: int, expirations: Counter, ec: dict) -> list[dict]:
-    rows = []
-    for t in ec["term_options"]:
-        end = _add_months(start, t)
-        share = (expirations.get((end.year, end.month), 0) + 1) / max(total_units, 1)
-        prem = 0.0
-        notes = []
-        if t < ec["standard_term"]:
-            prem += ec["short_term_premium_pct_per_month"] * (ec["standard_term"] - t)
-            notes.append("short term")
-        elif t > ec["standard_term"]:
-            prem -= ec["long_term_discount_pct_per_month"] * (t - ec["standard_term"])
-        if share > ec["max_share_per_month"]:
-            prem += ec["over_cap_premium_pct"]
-            notes.append(f"{end:%b %Y} over expiration cap")
-        rows.append({"term_months": t, "expires": f"{end:%Y-%m}", "expiring_share": round(share, 3),
-                     "premium_pct": round(prem, 4), "rent": base * (1 + prem), "notes": "; ".join(notes)})
-    return rows
-
-
 # Main ---------------------------------------------------------------------------
 
 def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list[dict], rentcast: dict,
-              today: date) -> dict:
+              today: date, leads: list[dict] | None = None) -> dict:
     cc, pc, dc, lc, ec, kc, gc = (cfg.section(s) for s in
                                   ("comps", "positioning", "demand", "leaseup", "expirations", "concessions", "guardrails"))
     total_units = int(cfg.prop.get("total_units") or len(units))
@@ -222,6 +204,11 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
     active_weeks = [s["weeks_free"] for s in specials if s["active"] and s.get("weeks_free")]
     current_weeks = max(active_weeks) if active_weeks else 0.0
     expirations = expiration_counts(leases, lc["applicant_weight"])
+    season = xp.seasonal_index(cfg, leads, today)
+    season_adj, season_idx = xp.seasonal_price_adj(cfg, season, today)
+    caps = xp.monthly_caps(cfg, season)
+    profile = xp.expiration_profile(cfg, leases, units, today, stage)
+    xscale = xp.exposure_scale(cfg, stage, leased_share)
 
     con_adj, con_note, con_info = construction_position(cfg, units, today)
 
@@ -298,7 +285,11 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
             occ_adj_total = occ_adj
         target_eff = None
         if mr.market_rent:
-            target_eff = mr.market_rent * (1 + premium) * (1 + occ_adj_total) * (1 + demand) * (1 + dom_adj)
+            target_eff = (mr.market_rent * (1 + premium) * (1 + occ_adj_total) * (1 + demand) * (1 + dom_adj)
+                          * (1 + season_adj))
+            if season_adj:
+                drivers.append(f"Seasonal demand index {season_idx:.2f} for move-ins in the next "
+                               f"{cfg.section('seasonality')['forward_window_days']} days -> {season_adj:+.1%}")
             lo, hi = gc["floor_pct_of_market"] * mr.market_rent, gc["ceiling_pct_of_market"] * mr.market_rent
             if not lo <= target_eff <= hi:
                 drivers.append("Target held inside the floor/ceiling band around market rent")
@@ -338,9 +329,16 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
             drivers.append(f"Base-rent guardrails and half-week concession steps leave effective rent "
                            f"${rec_eff:,.0f} vs step target ${target_eff:,.0f}")
 
-        grid = term_grid(rec_base, today, total_units, expirations, ec) if rec_base else []
-        for g in grid:
-            g["rent"] = _round_to(g["rent"], gc["rounding"])
+        grid = []
+        if rec_base:
+            readies = [d for u in avail if (d := _d(u.get("available_date")))]
+            ready = max(today, min(readies)) if readies else today
+            for mi in xp.move_in_dates(cfg, today, ready):
+                for g in xp.price_terms(cfg, rec_base, mi, profile, caps, season, ready_date=ready,
+                                        rounding=gc["rounding"], exposure_scale=xscale):
+                    g["effective"] = round(effective_rent(g["rent"], rec_weeks, g["term_months"]) if g["term_months"] >= term
+                                           else g["rent"], 2)
+                    grid.append(g)
 
         for u in avail:
             udom = days_on_market(u, today)
@@ -376,6 +374,17 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
                      "status": {k: v.get("status") for k, v in compset_info.get("comp_set", {}).items()}},
         "construction": con_info,
         "expirations_by_month": {f"{y}-{m:02d}": v for (y, m), v in sorted(expirations.items())},
+        "seasonality": {"price_adj_pct": round(season_adj, 4), "forward_index": round(season_idx, 3),
+                        "own_weight": season["own_weight"], "own_months": season["own_months"],
+                        "guest_cards_last_12": season["guest_cards_last_12"],
+                        "index": {xp.MONTH_KEYS[m - 1]: round(v, 3) for m, v in season["index"].items()}},
+        "expiration_profile": xp.profile_rows(profile, caps, season),
+        "expiration_premium_scale": round(xscale, 3),
+        "leaseup_projection": profile["projection"],
+        "renewals": renewal_offers(cfg, leases, {r.floorplan: r.market.market_rent for r in results if r.market.market_rent},
+                                   profile, caps, season, today,
+                                   plan_new_lease={r.floorplan: r.recommended_effective for r in results
+                                                   if r.recommended_effective}, exposure_scale=xscale),
     }
 
 

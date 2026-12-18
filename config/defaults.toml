@@ -101,12 +101,93 @@ pace_sensitivity = 0.04     # rent change when pace is 100% off target
 max_adjust_pct = 0.06
 
 [expirations]
-standard_term = 12
-term_options = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
-max_share_per_month = 0.10  # target ceiling of units expiring in any one month
-over_cap_premium_pct = 0.03 # charged on terms that land in an over-cap month
-short_term_premium_pct_per_month = 0.01   # per month shorter than standard
-long_term_discount_pct_per_month = 0.0    # per month longer than standard
+# Lease term and expiration management (LC 2026-12-18). Terms offered to new residents; review weekly.
+standard_term = 12          # what most renters expect; every other term is priced off it
+term_options = [9, 12, 15, 18, 24]
+# Highest share of all units that should expire in each calendar month. LC's example by season:
+# spring 8%, summer 12%, fall 6%, winter 3% (per month). Set by month in a property file to change.
+monthly_cap = {jan = 0.03, feb = 0.03, mar = 0.08, apr = 0.08, may = 0.08, jun = 0.12, jul = 0.12, aug = 0.12, sep = 0.06, oct = 0.06, nov = 0.06, dec = 0.03}
+# "manual" uses monthly_cap; "traffic" spreads the expected yearly move-outs by the seasonal demand
+# index; "blend" averages the two.
+cap_source = "manual"
+over_cap_pct_per_point = 0.005    # premium per point of units over the month's cap (0.5% per point)
+over_cap_max_pct = 0.06
+# A stabilized property below its occupancy target needs leases more than it needs a perfect expiration
+# curve, so over-cap premiums shrink: [occupancy, share of the premium kept]. Lease-ups keep the full premium.
+over_cap_scale_curve = [[0.85, 0.25], [0.925, 1.0]]
+under_cap_pct_per_point = 0.0025  # discount per point of room under the cap, to pull leases into open months
+under_cap_max_pct = 0.02
+month_to_month_spread = true      # month-to-month leases count 1/12 in every month
+# Expected cost of a move-out, used to amortize turnover across the term (setup questions).
+make_ready_usd = 1200
+marketing_leasing_usd = 300
+base_downtime_days = 30     # vacant days between residents in an average-demand month; scaled by seasonality
+renewal_rate = 0.50         # share of expiring leases expected to renew
+# Lock-in: a term past 12 months gives up the increase a renewal would have captured.
+market_growth_pct = 0.03    # expected market rent growth over the next year (setup question)
+term_adj_min_pct = -0.06    # term prices stay within these bounds of the 12-month rent
+term_adj_max_pct = 0.15
+shorter_never_cheaper = true  # a term under 12 months never prices below the 12-month rent
+# Move-in date: holding a ready unit costs rent. Offer later move-ins at a premium that recovers
+# the lost days over the term.
+move_in_offsets_days = [0, 30, 60]
+move_in_grace_days = 14
+move_in_delay_share = 0.5   # share of the lost rent days recovered in the rent
+move_in_delay_max_pct = 0.05
+# Optional built-in increase from month 13 for terms over 12 months. LC 2026-12-18: some owners like it,
+# LC doesn't, so it is off by default.
+step_up_enabled = false
+step_up_pct = 0.03
+
+[seasonality]
+# Demand by month as a share of the year. Default shape: US lease starts (BLS, Jan-Jun 2022:
+# Jun-Aug 31.3%, Aug highest at 10.6%, Dec lowest at 6.4%). The property's own traffic
+# (Entrata guest cards) is blended in as history builds.
+default_share = {jan = 0.075, feb = 0.068, mar = 0.080, apr = 0.083, may = 0.090, jun = 0.102, jul = 0.105, aug = 0.106, sep = 0.086, oct = 0.076, nov = 0.065, dec = 0.064}
+own_weight_max = 0.6        # most weight own traffic can get
+own_full_weight_months = 24 # months of history for own_weight_max
+min_own_months = 12         # below this, own traffic is not used
+# New-lease price moves with demand at move-in: pricing_sensitivity x (index - 1), capped.
+pricing_sensitivity = 0.10
+max_pricing_adj_pct = 0.03
+forward_window_days = 45    # average the index over move-ins in the next N days
+
+[traffic]
+history_months = 24
+exclude_status_prefixes = ["Renewal"]
+
+[leaseup_plan]
+# Lease-ups (LC 2026-12-18): finish leasing in about 12 months and spread first-year expirations
+# evenly. Units are projected to lease from their delivery date at leaseup.target_leases_per_month,
+# each on a standard term, and those projected expirations count against the caps.
+enabled = true
+projection_weight = 0.8     # how much a projected (not yet signed) lease counts
+target_months = 12          # ideal lease-up length
+
+[renewals]
+# Renewal offers (LC 2026-12-18). Weekly batch: leases ending offer_lead_days out are offered now.
+offer_lead_days = 90        # notice the lease or state law requires before an increase (setup question)
+pipeline_days = 150         # also show leases ending within this many days
+never_reduce = true         # renewal rent never below current rent
+min_increase_pct = 0.0      # minimum increase (e.g. 0.02); applies when never_reduce is true
+max_increase_pct = 0.08
+max_increase_usd = 150
+# Total monthly cost to the resident (rent + other charges such as pest, trash, internet).
+include_other_charges = true
+max_total_increase_pct = 0.09   # rent + charge changes together
+charge_changes_usd = 0.0        # planned change in other monthly charges at renewal (e.g. +5 pest)
+# Amount already inside the market rent that lease "rent" excludes (e.g. Greenway's $24 required charges).
+market_fee_basis_usd = 0.0
+above_market_hold_pct = 1.03    # at or above 103% of market: minimum increase only
+# Renewal probability model (placeholders until we fit it to Entrata history).
+base_renewal_prob = 0.60    # at a 0% increase
+prob_drop_per_pct = 0.015   # per 1% increase
+prob_drop_above_market_per_pct = 0.02  # extra per 1% the renewal rent sits above market
+max_above_market_drop = 0.20
+retention_goal = 0.0        # budgeted retention (e.g. 0.55); offers keep expected retention at or above it
+step_pct = 0.005
+month_to_month_premium_pct = 0.15
+term_options = [9, 12, 15, 18, 24]
 
 [concessions]
 enabled = true
