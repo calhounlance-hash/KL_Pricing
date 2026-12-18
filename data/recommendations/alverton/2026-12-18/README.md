@@ -18,6 +18,7 @@ Effective rents assume a 12-month lease with the concession spread over the term
 - Median 36 days on market across 4 ready units -> -2.0%
 - Lease-up position: 3% leased of a 90% stabilization target, so priced below stabilized comps -> -9.6%
 - Model target $1,900 is more than one run's step from current effective $1,771; moving part way
+- Concession cap 7.8 weeks for a lease-up at 3% leased
 
 Top comps by weight:
 
@@ -49,6 +50,7 @@ Lease terms priced away from base:
 - Median 36 days on market across 4 ready units -> -2.0%
 - Lease-up position: 3% leased of a 90% stabilization target, so priced below stabilized comps -> -9.6%
 - Model target $2,205 is more than one run's step from current effective $1,907; moving part way
+- Concession cap 7.8 weeks for a lease-up at 3% leased
 
 Top comps by weight:
 
@@ -80,6 +82,7 @@ Lease terms priced away from base:
 - Median 24 days on market across 10 ready units -> -1.0%
 - Lease-up position: 3% leased of a 90% stabilization target, so priced below stabilized comps -> -9.6%
 - Model target $2,320 is more than one run's step from current effective $1,999; moving part way
+- Concession cap 7.8 weeks for a lease-up at 3% leased
 
 Top comps by weight:
 

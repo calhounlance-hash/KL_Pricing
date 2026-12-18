@@ -92,7 +92,13 @@ long_term_discount_pct_per_month = 0.0    # per month longer than standard
 
 [concessions]
 enabled = true
-max_weeks = 8.0
+max_weeks = 8.0             # absolute ceiling
+# The cap moves with occupancy like price position does.
+# Lease-up: from leaseup_start_weeks at 0% leased down to leaseup_end_weeks at stabilization.
+leaseup_start_weeks = 8.0
+leaseup_end_weeks = 2.0
+# Stabilized: [occupancy, max weeks free] points; none at 95%+. Aged units still get extra weeks up to the cap.
+weeks_curve = [[0.85, 6.0], [0.90, 4.0], [0.93, 2.0], [0.95, 0.0]]
 min_weeks = 1.0             # don't recommend a concession smaller than this
 # How a price cut is delivered: "concession_first" keeps face rent and covers
 # the gap with weeks free; "base_first" cuts base rent and uses a concession

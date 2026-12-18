@@ -98,3 +98,10 @@ def test_occupancy_position():
     c, _ = occupancy_position("lease_up", 0.9, CFG)
     assert a < b < c == 0
     assert occupancy_position("stabilized", 0.88, CFG)[0] < 0 < occupancy_position("stabilized", 0.96, CFG)[0]
+
+
+def test_concession_cap_tracks_occupancy():
+    from kl_pricing.recommend import concession_cap
+    assert concession_cap("lease_up", 0.0, CFG)[0] > concession_cap("lease_up", 0.6, CFG)[0] >= 2.0
+    assert concession_cap("stabilized", 0.96, CFG)[0] == 0
+    assert concession_cap("stabilized", 0.88, CFG)[0] > concession_cap("stabilized", 0.92, CFG)[0]

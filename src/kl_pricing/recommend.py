@@ -223,6 +223,10 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
     current_weeks = max(active_weeks) if active_weeks else 0.0
     expirations = expiration_counts(leases, lc["applicant_weight"])
 
+    # Concession ceiling follows occupancy the same way price position does.
+    kc = dict(kc)
+    kc["max_weeks"], weeks_note = concession_cap(stage, leased_share, cfg)
+
     results: list[PlanRecommendation] = []
     unit_rows: list[dict] = []
     for p in plans:
@@ -308,6 +312,7 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
             if rec_base != cur_base:
                 rec_base = _round_to(rec_base, gc["rounding"])
         rec_eff = effective_rent(rec_base, rec_weeks, term) if rec_base else None
+        drivers.append(weeks_note)
         if rec_eff and target_eff and abs(rec_eff - target_eff) / target_eff > 0.02:
             drivers.append(f"Base-rent guardrails and half-week concession steps leave effective rent "
                            f"${rec_eff:,.0f} vs step target ${target_eff:,.0f}")
@@ -381,6 +386,22 @@ def occupancy_position(stage: str, leased_share: float, cfg: Config) -> tuple[fl
         adj += extra
         note += f", {(leased_share - budget) * 100:.1f} pts over the {budget:.0%} budget"
     return adj, note
+
+
+def concession_cap(stage: str, leased_share: float, cfg: Config) -> tuple[float, str]:
+    """Most weeks free allowed now. Lease-up: from leaseup_start_weeks down to
+    leaseup_end_weeks as leasing reaches stabilization. Stabilized: weeks_curve by
+    occupancy (more under 90%, none at 95%+). Never above concessions.max_weeks."""
+    kc = cfg.section("concessions")
+    lc = cfg.section("leaseup")
+    if stage == "lease_up":
+        progress = min(1.0, leased_share / lc["stabilized_threshold"])
+        cap = kc["leaseup_end_weeks"] + (kc["leaseup_start_weeks"] - kc["leaseup_end_weeks"]) * (1 - progress)
+        note = f"Concession cap {cap:.1f} weeks for a lease-up at {leased_share:.0%} leased"
+    else:
+        cap = _interp(kc["weeks_curve"], leased_share)
+        note = f"Concession cap {cap:.1f} weeks at {leased_share:.0%} occupancy"
+    return min(cap, kc["max_weeks"]), note
 
 
 def split_levers(base: float, weeks: float, target_eff: float, term: int, kc: dict, gc: dict,
