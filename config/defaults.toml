@@ -156,6 +156,34 @@ forward_window_days = 45    # average the index over move-ins in the next N days
 history_months = 24
 exclude_status_prefixes = ["Renewal"]
 
+[funnel]
+# Funnel and lease pace (LC 2026-12-18): price each plan off how fast it leases vs. how fast it needs to,
+# and use leads -> tours -> applications to tell a traffic problem from a price problem. Placeholders.
+enabled = true
+recent_weeks = 6            # "now" window for pace and conversion
+baseline_weeks = 52         # own history before the recent window, for seasonal traffic and conversion baselines
+min_baseline_weeks = 8      # less own history than this: no traffic baseline (new site)
+min_baseline_leads = 150    # own history needed before own conversion rates fully replace the benchmarks
+# Placeholder industry rules of thumb until a site has its own history (to confirm with LC).
+benchmark_lead_to_tour = 0.25
+benchmark_tour_to_app = 0.35
+benchmark_strength = 40     # benchmark counts as this many leads/tours when blending with own history
+app_strength = 10           # applications: own app -> lease rate shrunk toward leaseup.applicant_weight
+stale_application_days = 14 # an open application whose move-in date is further past than this is abandoned
+plan_strength = 15          # a plan's rates are shrunk toward the property's by this many leads
+prior_weeks = 2.0           # pace is shrunk toward the required pace by this many on-target weeks
+min_weeks_left = 8          # lease-up: never spread the remaining units over fewer weeks than this
+horizon_days = 60           # stabilized: leases needed within this many days
+unannounced_share = 0.5     # share of the horizon's normal move-outs not yet on notice
+pace_sensitivity = 0.04     # price move per ln(pace ratio): half the pace needed -> about -2.8%
+max_adjust_pct = 0.05
+# Dead-market rule: a slow plan whose prospects convert normally is short on traffic (or stuck at
+# approval), not price. Keep only this share of the pace cut then.
+traffic_limited_share = 0.35
+poor_conversion_ratio = 0.8   # at or below this share of baseline conversion, take the full cut
+combined_max_pct = 0.08     # stabilized: exposure + pace adjustments together stay within this
+weekly_rows = 13            # weeks shown in the weekly funnel table
+
 [leaseup_plan]
 # Lease-ups (LC 2026-12-18): finish leasing in about 12 months and spread first-year expirations
 # evenly. Units are projected to lease from their delivery date at leaseup.target_leases_per_month,
