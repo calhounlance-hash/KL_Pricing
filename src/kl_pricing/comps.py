@@ -167,7 +167,7 @@ def feature_adjustment(c: Comp, subject: dict | None, adj: dict) -> float:
 
 
 AMENITY_KEYS = ("pool", "clubhouse", "fitness", "dog_park", "outdoor_kitchen", "controlled_access",
-                "coworking", "private_yard", "smart_home", "washer_dryer")
+                "coworking", "private_yard", "smart_home", "washer_dryer", "townhome", "utilities_included")
 
 
 def adjust_comp(c: Comp, fp: FloorPlan, cc: dict, today: date, subject: dict | None = None) -> AdjustedComp | None:
@@ -205,8 +205,11 @@ def adjust_comp(c: Comp, fp: FloorPlan, cc: dict, today: date, subject: dict | N
     if fp.loft:
         adj["loft"] = cc["loft_premium_pct"]
         rent *= 1 + cc["loft_premium_pct"]
-    if c.year_built and c.year_built < cc["new_construction_year"]:
-        f = 1 + cc["age_adjust_pct_per_decade"] * (cc["new_construction_year"] - c.year_built) / 10
+    # Age: comps older than the reference year are adjusted up. For an older subject, set
+    # age_reference_year to its build year and age_adjust_both_ways so newer comps come down.
+    ref_year = cc.get("age_reference_year") or cc["new_construction_year"]
+    if c.year_built and (c.year_built < ref_year or (cc.get("age_adjust_both_ways") and c.year_built > ref_year)):
+        f = 1 + cc["age_adjust_pct_per_decade"] * (ref_year - c.year_built) / 10
         adj["age"] = f - 1
         rent *= f
     if c.source != "survey" and c.status == "Active" and (c.days_on_market or 0) > cc["stale_listing_days"]:
@@ -332,6 +335,8 @@ def market_rent_for(fp: FloorPlan, comps: list[Comp], avm_entry: dict | None, cf
         market = share * survey_rent + (1 - share) * rc_market
     else:
         market = rc_market or survey_rent
+        if survey_rent and not rc_market:
+            share = 1.0   # no RentCast data for this property: the comp set alone sets market
     comp_rent = rc_rent
     adjusted = survey + public
     return MarketRent(fp.name, comp_rent, avm_rent, market, len(adjusted), widened,

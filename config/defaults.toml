@@ -140,6 +140,10 @@ coworking = 10
 private_yard = 50
 smart_home = 10
 washer_dryer = 40
+# Townhome layout (private entry, no unit above) vs. a garden/flat apartment. Placeholder.
+townhome = 75
+# Water, sewer and trash included in the quoted rent. Placeholder.
+utilities_included = 50
 # Monthly value of an attached garage by size (LC, 2026-12-18). Adjustment = subject value - comp value.
 garage_value = {0 = 0, 1 = 95, 2 = 200}
 pedestrian_per_point = 0.5

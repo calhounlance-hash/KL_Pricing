@@ -8,3 +8,8 @@ data/**/raw/
 
 # Built web page holds pricing data; not committed while the repo is public (pending LC).
 docs/site/
+
+# Greenway Townes pricing data stays off the public repo (LC 2026-12-18). Config and code only.
+data/entrata/greenway_townes/
+data/comp_surveys/greenway_townes/
+data/recommendations/greenway_townes/

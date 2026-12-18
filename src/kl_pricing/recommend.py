@@ -233,7 +233,10 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
         fp = cfg.floorplans.get(p)
         plan_units = units_by_plan[p]
         mr = market_rent_for(fp, comps, (rentcast.get("avm") or {}).get(p), cfg, today, subject)
-        asks = [u.get("rent_12mo") or u.get("asking_rent") for u in plan_units if (u.get("rent_12mo") or u.get("asking_rent"))]
+        # Current asking rent: from units being marketed (vacant or on notice) when there are any,
+        # since occupied units' list rents can be stale; otherwise from every unit of the plan.
+        marketed = [u for u in plan_units if "(Available)" in (u.get("status") or "")] or plan_units
+        asks = [u.get("rent_12mo") or u.get("asking_rent") for u in marketed if (u.get("rent_12mo") or u.get("asking_rent"))]
         cur_base = median(asks) if asks else None
         cur_eff = effective_rent(cur_base, current_weeks, term) if cur_base else None
         drivers: list[str] = []
@@ -293,7 +296,10 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
                                    f"effective ${cur_eff:,.0f}; moving part way")
                     signals["model_target_effective"] = round(target_eff, 2)
                 target_eff = _clip(target_eff, step_lo, step_hi)
-            if mr.survey_rent and mr.compset_share:
+            if mr.survey_rent and mr.compset_share >= 1.0:
+                drivers.insert(0, f"Comp market rent ${mr.market_rent:,.0f}: tracked comp set only "
+                                  f"(${mr.survey_rent:,.0f} from {mr.survey_comps} leveled plans; no RentCast data)")
+            elif mr.survey_rent and mr.compset_share:
                 drivers.insert(0, f"Comp market rent ${mr.market_rent:,.0f}: {mr.compset_share:.0%} tracked comp set "
                                   f"(${mr.survey_rent:,.0f} from {mr.survey_comps} leveled plans) + "
                                   f"{1 - mr.compset_share:.0%} RentCast homes (median ${mr.comp_rent or 0:,.0f}, "

@@ -1,0 +1,136 @@
+# Tracked comp set for Greenway Townes (Cleveland, TN). Started 2026-12-18 from public
+# listings while LC's CoStar comp list is pending; CoStar comps get merged in when they arrive.
+#
+# Rule: CoStar (and anything else licensed) is used only to IDENTIFY comps and for physical
+# facts. Rents, availability and specials come only from each comp's own public website or
+# public listing pages, captured in data/comp_surveys/greenway_townes/<date>.csv (kept out of
+# the public repo). Comps without public rents are "watch" or "drop".
+#
+# distance_mi values are approximate (straight line, estimated from the map), to be replaced
+# with geocoded distances. pedestrian_score = Walk Score from walkscore.com on 2026-12-18.
+
+[comps.park_hills]
+name = "Park Hills Apartments"
+address = "1159 Harrison Pike, Cleveland, TN 37311"
+status = "active"
+website = "https://www.apartments.com/park-hills-apartments-cleveland-tn/ktm4t7c/"
+manager = "CJ Lombardo Company"
+units = 250
+year_built = 1989
+product = "Garden apartments, 2 story"
+distance_mi = 1.2
+notes = "Closest in age and price. Water, sewer and trash included in rent. No pets. W/D hookups only."
+[comps.park_hills.features]
+utilities_included = true    # water, sewer, trash
+pool = true
+clubhouse = true
+fitness = true
+washer_dryer = false
+garage_cars = 0
+pedestrian_score = 34
+
+[comps.cherokee_hills]
+name = "Cherokee Hills Apartments"
+address = "2020 Bates Pike SE, Cleveland, TN 37311"
+status = "active"
+website = "https://www.apartments.com/cherokee-hills-apartments-cleveland-tn/spfm177/"
+manager = "Elmington"
+units = 96
+year_built = 1997
+product = "Garden apartments, 2 story"
+distance_mi = 3.3
+notes = "Same vintage. Only the 2 BR has a public price; 3/4 BR are call for rent. W/D hookups only."
+[comps.cherokee_hills.features]
+pool = true
+clubhouse = true
+washer_dryer = false
+garage_cars = 0
+pedestrian_score = 15
+
+[comps.spring_lake]
+name = "Spring Lake Apartments"
+address = "1525 Spring Place Rd SE, Cleveland, TN 37311"
+status = "active"
+website = "https://www.zumper.com/apartment-buildings/p7894/spring-lake-cleveland-tn"
+manager = "Spring Lake Apts (self-managed)"
+units = 64
+product = "Garden apartments"
+distance_mi = 2.8
+notes = "Year built not public (verify in CoStar). Listing shows both in-unit laundry and hookups; treated as hookups."
+[comps.spring_lake.features]
+fitness = true
+washer_dryer = false
+garage_cars = 0
+pedestrian_score = 37
+
+[comps.brookes_edge]
+name = "Brookes Edge"
+address = "3925 Adkisson Dr NW, Cleveland, TN 37312"
+status = "active"
+website = "https://www.apartments.com/brookes-edge-cleveland-tn/eke44en/"
+manager = "Timberland Partners"
+units = 326
+year_built = 2013
+product = "Garden apartments, 3 story"
+distance_mi = 2.8
+notes = "Special: $500 off the first full month (move in by 12/31). No 3 BR."
+[comps.brookes_edge.features]
+pool = true
+clubhouse = true
+fitness = true
+dog_park = true
+washer_dryer = true
+garage_cars = 0
+pedestrian_score = 34
+
+[comps.vintage_retreat]
+name = "Vintage Retreat (fka The Retreat at Spring Creek)"
+address = "260 25th St NE, Cleveland, TN 37311"
+status = "active"
+website = "https://www.rentcafe.com/apartments/tn/cleveland/the-retreat-at-spring-creek-0/default.aspx"
+manager = "RAM Partners"
+units = 311
+year_built = 2011
+product = "Garden apartments, 3 story, gated"
+distance_mi = 1.6
+notes = "Special: 1 month free. Detached garages for rent separately ($175-$200/mo), not in rent."
+[comps.vintage_retreat.features]
+pool = true
+clubhouse = true
+fitness = true
+dog_park = true
+controlled_access = true
+washer_dryer = true
+garage_cars = 0
+pedestrian_score = 51
+
+[comps.vintage_cleveland]
+name = "Vintage Cleveland"
+address = "2388 Villa Dr NW, Cleveland, TN 37312"
+status = "active"
+website = "https://www.apartments.com/vintage-cleveland-apartments-cleveland-tn/dfcnemj/"
+manager = "RAM Partners"
+units = 216
+year_built = 2023
+product = "Garden apartments, 3 story, gated"
+distance_mi = 1.6
+notes = "New. Total price includes $141/mo required fees (valet trash $25, water/sewer $45, pest $6, cable/internet $65). Special: up to 1 month free. No 3 BR."
+[comps.vintage_cleveland.features]
+pool = true
+clubhouse = true
+fitness = true
+dog_park = true
+controlled_access = true
+washer_dryer = true
+smart_home = true
+garage_cars = 0
+pedestrian_score = 33
+
+[comps.minnis_townhomes]
+name = "Minnis Townhomes"
+address = "415 Minnis Rd NE, Cleveland, TN 37323"
+status = "watch"
+website = "https://www.zumper.com/apartment-buildings/p1632250/minnis-townhomes-cleveland-tn"
+manager = "Bridge Property Management"
+product = "Townhomes"
+notes = "Townhome product, one 2 BR listed at $1,600 with no size or year. Watch until plans and sizes are public."
