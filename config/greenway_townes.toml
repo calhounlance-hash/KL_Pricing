@@ -12,6 +12,9 @@ segment = "MFR"
 year_built = 1996
 rentcast_property_type = "Townhouse"
 stage = "stabilized"
+# Existing 1996 property, no construction discount. If a rehab program is running, set
+# construction_status = "rehab" and rehab_share_complete (see [construction] in defaults.toml).
+construction_status = "none"
 # Target (budgeted) occupancy set by LC 2026-12-18.
 budget_occupancy = 0.925
 

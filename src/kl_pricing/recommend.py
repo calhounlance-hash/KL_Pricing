@@ -438,6 +438,10 @@ def construction_position(cfg: Config, units: list[dict], today: date) -> tuple[
         adj = _interp(cc["rehab_curve"], share)
         info.update(status="rehab", share_complete=share)
         return adj, f"Rehab {share:.0%} complete, priced below comps while work is visible", info
+    built = cfg.prop.get("year_built")
+    if status == "auto" and built and int(built) < today.year - 1:
+        # An existing property: future available dates are turnover (notice, make-ready), not deliveries.
+        return 0.0, "", info
     horizon = today + timedelta(days=cc.get("ignore_delivery_after_days", 270))
     dates = [(_d(u.get("available_date")), u) for u in units]
     dated = [(d, u) for d, u in dates if d]
