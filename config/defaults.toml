@@ -20,8 +20,15 @@ markets = 30
 max_distance_mi = 3.0
 sqft_tolerance = 0.30       # keep comps within +/-30% of subject square feet
 min_comps = 5               # below this, widen to +/-1 bedroom
-size_elasticity = 0.6       # rent scales with (subject sqft / comp sqft) ^ elasticity
-bed_adjust_pct = 0.06       # per bedroom of difference when widening
+# Size, bedroom and bathroom leveling. "pct": rent x (subject sqft / comp sqft) ^ elasticity,
+# then +/- % per bedroom and bath. "usd": + $ per sq ft, per bedroom and per bath of difference.
+unit_adjust_method = "pct"
+size_elasticity = 0.6
+bed_adjust_pct = 0.06       # per bedroom of difference (comps with other bedroom counts)
+bath_adjust_pct = 0.02      # per bath of difference (half bath = 0.5)
+usd_per_sqft = 0.50         # used when unit_adjust_method = "usd"
+bed_adjust_usd = 150
+bath_adjust_usd = 50
 loft_premium_pct = 0.02     # added to comps for plans with a loft
 new_construction_year = 2020
 age_adjust_pct_per_decade = 0.03   # comps built before new_construction_year get this uplift per decade

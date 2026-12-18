@@ -38,3 +38,14 @@ def test_survey_only_uses_active_comps_and_normalizes_total_price():
     assert keys <= {k for k, m in info["comp_set"].items() if m["status"] == "active"}
     oak = next(c for c in comps if c.comp_key == "oak_lake" and "Beachwood" in c.address)
     assert oak.base_rent == 2666 - 182 and oak.rent == 2666  # total effective cost, no public concession
+
+
+def test_bath_and_usd_size_adjustments():
+    from kl_pricing.comps import adjust_comp
+    from kl_pricing.config import FloorPlan
+    cc = {**CFG.section("comps"), "unit_adjust_method": "usd"}
+    fp = FloorPlan("P", 3, 2.5, 1600)
+    c = _comp({})
+    c.bathrooms, c.property_type = 3.5, "Townhouse"
+    a = adjust_comp(c, fp, cc, date(2026, 12, 18))
+    assert round(a.adjusted_rent, 2) == round(2500 + cc["usd_per_sqft"] * 100 - cc["bath_adjust_usd"], 2)

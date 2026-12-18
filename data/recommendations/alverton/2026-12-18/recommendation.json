@@ -691,8 +691,8 @@
    "units": 10,
    "leased_units": 1,
    "available_units": 9,
-   "market_rent": 2150.05,
-   "comp_rent": 1827.88,
+   "market_rent": 2155.16,
+   "comp_rent": 1844.43,
    "avm_rent": 2110,
    "comps_used": 63,
    "current_base": 2125.0,
@@ -705,10 +705,10 @@
    "recommended_concession_weeks": 6.5,
    "recommended_effective": 1859.38,
    "drivers": [
-    "Comp market rent $2,150: 70% tracked comp set ($2,265 from 4 leveled plans) + 30% RentCast homes (median $1,828, AVM $2,110)",
+    "Comp market rent $2,155: 70% tracked comp set ($2,265 from 4 leveled plans) + 30% RentCast homes (median $1,844, AVM $2,110)",
     "Lease-up pace 1.1 vs target 1.2 in the last 30 days (0 signed, 2.2 applications) -> -0.5%",
     "Median 36 days on market across 4 ready units -> -2.0%",
-    "Model target $2,097 is more than one run's step from current effective $1,771; moving part way"
+    "Model target $2,102 is more than one run's step from current effective $1,771; moving part way"
    ],
    "signals": {
     "stage": "lease_up",
@@ -719,20 +719,20 @@
     "applications_in_window": 2.16,
     "median_days_on_market": 36.5,
     "units_on_market": 4,
-    "model_target_effective": 2097.0
+    "model_target_effective": 2101.99
    },
    "market": {
     "floorplan": "Whitley",
-    "comp_rent": 1827.88,
+    "comp_rent": 1844.43,
     "avm_rent": 2110,
-    "market_rent": 2150.05,
+    "market_rent": 2155.16,
     "comps_used": 63,
     "widened_to_adjacent_bedrooms": false,
     "compset_rent": 2264.62,
     "compset_comps": 4,
     "compset_share": 0.7,
-    "adjusted_rent_p25": 1756.79,
-    "adjusted_rent_p75": 2000.73
+    "adjusted_rent_p25": 1750.22,
+    "adjusted_rent_p75": 2009.52
    }
   },
   {
@@ -740,8 +740,8 @@
    "units": 21,
    "leased_units": 1,
    "available_units": 20,
-   "market_rent": 2514.41,
-   "comp_rent": 2151.92,
+   "market_rent": 2509.74,
+   "comp_rent": 2129.71,
    "avm_rent": 2190,
    "comps_used": 65,
    "current_base": 2289.0,
@@ -754,10 +754,10 @@
    "recommended_concession_weeks": 6.5,
    "recommended_effective": 2002.88,
    "drivers": [
-    "Comp market rent $2,514: 70% tracked comp set ($2,665 from 4 leveled plans) + 30% RentCast homes (median $2,152, AVM $2,190)",
+    "Comp market rent $2,510: 70% tracked comp set ($2,665 from 4 leveled plans) + 30% RentCast homes (median $2,130, AVM $2,190)",
     "Lease-up pace 2.2 vs target 2.7 in the last 30 days (1 signed, 2.3 applications) -> -0.8%",
     "Median 36 days on market across 4 ready units -> -2.0%",
-    "Model target $2,444 is more than one run's step from current effective $1,907; moving part way"
+    "Model target $2,440 is more than one run's step from current effective $1,907; moving part way"
    ],
    "signals": {
     "stage": "lease_up",
@@ -768,20 +768,20 @@
     "applications_in_window": 2.34,
     "median_days_on_market": 36.5,
     "units_on_market": 4,
-    "model_target_effective": 2444.31
+    "model_target_effective": 2439.78
    },
    "market": {
     "floorplan": "Royston Loft",
-    "comp_rent": 2151.92,
+    "comp_rent": 2129.71,
     "avm_rent": 2190,
-    "market_rent": 2514.41,
+    "market_rent": 2509.74,
     "comps_used": 65,
     "widened_to_adjacent_bedrooms": false,
     "compset_rent": 2664.86,
     "compset_comps": 4,
     "compset_share": 0.7,
     "adjusted_rent_p25": 2039.89,
-    "adjusted_rent_p75": 2354.05
+    "adjusted_rent_p75": 2340.77
    }
   },
   {
@@ -789,7 +789,7 @@
    "units": 29,
    "leased_units": 0,
    "available_units": 29,
-   "market_rent": 2695.84,
+   "market_rent": 2680.26,
    "comp_rent": 2206.44,
    "avm_rent": 2900,
    "comps_used": 25,
@@ -803,10 +803,10 @@
    "recommended_concession_weeks": 6.5,
    "recommended_effective": 2099.12,
    "drivers": [
-    "Comp market rent $2,696: 70% tracked comp set ($2,877 from 3 leveled plans) + 30% RentCast homes (median $2,206, AVM $2,900)",
+    "Comp market rent $2,680: 70% tracked comp set ($2,855 from 3 leveled plans) + 30% RentCast homes (median $2,206, AVM $2,900)",
     "Lease-up pace 0.8 vs target 3.9 in the last 30 days (0 signed, 1.5 applications) -> -3.2%",
     "Median 24 days on market across 10 ready units -> -1.0%",
-    "Model target $2,582 is more than one run's step from current effective $1,999; moving part way"
+    "Model target $2,568 is more than one run's step from current effective $1,999; moving part way"
    ],
    "signals": {
     "stage": "lease_up",
@@ -817,16 +817,16 @@
     "applications_in_window": 1.5,
     "median_days_on_market": 24.0,
     "units_on_market": 10,
-    "model_target_effective": 2582.43
+    "model_target_effective": 2567.51
    },
    "market": {
     "floorplan": "Royston",
     "comp_rent": 2206.44,
     "avm_rent": 2900,
-    "market_rent": 2695.84,
+    "market_rent": 2680.26,
     "comps_used": 25,
     "widened_to_adjacent_bedrooms": false,
-    "compset_rent": 2877.21,
+    "compset_rent": 2854.96,
     "compset_comps": 3,
     "compset_share": 0.7,
     "adjusted_rent_p25": 2014.32,

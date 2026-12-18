@@ -38,7 +38,7 @@ class Comp:
     concession_weeks: float = 0.0
 
 
-ADJUSTMENT_KEYS = ("size", "bedrooms", "loft", "age", "stale", "amenities_usd", "garage_usd", "walk_usd", "fees_usd")
+ADJUSTMENT_KEYS = ("size", "bedrooms", "bathrooms", "loft", "age", "stale", "amenities_usd", "garage_usd", "walk_usd", "fees_usd")
 
 
 @dataclass
@@ -170,16 +170,35 @@ AMENITY_KEYS = ("pool", "clubhouse", "fitness", "dog_park", "outdoor_kitchen", "
 def adjust_comp(c: Comp, fp: FloorPlan, cc: dict, today: date, subject: dict | None = None) -> AdjustedComp | None:
     adj: dict[str, float] = {}
     rent = c.rent
-    # size
+    # size, bedrooms and bathrooms: % (elasticity) or $ per unit, per cc["unit_adjust_method"]
+    usd = cc.get("unit_adjust_method", "pct") == "usd"
     if c.sqft:
-        factor = (fp.sqft / c.sqft) ** cc["size_elasticity"]
-        adj["size"] = factor - 1
-        rent *= factor
-    # bedrooms (only non-zero when the comp set was widened)
+        if usd:
+            d = cc["usd_per_sqft"] * (fp.sqft - c.sqft)
+            adj["size"] = d / rent
+            rent += d
+        else:
+            factor = (fp.sqft / c.sqft) ** cc["size_elasticity"]
+            adj["size"] = factor - 1
+            rent *= factor
     if c.bedrooms is not None and c.bedrooms != fp.bedrooms:
-        f = 1 + cc["bed_adjust_pct"] * (fp.bedrooms - c.bedrooms)
-        adj["bedrooms"] = f - 1
-        rent *= f
+        if usd:
+            d = cc["bed_adjust_usd"] * (fp.bedrooms - c.bedrooms)
+            adj["bedrooms"] = d / rent
+            rent += d
+        else:
+            f = 1 + cc["bed_adjust_pct"] * (fp.bedrooms - c.bedrooms)
+            adj["bedrooms"] = f - 1
+            rent *= f
+    if c.bathrooms is not None and c.bathrooms != fp.bathrooms:  # half bath counts 0.5
+        if usd:
+            d = cc["bath_adjust_usd"] * (fp.bathrooms - c.bathrooms)
+            adj["bathrooms"] = d / rent
+            rent += d
+        else:
+            f = 1 + cc["bath_adjust_pct"] * (fp.bathrooms - c.bathrooms)
+            adj["bathrooms"] = f - 1
+            rent *= f
     if fp.loft:
         adj["loft"] = cc["loft_premium_pct"]
         rent *= 1 + cc["loft_premium_pct"]
