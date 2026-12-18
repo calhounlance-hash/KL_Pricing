@@ -140,7 +140,8 @@ coworking = 10
 private_yard = 50
 smart_home = 10
 washer_dryer = 40
-garage_per_car = 75
+# Monthly value of an attached garage by size (LC, 2026-12-18). Adjustment = subject value - comp value.
+garage_value = {0 = 0, 1 = 95, 2 = 200}
 pedestrian_per_point = 0.5
 # Comps from RentCast (scattered homes) are assumed to have none of the community amenities;
 # garage and yard are unknown, so they are treated as equal to the subject.

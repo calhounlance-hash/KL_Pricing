@@ -151,7 +151,10 @@ def feature_adjustment(c: Comp, subject: dict | None, adj: dict) -> float:
             amen += vals[k] * (int(bool(subject.get(k))) - int(bool(feats.get(k))))
     garage = 0.0
     if "garage_cars" in subject and "garage_cars" in feats:
-        garage = vals.get("garage_per_car", 0) * (subject["garage_cars"] - feats["garage_cars"])
+        gv = {int(k): v for k, v in vals.get("garage_value", {}).items()}
+        top = max(gv) if gv else 0
+        g = lambda n: gv.get(min(int(n), top), 0)
+        garage = g(subject["garage_cars"]) - g(feats["garage_cars"])
     walk = 0.0
     if "pedestrian_score" in subject and "pedestrian_score" in feats:
         walk = vals.get("pedestrian_per_point", 0) * (subject["pedestrian_score"] - feats["pedestrian_score"])

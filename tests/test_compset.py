@@ -20,7 +20,7 @@ def test_comp_with_more_amenities_is_leveled_down():
     v = CFG.section("adjustments")
     total = feature_adjustment(_comp({"pool": True, "fitness": True, "garage_cars": 1, "pedestrian_score": 20}), subject, adj)
     assert adj["amenities_usd"] == -(v["pool"] + v["fitness"])
-    assert adj["garage_usd"] == v["garage_per_car"]
+    assert adj["garage_usd"] == 200 - 95
     assert adj["fees_usd"] == -69
     assert total == adj["amenities_usd"] + adj["garage_usd"] + adj["fees_usd"]
 
