@@ -111,3 +111,17 @@ def test_renewal_offers_rows():
                           plan_new_lease={"Whitley": 1950.0})
     assert len(rows) == 1 and rows[0]["rec_rent_12"] >= 2000 and rows[0]["offer_by"] == "2026-12-31"
     assert all(rows[0][f"rent_{t}"] >= 2000 for t in CFG.section("renewals")["term_options"])
+
+
+def test_vacancy_cost_by_move_out_month_and_weight_waits_for_history():
+    from kl_pricing.expirations import vacancy_cost
+    leases = [
+        {"unit_id": 1, "status_id": 6, "move_in_date": "2024-01-01", "move_out_date": "2024-07-31", "rent": 1000},
+        {"unit_id": 1, "status_id": 4, "move_in_date": "2024-08-30", "rent": 1000, "concession_total": 0},
+        {"unit_id": 2, "status_id": 6, "move_in_date": "2024-01-01", "move_out_date": "2024-12-01", "rent": 1000},
+        {"unit_id": 2, "status_id": 4, "move_in_date": "2025-02-28", "rent": 1000, "concession_total": 500},
+    ]
+    v = vacancy_cost(CFG, leases, date(2025, 3, 1))
+    rows = {r["month"]: r for r in v["rows"]}
+    assert rows["Jul"]["cost_months_of_rent"] < rows["Dec"]["cost_months_of_rent"]
+    assert v["move_outs"] == 2 and v["cap_weight"] == 0.0   # too little history to move the caps

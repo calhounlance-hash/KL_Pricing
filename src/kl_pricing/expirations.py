@@ -125,7 +125,82 @@ def seasonal_price_adj(cfg: Config, season: dict, today: date) -> tuple[float, f
 
 # 2. Expiration profile ---------------------------------------------------------------------------
 
-def monthly_caps(cfg: Config, season: dict) -> dict[int, float]:
+def vacancy_cost(cfg: Config, leases: list[dict], today: date) -> dict:
+    """What a move-out costs, by the month it happens (LC 2026-12-19).
+
+    For each past move-out, the days until the unit's next move-in and the concession on that next
+    lease, so cost = vacant months x rent + concession, as a share of rent. Tracked for every site;
+    it feeds the caps only once there is enough of it (``[vacancy_cost]``). Lease-ups have no
+    move-outs yet, so they rely on demand and the manual caps.
+    """
+    vc = cfg.section("vacancy_cost")
+    by_unit: dict[str, list[dict]] = {}
+    for l in leases:
+        if l.get("unit_id") and l.get("status_id") in (3, 4, 5, 6):
+            by_unit.setdefault(str(l["unit_id"]), []).append(l)
+    events = []
+    still_vacant = 0
+    firsts = [_d(l.get("move_in_date")) for l in leases if l.get("move_in_date")]
+    for ls in by_unit.values():
+        ins = sorted((_d(l["move_in_date"]), l) for l in ls if l.get("move_in_date"))
+        for l in ls:
+            out = _d(l.get("move_out_date"))
+            if not out or out > today:
+                continue
+            nxt = next(((d, n) for d, n in ins if d > out), None)
+            if not nxt:
+                still_vacant += 1
+                continue
+            days = (nxt[0] - out).days
+            if days > vc.get("max_vacant_days", 180):
+                continue  # down unit / rehab, not market vacancy
+            rent = float(nxt[1].get("rent") or l.get("rent") or 0)
+            if not rent:
+                continue
+            conc = float(nxt[1].get("concession_total") or 0)
+            events.append((out.month, days, conc, (days / 30.44 * rent + conc) / rent))
+    hist_months = 0
+    outs = [_d(l.get("move_out_date")) for l in leases if l.get("move_out_date")]
+    outs = [d for d in outs if d and d <= today]
+    if outs:
+        first = min(outs)
+        hist_months = (today.year - first.year) * 12 + today.month - first.month
+    n = len(events)
+    overall = sum(e[3] for e in events) / n if n else None
+    k = vc.get("shrink_moveouts", 3)
+    rows = []
+    for m in range(1, 13):
+        es = [e for e in events if e[0] == m]
+        raw = sum(e[3] for e in es) / len(es) if es else None
+        smooth = ((raw or 0) * len(es) + (overall or 0) * k) / (len(es) + k) if overall is not None else None
+        ds = sorted(e[1] for e in es)
+        rows.append({"month": MONTH_KEYS[m - 1].title(), "move_outs": len(es),
+                     "median_vacant_days": ds[len(ds) // 2] if ds else None,
+                     "avg_concession": round(sum(e[2] for e in es) / len(es), 2) if es else None,
+                     "cost_months_of_rent": round(raw, 2) if raw is not None else None,
+                     "cost_smoothed": round(smooth, 2) if smooth is not None else None})
+    w = 0.0
+    if n and hist_months >= vc.get("min_history_months", 24) and n >= vc.get("min_moveouts", 40):
+        w = vc.get("weight_max", 0.4) * min(1.0, hist_months / vc.get("full_history_months", 36)) \
+            * min(1.0, n / vc.get("full_moveouts", 100))
+    return {"rows": rows, "move_outs": n, "history_months": hist_months, "still_vacant": still_vacant,
+            "overall_cost_months": round(overall, 2) if overall is not None else None, "cap_weight": round(w, 3),
+            "_cost": {m + 1: r["cost_smoothed"] for m, r in enumerate(rows)}}
+
+
+def monthly_caps(cfg: Config, season: dict, vac: dict | None = None) -> dict[int, float]:
+    caps = _monthly_caps(cfg, season)
+    if vac and vac.get("cap_weight") and all(vac["_cost"].values()):
+        # Cheaper months to turn a unit get more of the year's expirations.
+        total = sum(caps.values())
+        inv = {m: 1.0 / vac["_cost"][m] for m in range(1, 13)}
+        ti = sum(inv.values())
+        w = vac["cap_weight"]
+        caps = {m: (1 - w) * caps[m] + w * total * inv[m] / ti for m in range(1, 13)}
+    return caps
+
+
+def _monthly_caps(cfg: Config, season: dict) -> dict[int, float]:
     ec = cfg.section("expirations")
     manual = _by_month(ec["monthly_cap"])
     src = ec.get("cap_source", "manual")

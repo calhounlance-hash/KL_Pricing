@@ -214,7 +214,8 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
     expirations = expiration_counts(leases, lc["applicant_weight"])
     season = xp.seasonal_index(cfg, leads, today)
     season_adj, season_idx = xp.seasonal_price_adj(cfg, season, today)
-    caps = xp.monthly_caps(cfg, season)
+    vac = xp.vacancy_cost(cfg, leases, today)
+    caps = xp.monthly_caps(cfg, season, vac)
     profile = xp.expiration_profile(cfg, leases, units, today, stage)
     xscale = xp.exposure_scale(cfg, stage, leased_share)
 
@@ -458,6 +459,7 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
                         "index": {xp.MONTH_KEYS[m - 1]: round(v, 3) for m, v in season["index"].items()}},
         "expiration_profile": xp.profile_rows(profile, caps, season, cfg),
         "expiration_premium_scale": round(xscale, 3),
+        "vacancy_cost": {k: v for k, v in vac.items() if k != "_cost"},
         "leaseup_projection": profile["projection"],
         "renewals": renewal_offers(cfg, leases, {r.floorplan: r.market.market_rent for r in results if r.market.market_rent},
                                    profile, caps, season, today,

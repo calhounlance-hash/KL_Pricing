@@ -147,6 +147,18 @@ move_in_delay_max_pct = 0.05
 step_up_enabled = false
 step_up_pct = 0.03
 
+[vacancy_cost]
+# What a move-out costs by the month it happens: vacant days to the next move-in x rent + the next
+# lease's concession (LC 2026-12-19). Tracked for every site; it shifts the caps toward cheap months
+# only once there is enough history. Lease-ups have no move-outs, so they rely on demand + manual caps.
+max_vacant_days = 180       # longer gaps are down units or rehab, not market vacancy
+shrink_moveouts = 3         # a month's cost is shrunk toward the yearly average by this many move-outs
+min_history_months = 24
+min_moveouts = 40
+full_history_months = 36
+full_moveouts = 100
+weight_max = 0.4            # most weight vacancy cost can get in the caps
+
 [seasonality]
 # Demand by month as a share of the year. Default shape: US lease starts (BLS, Jan-Jun 2022:
 # Jun-Aug 31.3%, Aug highest at 10.6%, Dec lowest at 6.4%). The property's own traffic

@@ -223,6 +223,7 @@ def write_outputs(cfg: Config, rec: dict, data_dir: Path = DATA_DIR) -> Path:
     _csv(out / "fee_summary.csv", ([{"property": "subject", **fees["subject"]}] if fees else [])
          + [{"property": c["comp"], **c} for c in fees.get("comps", [])])
     _csv(out / "other_charges.csv", fees.get("observed") or [])
+    _csv(out / "vacancy_by_month.csv", (rec.get("vacancy_cost") or {}).get("rows") or [])
     _csv(out / "loss_leader.csv", [{"floorplan": p.floorplan, **(p.signals.get("loss_leader") or {})} for p in rec["plans"]])
     summary = {k: v for k, v in rec.items() if k not in ("plans",)}
     if ap:
