@@ -1,0 +1,12 @@
+# Alverton's own fees and other charges (LC 2026-12-19). Fields: src/kl_pricing/fees.py.
+# Entrata bills the $69 Amenity Fee on every lease. One-time fees aren't published on the listing
+# sites we checked; confirm application, admin and pet fees with the site (LC question list).
+[fees.amenity]
+label = "Amenity fee"
+category = "amenity"
+amount = 69
+required = true
+value_usd = 0          # Alverton lists no community amenities. What does it pay for? (LC question)
+advertised = true
+entrata_charge_code = "Amenity Fee"
+source = "Entrata scheduled charges, 2026-12-19"

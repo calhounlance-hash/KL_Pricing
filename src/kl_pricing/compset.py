@@ -15,6 +15,7 @@ from datetime import date
 from pathlib import Path
 
 from .comps import Comp
+from .fees import comp_fee_value
 from .config import CONFIG_DIR, DATA_DIR, Config
 
 FEATURE_KEYS = ("pool", "clubhouse", "fitness", "dog_park", "outdoor_kitchen", "controlled_access",
@@ -57,6 +58,7 @@ def survey_comps(cfg: Config, today: date, data_dir: Path = DATA_DIR, config_dir
     info = {"survey": path.name if path else None, "comp_set": comp_set, "used": [], "skipped": []}
     out: list[Comp] = []
     assumed_weeks = assumed_concession_weeks(rows, comp_set, cs)
+    fc = cfg.section("fees")
     info["assumed_concession_weeks"] = assumed_weeks
     info["assumed_concession"] = []
     for r in rows:
@@ -79,13 +81,17 @@ def survey_comps(cfg: Config, today: date, data_dir: Path = DATA_DIR, config_dir
             if assumed:
                 info["assumed_concession"].append(f"{r['comp']} {r['plan']}: {weeks:g} wks assumed")
         total_effective = base * (1 - weeks / 52) + fees
+        fv, fv_basis = 0.0, ""
+        if fc.get("enabled") and fc.get("value_leveling"):
+            fv, fv_basis = comp_fee_value(meta, fees, fc)
         out.append(Comp(
             id=f"survey:{r['comp']}:{r['plan']}", address=f"{meta.get('name', r['comp'])} - {r['plan']}",
             property_type="Survey", status="Active", bedrooms=_num(r["beds"]), bathrooms=_num(r["baths"]),
             sqft=_num(r["sqft"]), rent=round(total_effective, 2), year_built=meta.get("year_built"),
             days_on_market=None, removed_date=None, distance_mi=meta.get("distance_mi"), correlation=None,
             source="survey", features=meta.get("features", {}), comp_key=r["comp"],
-            base_rent=base, fees=fees, concession_weeks=weeks, concession_assumed=assumed))
+            base_rent=base, fees=fees, concession_weeks=weeks, concession_assumed=assumed,
+            fee_value=fv, fee_value_basis=fv_basis))
         info["used"].append(f"{r['comp']} {r['plan']}")
     return out, info
 

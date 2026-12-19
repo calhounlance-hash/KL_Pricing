@@ -1,0 +1,44 @@
+# Unit amenity premiums for Alverton (LC 2026-12-19). Fields: src/kl_pricing/amenities.py.
+# Only "approved" premiums change prices; "proposed" ones are shown beside them.
+# Garages are plan-wide here (Whitley 1-car, Royston and Royston Loft 2-car), so they are leveled per plan
+# (floorplans.Whitley.garage_cars = 1), not as unit premiums.
+# Starting values are placeholders from common BTR practice until the site team's intake sheet comes back.
+
+[premiums.end_unit]
+label = "End unit"
+amount = 25
+status = "proposed"
+basis = "placeholder: typical $15-$40 for end townhomes (more light, one shared wall)"
+min = 0
+max = 60
+history = [["2026-12-19", "proposed", 25, "starting value, awaiting intake sheet"]]
+
+[premiums.premium_view]
+label = "Pond / tree view"
+amount = 20
+status = "proposed"
+basis = "placeholder"
+min = 0
+max = 50
+history = [["2026-12-19", "proposed", 20, "starting value, awaiting intake sheet"]]
+
+[premiums.larger_yard]
+label = "Larger or fenced yard"
+amount = 25
+status = "proposed"
+basis = "placeholder"
+min = 0
+max = 60
+history = [["2026-12-19", "proposed", 25, "starting value, awaiting intake sheet"]]
+
+[premiums.near_construction_or_road]
+label = "Backs to road, trash or construction"
+amount = -20
+status = "proposed"
+basis = "placeholder discount"
+min = -50
+max = 0
+history = [["2026-12-19", "proposed", -20, "starting value, awaiting intake sheet"]]
+
+[units]
+# "01A" = ["end_unit"]   <- filled from the site team's intake sheet

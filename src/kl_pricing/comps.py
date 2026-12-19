@@ -37,6 +37,8 @@ class Comp:
     fees: float = 0.0               # required monthly fees included in ``rent``
     concession_weeks: float = 0.0
     concession_assumed: bool = False  # special not public; assumed from other comps
+    fee_value: float = 0.0          # credited value of the services its required fees buy (fees.py)
+    fee_value_basis: str = ""       # itemized | assumed
 
 
 ADJUSTMENT_KEYS = ("size", "bedrooms", "bathrooms", "loft", "age", "stale", "amenities_usd", "garage_usd", "walk_usd", "fees_usd")
@@ -162,7 +164,11 @@ def feature_adjustment(c: Comp, subject: dict | None, adj: dict) -> float:
     loc = 0.0
     if feats.get("location_adj_pct"):
         loc = -c.rent * feats["location_adj_pct"]
-    fees = -float(subject.get("required_monthly_fees", 0) or 0)
+    sf = subject.get("_fees")
+    if sf:  # fee schedule: our fees outside rent come off; the value of services on both sides is credited
+        fees = -sf["outside_rent"] + sf["value"] - (c.fee_value or 0.0)
+    else:
+        fees = -float(subject.get("required_monthly_fees", 0) or 0)
     adj["amenities_usd"], adj["garage_usd"], adj["walk_usd"], adj["fees_usd"] = amen, garage, walk + loc, fees
     return amen + garage + walk + loc + fees
 
