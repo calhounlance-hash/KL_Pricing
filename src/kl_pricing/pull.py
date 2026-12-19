@@ -50,6 +50,18 @@ def _dump(path: Path, obj) -> None:
     path.write_text(json.dumps(obj, indent=1, sort_keys=True, default=str) + "\n")
 
 
+def charges_summary(leases: list[dict]) -> list[dict]:
+    """Monthly non-rent charges on current and notice leases, by charge code (no unit or resident detail)."""
+    from collections import defaultdict
+    from .fees import charge_rows
+    cur = [l for l in leases if l.get("status_id") in (4, 5)]
+    amounts: dict[str, list[float]] = defaultdict(list)
+    for l in cur:
+        for code, amt in (l.get("monthly_charges") or {}).items():
+            amounts[code].append(float(amt))
+    return charge_rows(amounts, len(cur)) if cur else []
+
+
 def pull_entrata(cfg: Config, client: EntrataClient | None = None, day: date | None = None,
                  data_dir: Path = DATA_DIR) -> Path:
     client = client or EntrataClient()
@@ -66,8 +78,9 @@ def pull_entrata(cfg: Config, client: EntrataClient | None = None, day: date | N
     _dump(out / "floorplans.json", floorplans)
     _dump(out / "specials.json", specials)
     _dump(out / "leases.json", leases)
+    _dump(out / "charges.json", charges_summary(leases))
     _write_csv(out / "units.csv", [{k: v for k, v in u.items() if k != "term_rents"} for u in units])
-    _write_csv(out / "leases.csv", leases)
+    _write_csv(out / "leases.csv", [{k: v for k, v in l.items() if k != "monthly_charges"} for l in leases])
     expected = int(cfg.prop.get("total_units") or 0)
     _dump(out / "meta.json", {
         "property_key": cfg.key, "entrata_property_id": pid, "as_of": day.isoformat(),

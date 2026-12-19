@@ -218,7 +218,7 @@ def exposure_adj(cfg: Config, share: float, cap: float) -> float:
 
 def price_terms(cfg: Config, rent12: float, move_in: date, profile: dict, caps: dict, season: dict,
                 terms: list[int] | None = None, ready_date: date | None = None, renewal_rate: float | None = None,
-                rounding: float = 5, floor: float | None = None, exposure_scale: float = 1.0) -> list[dict]:
+                rounding=5, floor: float | None = None, exposure_scale: float = 1.0) -> list[dict]:
     """Price each term for a lease starting ``move_in``. ``floor`` (renewals) is the lowest rent allowed."""
     ec = cfg.section("expirations")
     terms = terms or ec["term_options"]
@@ -278,13 +278,20 @@ def price_terms(cfg: Config, rent12: float, move_in: date, profile: dict, caps: 
         if floor is not None and x["rent"] < floor:
             x["rent"] = floor
             x["notes"] = "; ".join(filter(None, [x["notes"], "held at renewal floor"]))
-        x["rent"] = round(x["rent"] / rounding) * rounding if rounding else round(x["rent"], 2)
+        x["rent"] = _shown(x["rent"], rounding)
         if x["year2_rent"]:
-            x["year2_rent"] = round(x["year2_rent"] / rounding) * rounding if rounding else x["year2_rent"]
+            x["year2_rent"] = _shown(x["year2_rent"], rounding)
         x["promote"] = False
     best = min(rows, key=lambda x: (x["rent"], abs(x["term_months"] - std)))
     best["promote"] = True
     return rows
+
+
+def _shown(x: float, rounding) -> float:
+    """``rounding``: a step in dollars, or a function giving the rent to show (see presentation.py)."""
+    if callable(rounding):
+        return rounding(x)
+    return round(x / rounding) * rounding if rounding else round(x, 2)
 
 
 def move_in_dates(cfg: Config, today: date, ready: date | None) -> list[date]:

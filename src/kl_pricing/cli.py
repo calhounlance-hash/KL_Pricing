@@ -22,7 +22,8 @@ def run_recommend(key: str, as_of: date | None = None, data_dir: Path = DATA_DIR
     today = as_of or date.fromisoformat(snap.name)
     rec = recommend(cfg, _load(snap, "units"), _load(snap, "leases"), _load(snap, "specials"),
                     load_rentcast(cfg, data_dir), today, leads=load_leads(cfg, data_dir),
-                    lead_events=load_lead_events(cfg, data_dir))
+                    lead_events=load_lead_events(cfg, data_dir),
+                    charges=_load(snap, "charges") if (snap / "charges.json").exists() else None)
     return write_outputs(cfg, rec, data_dir)
 
 

@@ -16,6 +16,7 @@ bedrooms = 3
 bathrooms = 2.5
 sqft = 1500
 garage = true
+garage_cars = 1             # Entrata: all 10 Whitley units have a 1-car garage (the site is otherwise 2-car)
 
 [floorplans."Royston Loft"]
 bedrooms = 3

@@ -263,6 +263,11 @@ def normalize_leases(leases: Iterable[dict]) -> list[dict]:
                             if (c.get("chargeCode") or "").lower() != "rent"
                             and (c.get("frequency") or "").lower() == "monthly"
                             and (_money(c.get("amount")) or 0) > 0)
+        monthly: dict[str, float] = {}
+        for c in charges:
+            code, amt = c.get("chargeCode") or "", _money(c.get("amount")) or 0
+            if code.lower() != "rent" and (c.get("frequency") or "").lower() == "monthly" and amt > 0:
+                monthly[code] = monthly.get(code, 0.0) + amt
         start, end = cur.get("startDate") or acts.get("Lease From"), cur.get("endDate") or acts.get("Lease To")
         term = None
         if start and end:
@@ -289,6 +294,7 @@ def normalize_leases(leases: Iterable[dict]) -> list[dict]:
             "rent": rent or None,
             "concession_total": concession_total or 0.0,
             "other_monthly_charges": other_monthly or 0.0,
+            "monthly_charges": monthly,
             "is_month_to_month": int(l.get("isMonthToMonth") or 0),
         })
     return rows

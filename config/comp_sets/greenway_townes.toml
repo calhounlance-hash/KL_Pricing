@@ -134,3 +134,120 @@ website = "https://www.zumper.com/apartment-buildings/p1632250/minnis-townhomes-
 manager = "Bridge Property Management"
 product = "Townhomes"
 notes = "Townhome product, one 2 BR listed at $1,600 with no size or year. Watch until plans and sizes are public."
+
+# Fee schedules (LC 2026-12-19), from each comp's public listing. See src/kl_pricing/fees.py for the fields.
+# value_usd = what a renter would otherwise pay for the service; 0 = buys nothing they'd buy separately.
+# Water/sewer and electric pass through usage, so they are credited at full amount.
+[comps.brookes_edge.fees.protection]
+label = "Community protection program"
+category = "insurance"
+amount = 15
+required = true
+value_usd = 0
+source = "apartments.com, 2026-12-19"
+[comps.brookes_edge.fees.utility_admin]
+label = "Utility billing admin"
+category = "utility_admin"
+amount = 3.95
+required = true
+value_usd = 0
+source = "apartments.com, 2026-12-19"
+[comps.brookes_edge.fees.application]
+label = "Application fee (per applicant)"
+category = "application"
+frequency = "one_time"
+per = "applicant"
+amount = 60
+required = true
+source = "apartments.com, 2026-12-19"
+[comps.brookes_edge.fees.admin]
+label = "Administrative + lease admin fees"
+category = "admin"
+frequency = "one_time"
+amount = 300
+required = true
+source = "apartments.com, 2026-12-19 ($150 + $150)"
+[comps.brookes_edge.fees.pet_fee]
+label = "Pet fee (per pet)"
+category = "pet_fee"
+frequency = "one_time"
+per = "pet"
+amount = 350
+source = "apartments.com, 2026-12-19"
+[comps.brookes_edge.fees.pet_rent]
+label = "Pet rent (per pet)"
+category = "pet_rent"
+per = "pet"
+amount = 25
+source = "apartments.com, 2026-12-19"
+
+[comps.vintage_retreat.fees.trash]
+label = "Trash"
+category = "trash"
+amount = 10
+required = true
+value_usd = 10
+source = "rentcafe.com, 2026-12-18 survey"
+[comps.vintage_retreat.fees.pest]
+label = "Pest control"
+category = "pest"
+amount = 6
+required = true
+value_usd = 6
+source = "rentcafe.com, 2026-12-18 survey"
+
+[comps.vintage_cleveland.fees.valet_trash]
+label = "Valet trash"
+category = "valet_trash"
+amount = 25
+required = true
+value_usd = 15
+source = "apartments.com, 2026-12-19"
+[comps.vintage_cleveland.fees.water]
+label = "Water / sewer"
+category = "water"
+amount = 45
+required = true
+source = "apartments.com, 2026-12-19"
+[comps.vintage_cleveland.fees.pest]
+label = "Pest control"
+category = "pest"
+amount = 6
+required = true
+value_usd = 6
+source = "apartments.com, 2026-12-19"
+[comps.vintage_cleveland.fees.internet]
+label = "Cable / internet"
+category = "internet"
+amount = 65
+required = true
+value_usd = 60
+source = "apartments.com, 2026-12-19"
+[comps.vintage_cleveland.fees.application]
+label = "Application fee (per leaseholder)"
+category = "application"
+frequency = "one_time"
+per = "applicant"
+amount = 75
+required = true
+source = "apartments.com, 2026-12-19"
+[comps.vintage_cleveland.fees.admin]
+label = "Administration fee"
+category = "admin"
+frequency = "one_time"
+amount = 250
+required = true
+source = "apartments.com, 2026-12-19"
+[comps.vintage_cleveland.fees.pet_fee]
+label = "Pet fee (per pet)"
+category = "pet_fee"
+frequency = "one_time"
+per = "pet"
+amount = 360
+source = "apartments.com, 2026-12-19"
+[comps.vintage_cleveland.fees.pet_rent]
+label = "Pet rent (per pet)"
+category = "pet_rent"
+per = "pet"
+amount = 25
+source = "apartments.com, 2026-12-19"
