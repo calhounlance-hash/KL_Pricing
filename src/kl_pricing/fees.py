@@ -4,6 +4,8 @@ Fees stay roughly stable and are not priced dynamically. They matter because:
 - residents pay us more than rent each month (pest, trash, tech, pet rent...), so
   revenue and the renter's total monthly cost both include them;
 - comps charge different fees, so comps are compared on total monthly cost; and
+- only monthly fees enter the weekly pricing; one-time fees (application, admin,
+  pet fees, deposits) are tracked and compared but never touch rent (LC 2026-12-19);
 - some fees buy something real (internet, water, trash pickup) and some buy
   nothing, so leveling credits the value of required services, not just their price.
 
@@ -74,9 +76,8 @@ def summarize(fees: dict, fc: dict) -> dict:
         "required_monthly_ex_utilities": round(outside + inside - utilities, 2),
         "required_monthly_in_rent": round(inside, 2),
         "required_one_time": round(once, 2),
-        "one_time_per_month": round(once / fc["amortize_months"], 2),
         "credited_value": round(value, 2),
-        "net_fee_cost": round(outside + inside + once / fc["amortize_months"] - value, 2),
+        "net_monthly_fee_cost": round(outside + inside - value, 2),
         "pet_fee": pet["pet_fee"], "pet_rent": pet["pet_rent"],
         "unadvertised_required": [f.get("label", k) for k, f in fees.items()
                                   if f.get("required") and f.get("advertised") is False],
@@ -190,7 +191,9 @@ def fee_report(cfg: Config, comp_set: dict, leases: list[dict], survey_rows: lis
         missing = [r["charge_code"] for r in obs if r["charge_code"].lower() not in listed and r["share_of_leases"] >= 0.25]
         if missing:
             flags.append("Billed on 25%+ of leases but missing from the fee schedule: " + ", ".join(missing) + ".")
-    return {"subject": sub, "comps": comps, "lines": lines, "observed": obs, "flags": flags,
+    monthly = [l for l in lines if l["frequency"] == "monthly"]
+    one_time = [l for l in lines if l["frequency"] != "monthly"]
+    return {"subject": sub, "comps": comps, "lines": lines, "monthly_lines": monthly, "one_time_lines": one_time, "observed": obs, "flags": flags,
             "comp_median_required_monthly": med("required_monthly"),
             "comp_median_required_monthly_ex_utilities": med("required_monthly_ex_utilities"),
             "other_income_per_occupied_unit": round(sum(r["per_occupied_unit"] for r in obs), 2) if obs else None}

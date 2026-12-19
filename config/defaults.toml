@@ -340,9 +340,9 @@ max_discount_pct = 0.10
 [fees]
 # Fees and other charges (LC 2026-12-19). Schedules: config/fees/<key>.toml (ours) and
 # [comps.<id>.fees] in config/comp_sets/<key>.toml (theirs). Fees stay stable; they are not priced
-# dynamically, but they count in total monthly cost to the renter and total revenue to us.
+# dynamically. They are viewed separately from rent (LC 2026-12-19): only required MONTHLY fees enter the
+# weekly pricing (comps compared on total monthly cost); one-time fees are tracked and compared, never priced.
 enabled = true
-amortize_months = 12        # one-time fees spread over this many months for cost and revenue views
 # Leveling credits the renter's value of required services (internet, trash...) at this share of
 # their stated value: a comp whose required fees buy internet is cheaper than its total suggests.
 value_leveling = true

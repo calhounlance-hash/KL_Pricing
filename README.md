@@ -41,7 +41,8 @@ market stats). No nonpublic competitor data is pooled or used.
   the rest at full rent, only when the plan is short on traffic (prospects convert normally) and has 3+
   vacancies. Never when people tour and don't apply, or applications stall. The least desirable unit leads.
 - **Fees** (`fees.py`, `config/fees/<key>.toml`, `[comps.<id>.fees]`, `[fees]`). Our fee schedule and each
-  comp's, what each costs and what it is worth to the renter. Leveling credits required services (usage
+  comp's, what each costs and what it is worth to the renter, viewed separately from rent. Only required monthly
+  fees enter the weekly pricing; one-time fees (application, admin, pet fees) are tracked, never priced. Leveling credits required services (usage
   utilities in full, other services at `value_share` of their value). Entrata scheduled charges show what
   residents pay beyond rent (`other_charges.csv`). Flags: fees that buy nothing, required fees not advertised,
   fees well above comps, billed charges missing from the schedule.

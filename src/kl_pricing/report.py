@@ -149,19 +149,25 @@ def render_fees(rec: dict) -> list[str]:
     if not f:
         return []
     s = f["subject"]
-    lines = ["", "## Fees and other charges", "",
-             f"Our required monthly fees: {_money(s['required_monthly'])} ({_money(s['required_monthly_in_rent'])} already in "
-             f"the quoted rent), plus {_money(s['required_one_time'])} one-time. Credited value of the services they buy: "
-             f"{_money(s['credited_value'])}/mo.", ""]
+    lines = ["", "## Fees and other charges (viewed separately from rent)", "",
+             f"Monthly fees, used in the weekly pricing: ours {_money(s['required_monthly'])} required "
+             f"({_money(s['required_monthly_in_rent'])} already in the quoted rent); credited value of the services they buy "
+             f"{_money(s['credited_value'])}/mo. One-time fees ({_money(s['required_one_time'])} required) are tracked only "
+             f"and never enter pricing.", ""]
     if f.get("other_income_per_occupied_unit") is not None:
         lines.append(f"Billed beyond rent on current leases: {_money(f['other_income_per_occupied_unit'])} per occupied unit per month.")
-    lines += ["", "| Property | Required monthly | Utilities aside | One-time | Credited value | Itemized |", "|---|---|---|---|---|---|",
+    lines += ["", "Monthly fees (in weekly pricing):", "",
+              "| Property | Required monthly | Utilities aside | Credited value | Itemized |", "|---|---|---|---|---|",
               f"| **Ours** | {_money(s['required_monthly'])} | {_money(s['required_monthly_ex_utilities'])} | "
-              f"{_money(s['required_one_time'])} | {_money(s['credited_value'])} | yes |"]
+              f"{_money(s['credited_value'])} | yes |"]
     for c in f["comps"]:
         lines.append(f"| {c['name']} | {_money(c['required_monthly'])} | {_money(c.get('required_monthly_ex_utilities'))} | "
-                     f"{_money(c['required_one_time']) if c['itemized'] else ''} | {_money(c['credited_value'])} | "
-                     f"{'yes' if c['itemized'] else 'no'} |")
+                     f"{_money(c['credited_value'])} | {'yes' if c['itemized'] else 'no'} |")
+    lines += ["", "One-time and optional fees (tracked only, not in pricing):", "",
+              "| Property | Fee | Amount | Per | Required |", "|---|---|---|---|---|"]
+    for l in f.get("one_time_lines", []) + [x for x in f.get("monthly_lines", []) if not x["required"]]:
+        lines.append(f"| {'Ours' if l['property'] == 'subject' else l['property']} | {l['label']} | {_money(l['amount'])} "
+                     f"| {l['per']} | {'yes' if l['required'] else 'optional'} |")
     if f["observed"]:
         lines += ["", "| Charge code (Entrata) | Leases | Share | Typical | Per occupied unit |", "|---|---|---|---|---|"]
         for r in f["observed"]:
@@ -192,7 +198,7 @@ def write_outputs(cfg: Config, rec: dict, data_dir: Path = DATA_DIR) -> Path:
         for a in p.market.comps:
             if a.comp.source != "survey":
                 continue
-            d = {k: a.adjustments.get(k, 0.0) for k in ("amenities_usd", "garage_usd", "fees_usd", "walk_usd")}
+            d = {k: a.adjustments.get(k, 0.0) for k in ("amenities_usd", "garage_usd", "fees_usd", "fee_value_usd", "walk_usd")}
             unit = a.adjusted_rent - a.comp.rent - sum(d.values())
             pre_age = a.comp.rent
             for k in ("size", "bedrooms", "bathrooms", "loft"):
@@ -202,7 +208,7 @@ def write_outputs(cfg: Config, rec: dict, data_dir: Path = DATA_DIR) -> Path:
                              "comp_special_weeks": a.comp.concession_weeks,
                              "special_source": ("assumed" if a.comp.concession_assumed else "public") if a.comp.concession_weeks else "",
                              "size_beds_baths": round(unit - age), "age": round(age), "amenities": round(d["amenities_usd"]), "garage": round(d["garage_usd"]),
-                             "fees": round(d["fees_usd"]), "location_walk": round(d["walk_usd"]),
+                             "monthly_fees": round(d["fees_usd"]), "fee_value": round(d["fee_value_usd"]), "location_walk": round(d["walk_usd"]),
                              "total_adjustment": round(a.adjusted_rent - a.comp.rent), "leveled_rent": round(a.adjusted_rent),
                              "weight": round(a.weight, 2)})
     _csv(out / "comp_adjustments.csv", [{"id": i, **r} for i, r in enumerate(adj_rows)])
@@ -212,6 +218,8 @@ def write_outputs(cfg: Config, rec: dict, data_dir: Path = DATA_DIR) -> Path:
     _csv(out / "amenity_intake.csv", ap.get("intake") or [])
     fees = rec.get("fees") or {}
     _csv(out / "fees.csv", fees.get("lines") or [])
+    _csv(out / "fees_monthly.csv", fees.get("monthly_lines") or [])
+    _csv(out / "fees_one_time.csv", fees.get("one_time_lines") or [])
     _csv(out / "fee_summary.csv", ([{"property": "subject", **fees["subject"]}] if fees else [])
          + [{"property": c["comp"], **c} for c in fees.get("comps", [])])
     _csv(out / "other_charges.csv", fees.get("observed") or [])

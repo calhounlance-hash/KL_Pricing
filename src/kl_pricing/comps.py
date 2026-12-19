@@ -41,7 +41,7 @@ class Comp:
     fee_value_basis: str = ""       # itemized | assumed
 
 
-ADJUSTMENT_KEYS = ("size", "bedrooms", "bathrooms", "loft", "age", "stale", "amenities_usd", "garage_usd", "walk_usd", "fees_usd")
+ADJUSTMENT_KEYS = ("size", "bedrooms", "bathrooms", "loft", "age", "stale", "amenities_usd", "garage_usd", "walk_usd", "fees_usd", "fee_value_usd")
 
 
 @dataclass
@@ -164,13 +164,18 @@ def feature_adjustment(c: Comp, subject: dict | None, adj: dict) -> float:
     loc = 0.0
     if feats.get("location_adj_pct"):
         loc = -c.rent * feats["location_adj_pct"]
+    # Monthly fees only (LC 2026-12-19): one-time fees never enter pricing. Kept as two separate
+    # lines: what the fees cost (our monthly fees come off) and what the services they buy are worth.
     sf = subject.get("_fees")
-    if sf:  # fee schedule: our fees outside rent come off; the value of services on both sides is credited
-        fees = -sf["outside_rent"] + sf["value"] - (c.fee_value or 0.0)
+    fee_value = 0.0
+    if sf:
+        fees = -sf["outside_rent"]
+        fee_value = sf["value"] - (c.fee_value or 0.0)
     else:
         fees = -float(subject.get("required_monthly_fees", 0) or 0)
     adj["amenities_usd"], adj["garage_usd"], adj["walk_usd"], adj["fees_usd"] = amen, garage, walk + loc, fees
-    return amen + garage + walk + loc + fees
+    adj["fee_value_usd"] = fee_value
+    return amen + garage + walk + loc + fees + fee_value
 
 
 AMENITY_KEYS = ("pool", "clubhouse", "fitness", "dog_park", "outdoor_kitchen", "controlled_access",
