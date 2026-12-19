@@ -456,7 +456,7 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
                         "own_weight": season["own_weight"], "own_months": season["own_months"],
                         "guest_cards_last_12": season["guest_cards_last_12"],
                         "index": {xp.MONTH_KEYS[m - 1]: round(v, 3) for m, v in season["index"].items()}},
-        "expiration_profile": xp.profile_rows(profile, caps, season),
+        "expiration_profile": xp.profile_rows(profile, caps, season, cfg),
         "expiration_premium_scale": round(xscale, 3),
         "leaseup_projection": profile["projection"],
         "renewals": renewal_offers(cfg, leases, {r.floorplan: r.market.market_rent for r in results if r.market.market_rent},

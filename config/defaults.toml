@@ -108,8 +108,16 @@ term_options = [9, 12, 15, 18, 24]
 # spring 8%, summer 12%, fall 6%, winter 3% (per month). Set by month in a property file to change.
 monthly_cap = {jan = 0.03, feb = 0.03, mar = 0.08, apr = 0.08, may = 0.08, jun = 0.12, jul = 0.12, aug = 0.12, sep = 0.06, oct = 0.06, nov = 0.06, dec = 0.03}
 # "manual" uses monthly_cap; "traffic" spreads the expected yearly move-outs by the seasonal demand
-# index; "blend" averages the two.
-cap_source = "manual"
+# index; "blend" weights the two by traffic_cap_weight.
+# LC 2026-12-19: move-outs should land in the highest-demand months, so "blend" is the default: the manual
+# caps weighted with the property's seasonal demand (own guest cards blended with the US lease-start shape).
+cap_source = "blend"
+traffic_cap_weight = 0.5
+# Demand is sharpened to the manual caps' peak/trough ratio ("match_manual"), or set a power (1 = raw demand).
+traffic_cap_sharpness = "match_manual"
+# Caps are checked over this many months centred on the expiration month, because unit counts are lumpy at
+# small sites (one lease is 1.8 points at 56 units). 1 = single-month caps.
+cap_window_months = 3
 over_cap_pct_per_point = 0.005    # premium per point of units over the month's cap (0.5% per point)
 over_cap_max_pct = 0.06
 # A stabilized property below its occupancy target needs leases more than it needs a perfect expiration

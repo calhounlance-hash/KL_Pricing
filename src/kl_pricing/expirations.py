@@ -30,6 +30,8 @@ Three pieces, all driven by config/defaults.toml:
 """
 from __future__ import annotations
 
+import math
+
 import calendar
 from collections import Counter, defaultdict
 from datetime import date, timedelta
@@ -129,12 +131,40 @@ def monthly_caps(cfg: Config, season: dict) -> dict[int, float]:
     src = ec.get("cap_source", "manual")
     if src == "manual":
         return manual
-    # Traffic caps: the same yearly total as the manual caps, spread by demand.
+    # Traffic caps: the same yearly total as the manual caps, spread by demand. Raw demand is much flatter
+    # than LC's caps (peak/trough ~1.4x vs 4x), so it is sharpened (share ** p) until its peak/trough ratio
+    # matches the manual caps': the property's own busy months get the big caps, as strongly as LC's shape.
     total = sum(manual.values())
-    traffic = {m: total * season["share"][m] for m in range(1, 13)}
+    sh = season["share"]
+    p = 1.0
+    if ec.get("traffic_cap_sharpness", "match_manual") == "match_manual":
+        r_m = max(manual.values()) / max(min(manual.values()), 1e-9)
+        r_d = max(sh.values()) / max(min(sh.values()), 1e-9)
+        p = math.log(r_m) / math.log(r_d) if r_d > 1.0001 and r_m > 1 else 1.0
+    else:
+        p = float(ec["traffic_cap_sharpness"])
+    wts = {m: sh[m] ** p for m in range(1, 13)}
+    tw = sum(wts.values())
+    traffic = {m: total * wts[m] / tw for m in range(1, 13)}
     if src == "traffic":
         return traffic
-    return {m: (manual[m] + traffic[m]) / 2 for m in range(1, 13)}
+    w = float(ec.get("traffic_cap_weight", 0.5))
+    return {m: (1 - w) * manual[m] + w * traffic[m] for m in range(1, 13)}
+
+
+def window_months(m: int, n: int) -> list[int]:
+    """The n calendar months centred on m (n odd), wrapping the year."""
+    h = n // 2
+    return [((m - 1 + k) % 12) + 1 for k in range(-h, h + 1)]
+
+
+def window_share_cap(cfg: Config, counts: dict, caps: dict, total: float, m: int, extra: float = 0.0) -> tuple[float, float]:
+    """Share of units expiring in the cap window around m (plus ``extra`` leases) and that window's cap.
+    A small property can't hold single-month caps (one lease is 1.8 points at 56 units), so caps are
+    checked over ``cap_window_months`` (LC 2026-12-19)."""
+    n = int(cfg.section("expirations").get("cap_window_months", 1)) or 1
+    ms = window_months(m, n)
+    return (sum(counts.get(x, 0) for x in ms) + extra) / total, sum(caps[x] for x in ms)
 
 
 def leaseup_projection(cfg: Config, units: list[dict], leases: list[dict], today: date) -> list[dict]:
@@ -238,8 +268,7 @@ def price_terms(cfg: Config, rent12: float, move_in: date, profile: dict, caps: 
     for t in terms:
         end = lease_end(move_in, t)
         em = end.month
-        share_after = (profile["counts"][em] + 1) / total
-        cap = caps[em]
+        share_after, cap = window_share_cap(cfg, profile["counts"], caps, total, em, extra=1)
         turn = (turn_per_month(t) - base_turn) / rent12
         expo = exposure_adj(cfg, share_after, cap)
         if expo > 0:
@@ -300,13 +329,19 @@ def move_in_dates(cfg: Config, today: date, ready: date | None) -> list[date]:
     return [start + timedelta(days=o) for o in ec["move_in_offsets_days"]]
 
 
-def profile_rows(profile: dict, caps: dict, season: dict) -> list[dict]:
-    return [{"month": MONTH_KEYS[m - 1].title(), "signed": round(profile["signed"].get(m, 0), 2),
+def profile_rows(profile: dict, caps: dict, season: dict, cfg: Config | None = None) -> list[dict]:
+    rows = [{"month": MONTH_KEYS[m - 1].title(), "signed": round(profile["signed"].get(m, 0), 2),
              "pending": round(profile["pending"].get(m, 0), 2), "projected_leaseup": round(profile["projected"].get(m, 0), 2),
              "month_to_month_spread": round(profile["month_to_month"] / 12, 2),
              "total": round(profile["counts"][m], 2), "share": round(profile["share"][m], 3), "cap": round(caps[m], 3),
              "over_cap": profile["share"][m] > caps[m] + 1e-9, "demand_index": round(season["index"][m], 3)}
             for m in range(1, 13)]
+    if cfg is not None and int(cfg.section("expirations").get("cap_window_months", 1)) > 1:
+        total = profile["total_units"]
+        for r, m in zip(rows, range(1, 13)):
+            ws, wc = window_share_cap(cfg, profile["counts"], caps, total, m)
+            r.update(window_share=round(ws, 3), window_cap=round(wc, 3), over_cap=ws > wc + 1e-9)
+    return rows
 
 
 def exposure_scale(cfg: Config, stage: str, leased_share: float) -> float:

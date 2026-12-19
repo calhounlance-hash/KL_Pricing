@@ -33,8 +33,28 @@ def test_own_traffic_blends_in_after_a_year():
 
 
 def test_caps_follow_lc_seasons():
-    caps = monthly_caps(CFG, seasonal_index(CFG, [], TODAY))
+    import copy
+    manual = copy.deepcopy(CFG)
+    manual.raw["expirations"]["cap_source"] = "manual"
+    caps = monthly_caps(manual, seasonal_index(manual, [], TODAY))
     assert caps[7] == 0.12 and caps[4] == 0.08 and caps[10] == 0.06 and caps[1] == 0.03
+
+
+def test_blended_caps_lean_toward_peak_demand():
+    s = seasonal_index(CFG, [], TODAY)
+    caps = monthly_caps(CFG, s)
+    assert CFG.section("expirations")["cap_source"] == "blend"
+    assert caps[7] > caps[1] and caps[8] > caps[12]
+    assert abs(sum(caps.values()) - sum(CFG.section("expirations")["monthly_cap"].values())) < 1e-9
+
+
+def test_window_caps_smooth_lumpy_months():
+    from kl_pricing.expirations import window_share_cap
+    caps = {m: 0.05 for m in range(1, 13)}
+    counts = {m: 0 for m in range(1, 13)}
+    counts[9] = 4  # 4 of 56 in September alone is over a 5% month, but Aug-Oct has room
+    share, cap = window_share_cap(CFG, counts, caps, 56, 9)
+    assert share < cap
 
 
 def test_exposure_premium_and_room_discount_are_capped():
