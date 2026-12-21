@@ -134,3 +134,18 @@ def test_special_above_cap_burns_off_within_effective_step():
     gradual = dict(KC, max_weeks=min(weeks, KC["max_weeks"]))
     b, w = split_levers(base, weeks, target, 12, gradual, GC, 1600.0)
     assert effective_rent(b, w, 12) <= cur_eff * 1.01
+
+
+def test_plan_with_no_asking_rent_opens_at_model_target():
+    snap = latest_snapshot(CFG)
+    units = _load(snap, "units")
+    for u in units:
+        for k in ("rent_12mo", "asking_rent", "market_rent", "base_rent"):
+            if k in u:
+                u[k] = None
+    rec = recommend(CFG, units, _load(snap, "leases"), _load(snap, "specials"),
+                    load_rentcast(CFG), date.fromisoformat(snap.name))
+    for p in rec["plans"]:
+        assert p.current_base is None
+        assert p.recommended_base and p.recommended_concession_weeks == 0
+        assert abs(p.recommended_base - p.target_effective) / p.target_effective < 0.03

@@ -378,6 +378,14 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
                         rec_weeks = 0.0 if w < kc_plan["min_weeks"] else w
                 else:
                     rec_base = _round_to(rec_base, gc["rounding"])
+        elif target_eff and not cur_base:
+            # No asking rent in Entrata yet (vacant, rehab or newly loaded plan): the first
+            # price is the model target itself, with no special and no per-run step limit.
+            rec_weeks = 0.0
+            rec_base = (present_rent(target_eff, None, prc).price if prc.get("enabled")
+                        else _round_to(target_eff, gc["rounding"]))
+            drivers.append(f"No current asking rent in Entrata; opening price set at the model target "
+                           f"(${rec_base:,.0f}, no special)")
         rec_eff = effective_rent(rec_base, rec_weeks, term) if rec_base else None
         drivers.append(weeks_note)
         if rec_eff and target_eff and abs(rec_eff - target_eff) / target_eff > 0.02:
