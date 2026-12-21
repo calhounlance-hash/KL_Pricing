@@ -1,0 +1,37 @@
+# Santana Palms: 10 two-story 1971 townhome-style units in East Point (Churchill). Takeover/rehab: 1 of 10 leased, 9 vacant-not-ready.
+# Portfolio rollout (Churchill sites, 2026-12-21). Comp set pending LC approval.
+[property]
+key = "santana_palms"
+name = "Santana Palms"
+entrata_property_id = 100158627
+address = "3045 & 3051 Semmes Street, East Point, GA 30344"
+zip = "30344"
+total_units = 10
+segment = "MFR"
+year_built = 1971
+rentcast_property_type = "Apartment"
+stage = "stabilized"
+construction_status = "rehab"
+rehab_share_complete = 0.1
+budget_occupancy = 0.925
+# PLACEHOLDER: 92.5% until LC sends a budget.
+
+[floorplans.a21]
+bedrooms = 2
+bathrooms = 1.5
+sqft = 1000
+
+[subject_features]
+# apartments.com: two-story townhome layout, no laundry (no hookups mentioned), gas range.
+townhome = true
+washer_dryer = false
+required_monthly_fees = 0
+
+[comps]
+age_reference_year = 1971
+
+[occupancy]
+occupancy_curve = [[0.85, -0.06], [0.90, -0.02], [0.925, 0.0], [0.95, 0.02], [0.97, 0.04], [0.99, 0.05]]
+
+[concessions]
+weeks_curve = [[0.85, 6.0], [0.90, 4.0], [0.925, 2.0], [0.95, 0.0]]

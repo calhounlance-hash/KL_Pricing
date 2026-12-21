@@ -1,0 +1,59 @@
+# Tracked comp set for Santana Palms. Proposed 2026-12-21 (Churchill sites rollout), pending LC approval.
+# CoStar is used only to identify comps and physical facts. Rents, availability and specials come only from
+# each comp's public website or listing, in data/comp_surveys/santana_palms/<date>.csv (kept out of the public repo).
+# Comps without public rents are "watch" or "drop". distance_mi values are approximate.
+
+[comps.dunlap_ave_buildings]
+name = "Dunlap Ave buildings (Aviva, combined)"
+address = "1944-1961 Dunlap Ave, East Point, GA 30344"
+status = "active"
+website = "https://www.rentcafe.com/apartments/ga/east-point/1961-dunlap-avenue/default.aspx"
+year_built = 1959
+distance_mi = 1.0
+notes = "Combined comp: small 1959 two-story buildings managed by Aviva, each with its own rentcafe page. CoStar's South Atlanta list has no older comp with public rents nearer."
+[comps.dunlap_ave_buildings.features]
+
+[comps.semmes_st_listings]
+name = "Semmes St rental homes (combined)"
+address = "Semmes St, East Point, GA 30344"
+status = "active"
+website = "https://www.apartments.com/3024-semmes-st-atlanta-ga/rgyzx42"
+distance_mi = 0.1
+notes = "Owner listings on the same street; one row each. No special posted = none (LC owner-listing rule)."
+[comps.semmes_st_listings.features]
+washer_dryer = true
+private_yard = true
+
+[comps.stonetree]
+name = "Stonetree"
+address = "2414 Stone Rd, East Point, GA 30344"
+status = "watch"
+website = "https://www.rentcafe.com/apartments/ga/east-point/stonetree/default.aspx"
+units = 232
+year_built = 1972
+notes = "Has 2 BR townhouses but they are 'ask for pricing'; Nov cached copy."
+[comps.stonetree.features]
+pool = true
+fitness = true
+clubhouse = true
+
+[comps.polaris_east_point]
+name = "Polaris at East Point"
+address = "3072 Washington Rd, East Point, GA 30344"
+status = "watch"
+website = "https://www.apartments.com/polaris-at-east-point-east-point-ga/xjrd6sn/"
+notes = "From $899, no plan rents."
+[comps.polaris_east_point.features]
+controlled_access = true
+
+[comps.oaks_at_commerce]
+name = "The Oaks at Commerce Townhomes"
+address = "3251 S Commerce Dr, East Point, GA 30344"
+status = "watch"
+website = "https://www.apartments.com/the-oaks-at-commerce-east-point-ga/l5pnhvg/"
+units = 108
+year_built = 1974
+notes = "CoStar South Atlanta list; townhomes with in-unit laundry, but no rents posted."
+[comps.oaks_at_commerce.features]
+townhome = true
+washer_dryer = true

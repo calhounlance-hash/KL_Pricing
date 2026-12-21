@@ -1,0 +1,50 @@
+# Robinson Gardens: 31-unit older apartments on S Cobb Dr, Marietta (Churchill). Takeover/rehab with roof work: 0 of 31 leased, all vacant-not-ready.
+# Portfolio rollout (Churchill sites, 2026-12-21). Comp set pending LC approval.
+[property]
+key = "robinson_gardens"
+name = "Robinson Gardens"
+entrata_property_id = 100165014
+address = "815 South Cobb Drive Southeast, Marietta, GA 30060"
+zip = "30060"
+total_units = 31
+segment = "MFR"
+year_built = 1965
+rentcast_property_type = "Apartment"
+stage = "stabilized"
+construction_status = "rehab"
+rehab_share_complete = 0.0
+budget_occupancy = 0.925
+# PLACEHOLDER: 92.5% until LC sends a budget.
+
+[floorplans."Studio / 1 Bath"]
+bedrooms = 0
+bathrooms = 1
+sqft = 400
+
+[floorplans."1 Bed / 1 Bath"]
+bedrooms = 1
+bathrooms = 1
+sqft = 600
+
+[floorplans."2 Bed / 1 Bath"]
+bedrooms = 2
+bathrooms = 1
+sqft = 800
+
+[subject_features]
+# Year built and ALL sq ft are placeholders (Entrata has none). Old listing: renovated units, on-site laundry, no pool.
+washer_dryer = false
+required_monthly_fees = 0
+
+[comps]
+age_reference_year = 1965
+
+[occupancy]
+occupancy_curve = [[0.85, -0.06], [0.90, -0.02], [0.925, 0.0], [0.95, 0.02], [0.97, 0.04], [0.99, 0.05]]
+
+[concessions]
+weeks_curve = [[0.85, 6.0], [0.90, 4.0], [0.925, 2.0], [0.95, 0.0]]
+[compset]
+# Sq ft are placeholders and the only comp with public rents has 842 sf 1 BRs, so allow wider size gaps
+# (size is still leveled by the size elasticity). Revisit once real sq ft are known.
+max_sqft_gap = 0.9

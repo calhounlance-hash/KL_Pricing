@@ -1,0 +1,67 @@
+# Tracked comp set for Dawkins Gardens. Proposed 2026-12-21 (Churchill sites rollout), pending LC approval.
+# CoStar is used only to identify comps and physical facts. Rents, availability and specials come only from
+# each comp's public website or listing, in data/comp_surveys/dawkins_gardens/<date>.csv (kept out of the public repo).
+# Comps without public rents are "watch" or "drop". distance_mi values are approximate.
+
+[comps.oak_run]
+name = "Oak Run"
+address = "7878 N Main St, Jonesboro, GA 30236"
+status = "active"
+website = "https://www.rentcafe.com/apartments/ga/jonesboro/oak-run2/default.aspx"
+units = 144
+year_built = 1971
+distance_mi = 0.3
+notes = "Closest comp. Pool. Up to 1 month free on select 1-2 BR."
+[comps.oak_run.features]
+pool = true
+
+[comps.ashlar_townhomes]
+name = "Ashlar Townhomes (Arrowhead Townhomes)"
+address = "330 Arrowhead Blvd, Jonesboro, GA 30236"
+status = "active"
+website = "https://www.apartments.com/ashlar-townhomes-jonesboro-ga/9k72p17/"
+year_built = 1971
+distance_mi = 1.5
+notes = "Townhomes with in-unit W/D, pool, fitness. Accepts vouchers."
+[comps.ashlar_townhomes.features]
+townhome = true
+washer_dryer = true
+pool = true
+fitness = true
+
+[comps.tara_hill]
+name = "Tara Hill Apartments"
+address = "8050 Tara Blvd, Jonesboro, GA 30236"
+status = "active"
+website = "https://www.rentcafe.com/apartments/ga/jonesboro/tara-hill-apartments0/default.aspx"
+units = 132
+year_built = 1972
+distance_mi = 1.0
+notes = "In-unit W/D, no pool."
+[comps.tara_hill.features]
+washer_dryer = true
+
+[comps.tara_bridge]
+name = "Tara Bridge"
+address = "1 Magnolia Cir, Jonesboro, GA 30236"
+status = "watch"
+website = "https://www.apartments.com/tara-bridge-apartments-jonesboro-ga/8ng7690/"
+units = 220
+year_built = 1988
+notes = "Only a Sep cached copy (2x1 850 sf from $1,089; W/D, pool). Re-check."
+[comps.tara_bridge.features]
+pool = true
+washer_dryer = true
+fitness = true
+
+[comps.woods_on_tara]
+name = "Woods on Tara"
+address = "6726 Tara Blvd, Jonesboro, GA 30236"
+status = "watch"
+website = "https://www.apartments.com/woods-on-tara-jonesboro-ga/z31sr9y"
+units = 322
+year_built = 1972
+notes = "Only a Sep cached copy (2x1 1,147 sf $999). Re-check."
+[comps.woods_on_tara.features]
+pool = true
+washer_dryer = true
