@@ -33,6 +33,31 @@ townhome = true
 washer_dryer = true
 garage_cars = 2
 
+[comps.e5th_815]
+name = "815 E 5th St townhomes"
+address = "815 E 5th St, Dallas, TX 75203"
+status = "active"
+website = "https://www.apartments.com/815-e-5th-st-dallas-tx/vty3w7d/"
+units = 9
+year_built = 2025
+product = "Four-story townhomes, 3 BR 3.5 BA, about 1,946 sf, rooftop terrace, attached garage"
+notes = "From LC's CoStar rent comp report for 1508 Seegar (2026-12-21); closest physical match. Individual agent listings, none available on 2026-12-21. Garage car count not stated (2-car assumed, to confirm)."
+[comps.e5th_815.features]
+townhome = true
+washer_dryer = true
+garage_cars = 2
+
+[comps.park_ave_2000]
+name = "2000 Park Ave"
+address = "2000 Park Ave, Dallas, TX 75215"
+status = "watch"
+website = "https://www.apartments.com/2000-park-ave-dallas-tx/4wwcccj/"
+units = 5
+year_built = 2019
+notes = "From LC's CoStar rent comp report. 1-2 BR townhomes, 1,731-1,950 sf; no 3 BR to compare."
+[comps.park_ave_2000.features]
+townhome = true
+
 [comps.novela_way]
 name = "1715 Novela Way (gated 34-townhome community)"
 address = "1715 Novela Wy, Dallas, TX 75215"
