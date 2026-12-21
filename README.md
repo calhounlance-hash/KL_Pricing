@@ -1,0 +1,73 @@
+# KL Pricing
+
+Yield management and dynamic pricing for build-to-rent (BTR), scattered single-family (SFR) and
+multifamily rentals. Pilot property: **Alverton Townhomes** (Charlotte 28216, Entrata property 100176428, 60 units).
+
+**Data rule:** only our own data (Entrata) plus public or licensed data (RentCast listings, AVM and
+market stats). No nonpublic competitor data is pooled or used.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `config/defaults.toml` | Every model parameter, with comments. Placeholders until base parameters are set. |
+| `config/<property>.toml` | Property facts and overrides (address, unit count, floor plans). |
+| `src/kl_pricing/entrata.py` | Read-only Entrata client; normalizers strip resident PII before anything is written. |
+| `src/kl_pricing/rentcast.py` | RentCast client with a committed cache, per-endpoint TTLs and a monthly call budget. |
+| `src/kl_pricing/pull.py` | Nightly-ready pull: Entrata every run, RentCast only when its cache expires. |
+| `config/comp_sets/<property>.toml` | Tracked comp set: each comp's status (active / watch / drop), website, and features (amenities, garage, walkability, location). |
+| `data/comp_surveys/<property>/<date>.csv` | Rents, fees, specials and availability captured from each comp's **public** website. |
+| `src/kl_pricing/compset.py` | Loads the comp set and latest survey; normalizes quoted prices to total monthly effective cost. |
+| `src/kl_pricing/comps.py` | Comp selection, adjustment (size, bedrooms, loft, age, stale listings) and weighting. |
+| `src/kl_pricing/recommend.py` | Baseline recommender: market rent, demand and days-on-market adjustments, base vs. concession levers, lease-term grid. |
+| `data/entrata/<property>/<date>/` | Sanitized daily snapshots (units, floor plans, leases, specials). |
+| `data/rentcast/` | Cached RentCast responses and `usage.json` call ledger. |
+| `data/recommendations/<property>/<date>/` | Output: `README.md` summary, floor plan, unit, term-grid and comp CSVs. |
+
+## Usage
+
+```bash
+pip install -e .[dev]
+kl-pricing pull alverton          # Entrata snapshot + RentCast refresh if cache expired and budget allows
+kl-pricing recommend alverton     # price from latest snapshot and cached comps (no API calls)
+kl-pricing nightly alverton       # both
+kl-pricing nightly alverton --offline-rentcast   # never call RentCast
+pytest
+```
+
+API keys are never in code: the cloud environment's proxy injects them for `apis.entrata.com` and
+`api.rentcast.io`. Run on the environment that has those secrets.
+
+## How the baseline recommender works
+
+1. **Market rent per floor plan.** RentCast AVM comparables plus active rental listings within
+   `listing_radius_mi`, filtered by bedrooms, distance and size. Each comp is adjusted to the floor plan
+   (size elasticity, bedroom delta, loft, age, stale-listing haircut), weighted by type, status (recently
+   leased beats asking), distance and similarity, trimmed for outliers, and the weighted median is
+   blended with the RentCast AVM (clipped to stay near the comps).
+   **Tracked comp set.** Every BTR/MFR property gets a comp set. CoStar or other licensed data is used only to
+   find comps and their physical facts; rents, fees, specials and availability come only from each comp's own
+   public site, logged in a dated survey. Comps without public rents are `watch` or `drop`, not priced.
+   Survey comps are **leveled** to the subject: size and bedrooms (%), then a $ value per amenity, garage
+   space, walkability point and location (`[adjustments]` in `config/defaults.toml`), and fees (compared on
+   total monthly cost, then the subject's own required fees are taken off). Market rent is
+   `compset_share` x leveled comp-set rent + the rest x the RentCast-derived rent.
+   Comp rents are effective (public special spread over 12 months). A blank `concession_weeks` in the survey
+   means no special is posted; if other active comps post one, the median public special is assumed for it
+   (`assume_concession_when_unposted`), and the summary marks it "assumed".
+2. **Construction / rehab.** While a site is under construction (auto-detected from Entrata delivery dates) or in
+   rehab, it is priced below the leveled market (`[construction]`): about -5% with nothing delivered, easing to -1%
+   at the last delivery and 0 after a punch-list period. Lease-up plus construction discounts are capped together.
+   Units in `adjacent_buildings` get extra weeks free.
+2. **Target effective rent** = market x (1 + positioning premium) x (1 + demand) x (1 + days on market),
+   kept inside a floor/ceiling band around market and within one run's step of today's effective rent.
+   - Demand in **lease-up** is pace: signed leases plus weighted applications in the last 30 days vs. target
+     leases per month. Once **stabilized** it is forward exposure (vacant + notice, net of pre-leased) vs. target.
+   - Days on market uses each ready unit's available date.
+3. **Two levers.** Base (face) rent and concession (weeks free) are recommended separately.
+   `concession_first` holds face rent and solves for weeks free, burning concessions off before raising
+   base; `base_first` moves base first. Base moves are capped per run.
+4. **Lease expirations** price the term grid: terms that would land in a month already over
+   `max_share_per_month` get a premium, short terms carry a premium per month.
+
+Nightly scheduling is documented in `docs/nightly.md` but is **not** set up.

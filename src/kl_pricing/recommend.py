@@ -1,0 +1,515 @@
+"""Baseline recommender: comp-based rent per floor plan, adjusted for demand.
+
+    target effective rent = market rent (comps)
+                            x (1 + positioning premium)
+                            x (1 + demand adjustment)   # lease-up pace, or forward exposure once stabilized
+                            x (1 + days-on-market adjustment)
+                            bounded to [floor, ceiling] x market
+
+The target effective rent is then delivered through two separate levers, base
+rent and a concession (weeks free), according to ``concessions.mode`` and the
+per-run guardrails. Lease expirations shape the lease-term price grid.
+
+Every parameter comes from config/defaults.toml and the property's TOML file.
+"""
+from __future__ import annotations
+
+import math
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
+from datetime import date, timedelta
+from statistics import median
+
+from .comps import MarketRent, collect_comps, market_rent_for
+from .config import Config
+
+LEASED_STATUSES = {3, 4, 5}  # Future, Current, Notice
+
+
+def _d(s: str | None) -> date | None:
+    return date.fromisoformat(s) if s else None
+
+
+def _clip(x: float, lo: float, hi: float) -> float:
+    return max(lo, min(hi, x))
+
+
+def _add_months(d: date, n: int) -> date:
+    m = d.month - 1 + n
+    y = d.year + m // 12
+    m = m % 12 + 1
+    return date(y, m, 1)
+
+
+def _round_to(x: float, step: float) -> float:
+    return round(x / step) * step if step else x
+
+
+@dataclass
+class PlanRecommendation:
+    floorplan: str
+    units: int
+    leased_units: int
+    available_units: int
+    market: MarketRent
+    current_base: float | None
+    current_concession_weeks: float
+    current_effective: float | None
+    demand_adj_pct: float
+    dom_adj_pct: float
+    target_effective: float | None
+    recommended_base: float | None
+    recommended_concession_weeks: float
+    recommended_effective: float | None
+    term_grid: list[dict]
+    drivers: list[str] = field(default_factory=list)
+    signals: dict = field(default_factory=dict)
+
+    def row(self) -> dict:
+        return {
+            "floorplan": self.floorplan, "units": self.units, "leased_units": self.leased_units,
+            "available_units": self.available_units,
+            "market_rent": _r(self.market.market_rent), "comp_rent": _r(self.market.comp_rent),
+            "avm_rent": self.market.avm_rent, "comps_used": self.market.comps_used,
+            "current_base": self.current_base, "current_concession_weeks": self.current_concession_weeks,
+            "current_effective": _r(self.current_effective),
+            "demand_adj_pct": round(self.demand_adj_pct, 4), "dom_adj_pct": round(self.dom_adj_pct, 4),
+            "target_effective": _r(self.target_effective),
+            "recommended_base": self.recommended_base,
+            "recommended_concession_weeks": self.recommended_concession_weeks,
+            "recommended_effective": _r(self.recommended_effective),
+        }
+
+
+def _r(x):
+    return round(x, 2) if x is not None else None
+
+
+def effective_rent(base: float, weeks_free: float, term_months: int) -> float:
+    term_weeks = term_months * 52 / 12
+    return base * (1 - weeks_free / term_weeks)
+
+
+# Signals ----------------------------------------------------------------------
+
+def leased_units_by_plan(leases: list[dict]) -> dict[str, set]:
+    out: dict[str, set] = defaultdict(set)
+    for l in leases:
+        if l["status_id"] in LEASED_STATUSES and l.get("unit_id"):
+            out[l.get("floorplan") or "?"].add(str(l["unit_id"]))
+    return out
+
+
+def lease_pace(leases: list[dict], plans: list[str], unleased_by_plan: dict[str, int], today: date,
+               window_days: int, applicant_weight: float) -> dict[str, dict]:
+    """Signed leases and pending applications in the window, per plan.
+
+    Applications without a unit or floor plan are spread across plans by their
+    share of unleased units. Several applications on one unit count once.
+    """
+    start = today - timedelta(days=window_days)
+    signed: dict[str, set] = defaultdict(set)
+    apps: dict[str, set] = defaultdict(set)
+    unassigned = 0
+    for l in leases:
+        if l["status_id"] in LEASED_STATUSES | {6}:
+            d = _d(l.get("signed_date")) or _d(l.get("lease_start"))
+            if d and start < d <= today and l.get("unit_id"):
+                signed[l.get("floorplan") or "?"].add(str(l["unit_id"]))
+        elif l["status_id"] == 1:
+            d = _d(l.get("application_date"))
+            if d and start < d <= today:
+                if l.get("floorplan") and l.get("unit_id"):
+                    apps[l["floorplan"]].add(str(l["unit_id"]))
+                elif l.get("floorplan"):
+                    apps[l["floorplan"]].add(f"lease:{l['lease_id']}")
+                else:
+                    unassigned += 1
+    total_unleased = sum(unleased_by_plan.values()) or 1
+    out = {}
+    for p in plans:
+        share = unleased_by_plan.get(p, 0) / total_unleased
+        n_apps = len(apps[p]) + unassigned * share
+        out[p] = {"signed": len(signed[p]), "applications": round(n_apps, 2),
+                  "pace": len(signed[p]) + applicant_weight * n_apps, "unleased_share": share}
+    return out
+
+
+def days_on_market(unit: dict, today: date) -> int | None:
+    d = _d(unit.get("available_date"))
+    if d is None or d > today:
+        return None
+    return (today - d).days
+
+
+def dom_adjustment(dom: float | None, dc: dict) -> float:
+    if dom is None:
+        return 0.0
+    over = dom - dc["dom_grace_days"]
+    if over <= 0:
+        return 0.0
+    steps = math.ceil(over / dc["dom_step_days"])
+    return -min(dc["dom_max_pct"], steps * dc["dom_step_pct"])
+
+
+def expiration_counts(leases: list[dict], applicant_weight: float) -> Counter:
+    c: Counter = Counter()
+    for l in leases:
+        end = _d(l.get("lease_end"))
+        if not end:
+            continue
+        if l["status_id"] in LEASED_STATUSES:
+            c[(end.year, end.month)] += 1
+        elif l["status_id"] == 1:
+            c[(end.year, end.month)] += applicant_weight
+    return c
+
+
+def term_grid(base: float, start: date, total_units: int, expirations: Counter, ec: dict) -> list[dict]:
+    rows = []
+    for t in ec["term_options"]:
+        end = _add_months(start, t)
+        share = (expirations.get((end.year, end.month), 0) + 1) / max(total_units, 1)
+        prem = 0.0
+        notes = []
+        if t < ec["standard_term"]:
+            prem += ec["short_term_premium_pct_per_month"] * (ec["standard_term"] - t)
+            notes.append("short term")
+        elif t > ec["standard_term"]:
+            prem -= ec["long_term_discount_pct_per_month"] * (t - ec["standard_term"])
+        if share > ec["max_share_per_month"]:
+            prem += ec["over_cap_premium_pct"]
+            notes.append(f"{end:%b %Y} over expiration cap")
+        rows.append({"term_months": t, "expires": f"{end:%Y-%m}", "expiring_share": round(share, 3),
+                     "premium_pct": round(prem, 4), "rent": base * (1 + prem), "notes": "; ".join(notes)})
+    return rows
+
+
+# Main ---------------------------------------------------------------------------
+
+def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list[dict], rentcast: dict,
+              today: date) -> dict:
+    cc, pc, dc, lc, ec, kc, gc = (cfg.section(s) for s in
+                                  ("comps", "positioning", "demand", "leaseup", "expirations", "concessions", "guardrails"))
+    total_units = int(cfg.prop.get("total_units") or len(units))
+    term = ec["standard_term"]
+    term_weeks = term * 52 / 12
+
+    comps, _ = collect_comps(rentcast)
+    compset_info: dict = {}
+    subject: dict | None = None
+    if cfg.section("compset").get("enabled", False):
+        from .compset import compset_streets, survey_comps
+        surveyed, compset_info = survey_comps(cfg, today)
+        if surveyed:
+            streets = compset_streets(compset_info["comp_set"])
+            comps = [c for c in comps if c.address.split(",")[0].strip().lower() not in streets] + surveyed
+        subject = {**cfg.section("subject_features"), "_values": cfg.section("adjustments")}
+    leased = leased_units_by_plan(leases)
+    leased_ids = set().union(*leased.values()) if leased else set()
+    leased_share = len(leased_ids) / max(total_units, 1)
+    stage = cfg.prop.get("stage", "auto")
+    if stage == "auto":
+        stage = "lease_up" if leased_share < lc["stabilized_threshold"] else "stabilized"
+
+    units_by_plan: dict[str, list[dict]] = defaultdict(list)
+    for u in units:
+        units_by_plan[u["floorplan"]].append(u)
+    plans = [p for p in cfg.floorplans if p in units_by_plan] or list(units_by_plan)
+    unleased = {p: sum(1 for u in units_by_plan[p] if str(u["unit_id"]) not in leased_ids) for p in plans}
+    pace = lease_pace(leases, plans, unleased, today, lc["pace_window_days"], lc["applicant_weight"])
+
+    active_weeks = [s["weeks_free"] for s in specials if s["active"] and s.get("weeks_free")]
+    current_weeks = max(active_weeks) if active_weeks else 0.0
+    expirations = expiration_counts(leases, lc["applicant_weight"])
+
+    con_adj, con_note, con_info = construction_position(cfg, units, today)
+
+    # Concession ceiling follows occupancy the same way price position does.
+    kc = dict(kc)
+    kc["max_weeks"], weeks_note = concession_cap(stage, leased_share, cfg)
+
+    results: list[PlanRecommendation] = []
+    unit_rows: list[dict] = []
+    for p in plans:
+        fp = cfg.floorplans.get(p)
+        plan_units = units_by_plan[p]
+        mr = market_rent_for(fp, comps, (rentcast.get("avm") or {}).get(p), cfg, today, subject)
+        asks = [u.get("rent_12mo") or u.get("asking_rent") for u in plan_units if (u.get("rent_12mo") or u.get("asking_rent"))]
+        cur_base = median(asks) if asks else None
+        cur_eff = effective_rent(cur_base, current_weeks, term) if cur_base else None
+        drivers: list[str] = []
+        signals: dict = {"stage": stage}
+
+        # demand ---------------------------------------------------------------
+        if stage == "lease_up":
+            pinfo = pace[p]
+            target = lc["target_leases_per_month"] * lc["pace_window_days"] / 30.44 * pinfo["unleased_share"]
+            ratio = pinfo["pace"] / target if target else 1.0
+            demand = _clip(lc["pace_sensitivity"] * (ratio - 1), -lc["max_adjust_pct"], lc["max_adjust_pct"])
+            signals.update(pace=round(pinfo["pace"], 2), pace_target=round(target, 2), pace_ratio=round(ratio, 2),
+                           signed_in_window=pinfo["signed"], applications_in_window=pinfo["applications"])
+            drivers.append(f"Lease-up pace {pinfo['pace']:.1f} vs target {target:.1f} in the last "
+                           f"{lc['pace_window_days']} days ({pinfo['signed']} signed, {pinfo['applications']:.1f} "
+                           f"applications) -> {demand:+.1%}")
+        else:
+            horizon = today + timedelta(days=dc["exposure_horizon_days"])
+            notice_ids = {str(l["unit_id"]) for l in leases if l["status_id"] == 5 and l.get("unit_id")
+                          and (_d(l.get("lease_end")) or horizon) <= horizon}
+            preleased = {str(l["unit_id"]) for l in leases if l["status_id"] == 3 and l.get("unit_id")}
+            vacant = {str(u["unit_id"]) for u in plan_units if str(u["unit_id"]) not in leased.get(p, set())}
+            exposed = (vacant | notice_ids & {str(u["unit_id"]) for u in plan_units}) - preleased
+            exposure = len(exposed) / max(len(plan_units), 1)
+            demand = _clip(-dc["exposure_sensitivity"] * (exposure - dc["target_exposure_pct"]),
+                           -dc["max_adjust_pct"], dc["max_adjust_pct"])
+            signals.update(exposure=round(exposure, 3), exposure_target=dc["target_exposure_pct"])
+            drivers.append(f"{dc['exposure_horizon_days']}-day exposure {exposure:.0%} vs target "
+                           f"{dc['target_exposure_pct']:.0%} -> {demand:+.1%}")
+
+        # days on market -------------------------------------------------------
+        avail = [u for u in plan_units if str(u["unit_id"]) not in leased_ids]
+        doms = [d for u in avail if (d := days_on_market(u, today)) is not None]
+        plan_dom = median(doms) if doms else None
+        dom_adj = dom_adjustment(plan_dom, dc)
+        signals.update(median_days_on_market=plan_dom, units_on_market=len(doms))
+        if plan_dom is not None:
+            drivers.append(f"Median {plan_dom:.0f} days on market across {len(doms)} ready units -> {dom_adj:+.1%}")
+
+        # target ---------------------------------------------------------------
+        premium = fp.target_premium_pct if fp.target_premium_pct is not None else pc["target_premium_pct"]
+        occ_adj, occ_note = occupancy_position(stage, leased_share, cfg)
+        signals["occupancy_position_pct"] = round(occ_adj, 4)
+        drivers.append(f"{occ_note} -> {occ_adj:+.1%}")
+        if con_adj:
+            ccap = cfg.section("construction").get("max_combined_discount_pct", 1.0)
+            if occ_adj + con_adj < -ccap:
+                con_adj_p = min(0.0, -ccap - occ_adj)
+                drivers.append(f"{con_note} -> {con_adj_p:+.1%} (limited so lease-up plus construction "
+                               f"discounts stay within {ccap:.0%})")
+            else:
+                con_adj_p = con_adj
+                drivers.append(f"{con_note} -> {con_adj_p:+.1%}")
+            occ_adj_total = occ_adj + con_adj_p
+            signals["construction_position_pct"] = round(con_adj_p, 4)
+        else:
+            occ_adj_total = occ_adj
+        target_eff = None
+        if mr.market_rent:
+            target_eff = mr.market_rent * (1 + premium) * (1 + occ_adj_total) * (1 + demand) * (1 + dom_adj)
+            lo, hi = gc["floor_pct_of_market"] * mr.market_rent, gc["ceiling_pct_of_market"] * mr.market_rent
+            if not lo <= target_eff <= hi:
+                drivers.append("Target held inside the floor/ceiling band around market rent")
+            target_eff = _clip(target_eff, lo, hi)
+            if cur_eff:
+                step_lo = cur_eff * (1 - gc["max_effective_decrease_pct_per_run"])
+                step_hi = cur_eff * (1 + gc["max_effective_increase_pct_per_run"])
+                if not step_lo <= target_eff <= step_hi:
+                    drivers.append(f"Model target ${target_eff:,.0f} is more than one run's step from current "
+                                   f"effective ${cur_eff:,.0f}; moving part way")
+                    signals["model_target_effective"] = round(target_eff, 2)
+                target_eff = _clip(target_eff, step_lo, step_hi)
+            if mr.survey_rent and mr.compset_share:
+                drivers.insert(0, f"Comp market rent ${mr.market_rent:,.0f}: {mr.compset_share:.0%} tracked comp set "
+                                  f"(${mr.survey_rent:,.0f} from {mr.survey_comps} leveled plans) + "
+                                  f"{1 - mr.compset_share:.0%} RentCast homes (median ${mr.comp_rent or 0:,.0f}, "
+                                  f"AVM ${mr.avm_rent or 0:,.0f})")
+            else:
+                drivers.insert(0, f"Comp market rent ${mr.market_rent:,.0f} ({mr.comps_used} comps"
+                                  f"{', widened to adjacent bedroom counts' if mr.widened else ''}; "
+                                  f"comp median ${mr.comp_rent or 0:,.0f}, RentCast AVM ${mr.avm_rent or 0:,.0f})")
+            if premium:
+                drivers.insert(1, f"Positioning premium {premium:+.1%}")
+
+        # levers ---------------------------------------------------------------
+        rec_base, rec_weeks = cur_base, current_weeks
+        if target_eff and cur_base:
+            rec_base, rec_weeks = split_levers(cur_base, current_weeks, target_eff, term, kc, gc, mr.market_rent)
+            if rec_base != cur_base:
+                rec_base = _round_to(rec_base, gc["rounding"])
+        rec_eff = effective_rent(rec_base, rec_weeks, term) if rec_base else None
+        drivers.append(weeks_note)
+        if rec_eff and target_eff and abs(rec_eff - target_eff) / target_eff > 0.02:
+            drivers.append(f"Base-rent guardrails and half-week concession steps leave effective rent "
+                           f"${rec_eff:,.0f} vs step target ${target_eff:,.0f}")
+
+        grid = term_grid(rec_base, today, total_units, expirations, ec) if rec_base else []
+        for g in grid:
+            g["rent"] = _round_to(g["rent"], gc["rounding"])
+
+        for u in avail:
+            udom = days_on_market(u, today)
+            extra = dom_adjustment(udom, dc) - dom_adj
+            adj_bldg = str(u.get("building")) in {str(b) for b in con_info.get("adjacent_buildings", [])}
+            if adj_bldg:
+                extra -= con_info.get("adjacent_extra_pct", 0.0)
+            extra_weeks = round(max(0.0, -extra) * term_weeks * 2) / 2
+            unit_rows.append({
+                "unit_number": u["unit_number"], "floorplan": p, "status": u["status"],
+                "available_date": u["available_date"], "days_on_market": udom,
+                "current_rent": u.get("rent_12mo") or u.get("asking_rent"),
+                "recommended_base": rec_base,
+                "recommended_concession_weeks": min(kc["max_weeks"], rec_weeks + extra_weeks) if kc["enabled"] else 0,
+                "aged_unit_extra_weeks": extra_weeks,
+                "next_to_construction": adj_bldg,
+            })
+
+        results.append(PlanRecommendation(
+            floorplan=p, units=len(plan_units), leased_units=len(leased.get(p, set())), available_units=len(avail),
+            market=mr, current_base=cur_base, current_concession_weeks=current_weeks, current_effective=cur_eff,
+            demand_adj_pct=demand, dom_adj_pct=dom_adj, target_effective=target_eff,
+            recommended_base=rec_base, recommended_concession_weeks=rec_weeks, recommended_effective=rec_eff,
+            term_grid=grid, drivers=drivers, signals=signals))
+
+    return {
+        "property": cfg.prop.get("name"), "as_of": today.isoformat(), "stage": stage,
+        "leased_units": len(leased_ids), "total_units": total_units, "leased_share": round(leased_share, 3),
+        "current_specials": [s for s in specials if s["active"]],
+        "plans": results, "units": unit_rows,
+        "comp_set": {"survey": compset_info.get("survey"), "used": compset_info.get("used", []),
+                     "skipped": compset_info.get("skipped", []),
+                     "status": {k: v.get("status") for k, v in compset_info.get("comp_set", {}).items()}},
+        "construction": con_info,
+        "expirations_by_month": {f"{y}-{m:02d}": v for (y, m), v in sorted(expirations.items())},
+    }
+
+
+def _interp(points: list[list[float]], x: float) -> float:
+    pts = sorted(points)
+    if x <= pts[0][0]:
+        return pts[0][1]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if x <= x1:
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    return pts[-1][1]
+
+
+def occupancy_position(stage: str, leased_share: float, cfg: Config) -> tuple[float, str]:
+    """Where to price vs. leveled comps given occupancy.
+
+    Lease-up: start ``leaseup_start_discount_pct`` below market and step up toward
+    zero as the leased share approaches the stabilized threshold.
+    Stabilized: follow ``occupancy_curve`` (below ~90% priced under market, above
+    ~95% priced over it), plus a premium for occupancy above budget.
+    """
+    oc = cfg.section("occupancy")
+    lc = cfg.section("leaseup")
+    if stage == "lease_up":
+        progress = min(1.0, leased_share / lc["stabilized_threshold"])
+        adj = -oc["leaseup_start_discount_pct"] * (1 - progress) ** oc["leaseup_taper_power"]
+        return adj, (f"Lease-up position: {leased_share:.0%} leased of a {lc['stabilized_threshold']:.0%} "
+                     f"stabilization target, so priced below stabilized comps")
+    adj = _interp(oc["occupancy_curve"], leased_share)
+    note = f"Occupancy {leased_share:.0%} on the occupancy curve"
+    budget = cfg.prop.get("budget_occupancy") or oc.get("budget_occupancy")
+    if budget and leased_share > budget:
+        extra = min(oc["over_budget_max_pct"], oc["over_budget_pct_per_point"] * (leased_share - budget) * 100)
+        adj += extra
+        note += f", {(leased_share - budget) * 100:.1f} pts over the {budget:.0%} budget"
+    return adj, note
+
+
+def construction_position(cfg: Config, units: list[dict], today: date) -> tuple[float, str, dict]:
+    """Discount while the site is under construction or in rehab (LC 2026-12-18).
+
+    Renters like new but not living next to a job site, so price under the
+    leveled market while work is visible, easing as the work finishes:
+    - under construction: by the share of units delivered (Entrata available
+      date on or before today), along ``construction_curve``; then
+      ``post_completion_pct`` for ``post_completion_days`` after the last delivery
+      (landscaping, punch list).
+    - rehab: by ``property.rehab_share_complete`` along ``rehab_curve``.
+    ``status`` is auto (from Entrata delivery dates), under_construction, rehab or none;
+    a property file can set it under [construction] or property.construction_status.
+    """
+    cc = cfg.section("construction")
+    info: dict = {"status": "none", "adjacent_buildings": cc.get("adjacent_buildings", []),
+                  "adjacent_extra_pct": cc.get("adjacent_extra_pct", 0.0)}
+    if not cc.get("enabled", False):
+        return 0.0, "", info
+    status = cfg.prop.get("construction_status") or cc.get("status", "auto")
+    if status == "rehab":
+        share = float(cfg.prop.get("rehab_share_complete", cc.get("rehab_share_complete", 0.0)))
+        adj = _interp(cc["rehab_curve"], share)
+        info.update(status="rehab", share_complete=share)
+        return adj, f"Rehab {share:.0%} complete, priced below comps while work is visible", info
+    horizon = today + timedelta(days=cc.get("ignore_delivery_after_days", 270))
+    dates = [(_d(u.get("available_date")), u) for u in units]
+    dated = [(d, u) for d, u in dates if d]
+    ignored = [u["unit_number"] for d, u in dated if d > horizon]
+    dated = [(d, u) for d, u in dated if d <= horizon]
+    if not dated:
+        return 0.0, "", info
+    delivered = sum(1 for d, _ in dated if d <= today)
+    share = delivered / len(dated)
+    last = max(d for d, _ in dated)
+    info.update(delivered_units=delivered, scheduled_units=len(dated), last_delivery=last.isoformat(),
+                ignored_far_dates=ignored)
+    if status == "auto":
+        status = "under_construction" if last > today else "none"
+        if status == "none" and (today - last).days <= cc.get("post_completion_days", 0):
+            status = "post_completion"
+    info["status"] = status
+    if status == "under_construction":
+        adj = _interp(cc["construction_curve"], share)
+        info["share_delivered"] = round(share, 3)
+        return adj, (f"Under construction: {delivered} of {len(dated)} units delivered, last building due "
+                     f"{last:%b %-d, %Y}; priced below comps while the site is active"), info
+    if status == "post_completion":
+        return -cc.get("post_completion_pct", 0.0), (f"Construction finished {last:%b %-d, %Y}; small discount "
+                                                    f"through the punch-list period"), info
+    return 0.0, "", info
+
+
+def concession_cap(stage: str, leased_share: float, cfg: Config) -> tuple[float, str]:
+    """Most weeks free allowed now. Lease-up: from leaseup_start_weeks down to
+    leaseup_end_weeks as leasing reaches stabilization. Stabilized: weeks_curve by
+    occupancy (more under 90%, none at 95%+). Never above concessions.max_weeks."""
+    kc = cfg.section("concessions")
+    lc = cfg.section("leaseup")
+    if stage == "lease_up":
+        progress = min(1.0, leased_share / lc["stabilized_threshold"])
+        cap = kc["leaseup_end_weeks"] + (kc["leaseup_start_weeks"] - kc["leaseup_end_weeks"]) * (1 - progress)
+        note = f"Concession cap {cap:.1f} weeks for a lease-up at {leased_share:.0%} leased"
+    else:
+        cap = _interp(kc["weeks_curve"], leased_share)
+        note = f"Concession cap {cap:.1f} weeks at {leased_share:.0%} occupancy"
+    return min(cap, kc["max_weeks"]), note
+
+
+def split_levers(base: float, weeks: float, target_eff: float, term: int, kc: dict, gc: dict,
+                 market: float | None) -> tuple[float, float]:
+    """Deliver ``target_eff`` through base rent and weeks free.
+
+    concession_first: hold face rent and solve for weeks free; move base only
+    when weeks would exceed max_weeks (down) or fall below zero (up).
+    base_first: move base toward the target first, then cover what the per-run
+    guardrail blocks with weeks free.
+    Base moves are always limited by max_increase/max_decrease_pct_per_run.
+    """
+    term_weeks = term * 52 / 12
+    lo_base = base * (1 - gc["max_decrease_pct_per_run"])
+    hi_base = base * (1 + gc["max_increase_pct_per_run"])
+    if market:  # never leave face rent above the ceiling band if the guardrail allows a move
+        hi_base = min(hi_base, max(base, gc["ceiling_pct_of_market"] * market))
+
+    if not kc["enabled"]:
+        return _clip(target_eff, lo_base, hi_base), 0.0
+
+    def weeks_for(b: float) -> float:
+        return (1 - target_eff / b) * term_weeks
+
+    if kc["mode"] == "base_first":
+        new_base = _clip(target_eff, lo_base, hi_base)
+    else:
+        new_base = _clip(base, lo_base, hi_base)
+        w = weeks_for(new_base)
+        if w > kc["max_weeks"]:  # concession alone can't get there: lower base too
+            needed = target_eff / (1 - kc["max_weeks"] / term_weeks)
+            new_base = _clip(needed, lo_base, hi_base)
+        elif w < 0:  # demand supports more than face rent: raise base
+            new_base = _clip(target_eff, lo_base, hi_base)
+    w = _clip(weeks_for(new_base), 0.0, kc["max_weeks"])
+    w = math.floor(w * 2 + 1e-9) / 2  # half-week steps, rounded down
+    if w < kc["min_weeks"]:
+        w = 0.0
+    return new_base, w

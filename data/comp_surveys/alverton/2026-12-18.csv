@@ -1,0 +1,8 @@
+comp,plan,beds,baths,sqft,quoted_rent,rent_basis,required_monthly_fees,concession_weeks,available_units,source_url,notes
+oak_lake,Beachwood,3,2.5,1508,2666,total,182,,5,https://www.apartments.com/oak-lake-townhomes-charlotte-nc/e9n9w7n/,"from $2,666; units $2,666-$2,741; no public special (blank = assumed from other comps)"
+oak_lake,Serenity,3,2.5,1695,2977,total,182,,5,https://www.apartments.com/oak-lake-townhomes-charlotte-nc/e9n9w7n/,"all units $2,977; no public special (blank = assumed from other comps)"
+oak_lake,Preserve,4,2.5,1745,3116,total,182,,5,https://www.apartments.com/oak-lake-townhomes-charlotte-nc/e9n9w7n/,"one unit $2,781, most $3,116-$3,166; median used; no public special (blank = assumed from other comps)"
+oak_lake,Haven,4,3.5,1762,3257,total,182,,5,https://www.apartments.com/oak-lake-townhomes-charlotte-nc/e9n9w7n/,"$3,207-$3,257; no public special (blank = assumed from other comps)"
+holly_gardens,Coolidge,3,2.5,1895,2655,total,,7.4,1,https://communities.amh.com/communities/holly-gardens,available Feb 21; public special: 14-month lease at 12-month rate = 2/14 off = 7.4 wks/yr
+holly_gardens,Adams,4,2.5,2183,2695,total,,7.4,1,https://communities.amh.com/communities/holly-gardens,public special: 14-month lease at 12-month rate = 2/14 off = 7.4 wks/yr
+bellhaven_townes,3BR townhome,3,2.5,1703,1999,base,110,0,3,https://www.apartments.com/bellhaven-townes-charlotte-nc/v1tev9d/,"two units $1,999, one $2,700; lower price used; no special on listing"
