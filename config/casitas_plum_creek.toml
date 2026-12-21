@@ -1,0 +1,31 @@
+# Casitas at Plum Creek: 2024 community of 18 rental homes in Kyle TX.
+# Wave 1 of the portfolio rollout (2026-12-21). Comp set pending LC approval.
+[property]
+key = "casitas_plum_creek"
+name = "Casitas at Plum Creek"
+entrata_property_id = 100010205
+address = "5711 FM 2770, Kyle, TX 78640"
+zip = "78640"
+total_units = 18
+segment = "BTR"
+year_built = 2024
+rentcast_property_type = "Single Family"
+stage = "stabilized"
+construction_status = "none"
+# PLACEHOLDER: Greenway's 92.5% until LC sends a budget.
+budget_occupancy = 0.925
+
+[floorplans."Casita Floorplan: 3 bed + office/den and 3 bath"]
+bedrooms = 3
+bathrooms = 3
+sqft = 1432
+loft = true                 # office/den counted like a loft
+
+[subject_features]
+# casitasatplumcreek.com / apartments.com: in-unit W/D, open green space, no pool/clubhouse/fitness.
+# Garage and yard not public: asked LC (left off, so treated as equal to comps).
+washer_dryer = true
+required_monthly_fees = 0
+
+[comps]
+age_reference_year = 2024

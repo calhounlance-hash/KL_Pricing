@@ -1,0 +1,43 @@
+# Tracked comp set for Casitas at Plum Creek. Proposed 2026-12-21 (portfolio rollout wave 1), PENDING LC APPROVAL.
+#
+# Rule: CoStar (and anything else licensed) is used only to IDENTIFY comps and for physical
+# facts. Rents, availability and specials come only from each comp's own public website or
+# listing, captured in data/comp_surveys/casitas_plum_creek/<date>.csv (kept out of the public repo).
+# Comps without public rents are "watch" or "drop". distance_mi values are approximate.
+
+[comps.beacon_hymeadow]
+name = "Beacon at Hymeadow"
+address = "704 Delta Crest, Maxwell, TX 78656"
+status = "active"
+website = "https://www.apartments.com/beacon-at-hymeadow-maxwell-tx/26qr039"
+units = 146
+year_built = 2023
+product = "BTR single-family"
+distance_mi = 9.0
+notes = "~$130 monthly fees (tech 25, trash 30, lawn 75). 6 weeks free. W/D hookups only."
+[comps.beacon_hymeadow.features]
+pool = true
+private_yard = true
+washer_dryer = false
+garage_cars = 2
+
+[comps.beacon_bunton_creek]
+name = "Beacon at Bunton Creek"
+address = "Kyle, TX 78640"
+status = "watch"
+website = "https://www.apartments.com/beacon-at-bunton-creek-rental-homes-kyle-tx/mxh4z7h/"
+product = "BTR single-family"
+notes = "Only a starting price is public, no plan-level rents yet. Promote to active once plan prices show."
+[comps.beacon_bunton_creek.features]
+private_yard = true
+
+[comps.preserve_plum_creek]
+name = "Preserve at Plum Creek"
+address = "5020 Cromwell Dr, Kyle, TX 78640"
+status = "watch"
+website = "https://apartments.com/preserve-at-plum-creek-kyle-tx/nqr6zem"
+units = 179
+year_built = 2016
+product = "Garden apartments"
+notes = "Bedroom count not tied to prices publicly."
+[comps.preserve_plum_creek.features]

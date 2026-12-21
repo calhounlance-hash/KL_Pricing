@@ -1,0 +1,43 @@
+# Marbella Townhomes: 2021 townhome community in west Greenville (White Horse area). Stabilized.
+# Wave 1 of the portfolio rollout (2026-12-21). Comp set pending LC approval.
+[property]
+key = "marbella_townhomes"
+name = "Marbella Townhomes"
+entrata_property_id = 100153515
+address = "193 Marbella Circle, Greenville, SC 29617"
+zip = "29617"
+total_units = 81            # Entrata floor plans; apartments.com says 82 homes
+segment = "BTR"
+year_built = 2021
+rentcast_property_type = "Townhouse"
+stage = "stabilized"
+construction_status = "none"
+# PLACEHOLDER: Greenway's 92.5% until LC sends a budget.
+budget_occupancy = 0.925
+
+[floorplans.Emile]
+bedrooms = 3
+bathrooms = 2.5
+sqft = 1413
+
+[floorplans.Marion]
+bedrooms = 3
+bathrooms = 3.5
+sqft = 1940
+
+[subject_features]
+# apartments.com 2026-12-21: attached garage in every home (car count not stated; 1-car assumed,
+# to confirm with LC), in-unit W/D, no pool, clubhouse or fitness. No required monthly fees listed.
+townhome = true
+washer_dryer = true
+garage_cars = 1
+required_monthly_fees = 0
+
+[comps]
+age_reference_year = 2021
+
+[occupancy]
+occupancy_curve = [[0.85, -0.06], [0.90, -0.02], [0.925, 0.0], [0.95, 0.02], [0.97, 0.04], [0.99, 0.05]]
+
+[concessions]
+weeks_curve = [[0.85, 6.0], [0.90, 4.0], [0.925, 2.0], [0.95, 0.0]]

@@ -17,3 +17,17 @@ data/recommendations/greenway_townes/
 # Traffic history (Entrata getLeads, PII already stripped) stays off the public repo for every property.
 data/entrata_leads/
 data/entrata/*/*/charges.json
+
+# Portfolio rollout properties (2026-12-21): pricing data stays off the public repo. Config and code only.
+data/entrata/marbella_townhomes/
+data/entrata/solstice_springs/
+data/entrata/nightstar_village/
+data/entrata/casitas_plum_creek/
+data/comp_surveys/marbella_townhomes/
+data/comp_surveys/solstice_springs/
+data/comp_surveys/nightstar_village/
+data/comp_surveys/casitas_plum_creek/
+data/recommendations/marbella_townhomes/
+data/recommendations/solstice_springs/
+data/recommendations/nightstar_village/
+data/recommendations/casitas_plum_creek/

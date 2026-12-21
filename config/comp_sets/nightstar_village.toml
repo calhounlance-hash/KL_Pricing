@@ -1,0 +1,67 @@
+# Tracked comp set for NightStar Village. Proposed 2026-12-21 (portfolio rollout wave 1), PENDING LC APPROVAL.
+#
+# Rule: CoStar (and anything else licensed) is used only to IDENTIFY comps and for physical
+# facts. Rents, availability and specials come only from each comp's own public website or
+# listing, captured in data/comp_surveys/nightstar_village/<date>.csv (kept out of the public repo).
+# Comps without public rents are "watch" or "drop". distance_mi values are approximate.
+
+[comps.amavi_brier_creek]
+name = "Amavi Brier Creek"
+address = "1146 Kalamata Ln, Durham, NC 27703"
+status = "active"
+website = "https://www.apartments.com/amavi-brier-creek-durham-nc/bwr46bc/"
+manager = "Mill Creek Residential"
+units = 350
+year_built = 2024
+product = "BTR townhomes and detached homes"
+notes = "Townhomes have 2-car garages. 10 weeks free + $500 (Oct copy: re-survey)."
+[comps.amavi_brier_creek.features]
+pool = true
+clubhouse = true
+fitness = true
+dog_park = true
+private_yard = true
+washer_dryer = true
+garage_cars = 2
+
+[comps.cottages_at_brightleaf]
+name = "Cottages at Brightleaf"
+address = "2421 Sanders Ave, Durham, NC 27703"
+status = "active"
+website = "https://www.apartments.com/cottages-at-brightleaf-durham-nc/8p1kw11"
+manager = "Greystar"
+units = 99
+year_built = 2024
+product = "Single-story cottages"
+notes = "Quotes total monthly price. $94 required fees incl. $65 internet. Up to 6 weeks free (Oct copy: re-survey)."
+[comps.cottages_at_brightleaf.features]
+pool = true
+dog_park = true
+private_yard = true
+garage_cars = 0
+
+[comps.star_gazing_ln_listings]
+name = "Star Gazing Ln rental homes (combined)"
+address = "Star Gazing Ln, Durham, NC 27703"
+status = "active"
+website = "https://www.apartments.com/3634-star-gazing-ln-durham-nc/lnt6wqg"
+product = "Individual new SFR listings next to NightStar"
+distance_mi = 0.3
+notes = "Combined comp: each public listing is one survey row."
+[comps.star_gazing_ln_listings.features]
+private_yard = true
+
+[comps.avalon_brier_creek]
+name = "Avalon Brier Creek (townhomes)"
+address = "5751 Lumley Rd, Durham, NC 27703"
+status = "watch"
+website = "https://www.avaloncommunities.com/north-carolina/durham-apartments/avalon-brier-creek/"
+notes = "Townhomes inside an apartment community."
+[comps.avalon_brier_creek.features]
+
+[comps.page_oaks]
+name = "Page Oaks"
+address = "3404 Page Rd, Morrisville, NC 27560"
+status = "watch"
+notes = "Further out. 2 months free."
+[comps.page_oaks.features]

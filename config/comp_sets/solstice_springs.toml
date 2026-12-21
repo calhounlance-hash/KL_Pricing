@@ -1,0 +1,57 @@
+# Tracked comp set for Solstice Springs. Proposed 2026-12-21 (portfolio rollout wave 1), PENDING LC APPROVAL.
+#
+# Rule: CoStar (and anything else licensed) is used only to IDENTIFY comps and for physical
+# facts. Rents, availability and specials come only from each comp's own public website or
+# listing, captured in data/comp_surveys/solstice_springs/<date>.csv (kept out of the public repo).
+# Comps without public rents are "watch" or "drop". distance_mi values are approximate.
+
+[comps.braunwood_town_creek]
+name = "Braunwood at Town Creek"
+address = "902 N Academy Ave, New Braunfels, TX 78130"
+status = "active"
+website = "https://apartments.com/braunwood-at-towncreek-new-braunfels-tx/80bvdj0"
+units = 153
+year_built = 2025
+product = "BTR townhomes and cottages"
+notes = "$148 required fees (HOA 38, landscaping 50, cable 60). Up to 2 months free on 15 mo."
+[comps.braunwood_town_creek.features]
+townhome = true
+fitness = true
+dog_park = true
+outdoor_kitchen = true
+private_yard = true
+washer_dryer = false
+
+[comps.village_at_mayfair]
+name = "The Village at Mayfair"
+address = "5450 Guthrie Trl, New Braunfels, TX 78130"
+status = "active"
+website = "https://www.rentcafe.com/apartments/tx/new-braunfels/the-village-at-mayfair/default.aspx"
+units = 217
+year_built = 2026
+product = "BTR single-family"
+notes = "Willow Bridge. Up to 10 weeks free. Public copies are from Oct/Nov: re-survey before pricing."
+[comps.village_at_mayfair.features]
+pool = true
+clubhouse = true
+fitness = true
+dog_park = true
+controlled_access = true
+private_yard = true
+washer_dryer = true
+
+[comps.riverhaus_creekside]
+name = "Riverhaus Creekside"
+address = "580 Creekside Way, New Braunfels, TX 78130"
+status = "active"
+website = "https://www.apartments.com/riverhaus-creekside-new-braunfels-tx/ncb1rbn/"
+units = 281
+year_built = 2021
+product = "Garden apartments, 3 story"
+notes = "Apartment product (townhome adjustment applies). $55 required fees. Up to 8 weeks free."
+[comps.riverhaus_creekside.features]
+pool = true
+clubhouse = true
+fitness = true
+washer_dryer = true
+garage_cars = 0

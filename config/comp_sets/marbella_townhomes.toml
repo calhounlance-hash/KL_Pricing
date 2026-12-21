@@ -1,0 +1,63 @@
+# Tracked comp set for Marbella Townhomes. Proposed 2026-12-21 (portfolio rollout wave 1), PENDING LC APPROVAL.
+#
+# Rule: CoStar (and anything else licensed) is used only to IDENTIFY comps and for physical
+# facts. Rents, availability and specials come only from each comp's own public website or
+# listing, captured in data/comp_surveys/marbella_townhomes/<date>.csv (kept out of the public repo).
+# Comps without public rents are "watch" or "drop". distance_mi values are approximate.
+
+[comps.lattitude34_greenville]
+name = "L'Attitude34 Greenville"
+address = "316 Glover Cir, Greenville, SC 29617"
+status = "active"
+website = "https://www.apartments.com/lattitude34-greenville-greenville-sc/b0e2nk8"
+units = 96
+year_built = 2023
+product = "BTR townhomes"
+distance_mi = 3.0
+notes = "Same zip. $142 required monthly fees incl. $75 internet. 1 month free + $500 look and lease."
+[comps.lattitude34_greenville.features]
+townhome = true
+washer_dryer = true
+dog_park = true
+garage_cars = 0
+
+[comps.fairforest_creekside]
+name = "Fairforest Creekside"
+address = "16 Creekhill St, Greenville, SC 29607"
+status = "active"
+website = "https://www.apartments.com/fairforest-creekside-greenville-sc/5jm4b5p/"
+units = 140
+year_built = 2023
+product = "Townhomes"
+distance_mi = 8.0
+notes = "$113 required fees (concierge, utility admin, smart home, landscaping). Fees waived through 12/31, no rent special. Garage unconfirmed (left off)."
+[comps.fairforest_creekside.features]
+townhome = true
+washer_dryer = true
+dog_park = true
+private_yard = true
+smart_home = true
+
+[comps.arbor_mill]
+name = "Arbor Mill Townhomes"
+address = "100 Arbor Trl, Piedmont, SC 29673"
+status = "active"
+website = "https://www.apartments.com/arbor-mill-townhomes-piedmont-sc/lyt3rsd"
+year_built = 2024
+product = "Townhomes"
+distance_mi = 7.0
+notes = "Quotes total monthly price. No special. W/D hookups only."
+[comps.arbor_mill.features]
+townhome = true
+washer_dryer = false
+garage_cars = 1
+
+[comps.george_creek_village]
+name = "George Creek Village Rental Homes"
+address = "102 Cardinal George Ct, Easley, SC 29642"
+status = "watch"
+website = "https://www.apartments.com/townhomes/greenville-sc/garage/"
+product = "SFR rental homes"
+distance_mi = 12.0
+notes = "Detached product, further out.."
+[comps.george_creek_village.features]
