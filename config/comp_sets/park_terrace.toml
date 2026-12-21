@@ -1,0 +1,35 @@
+# Tracked comp set for Park Terrace. Proposed 2026-12-21 (Churchill sites rollout), pending LC approval.
+# CoStar is used only to identify comps and physical facts. Rents, availability and specials come only from
+# each comp's public website or listing, in data/comp_surveys/park_terrace/<date>.csv (kept out of the public repo).
+# Comps without public rents are "watch" or "drop". distance_mi values are approximate.
+
+[comps.pointe_arlington]
+name = "The Pointe Arlington"
+address = "209 Tuscaloosa Ave SW, Birmingham, AL 35211"
+status = "active"
+website = "https://www.apartments.com/pointe-arlington-birmingham-al/c3r9ggg"
+units = 88
+year_built = 1974
+distance_mi = 1.5
+notes = "West End; renovated finishes; W/D hookups; all plans 'available soon' (none open today)."
+[comps.pointe_arlington.features]
+
+[comps.sw_bham_small_rentals]
+name = "SW Birmingham small-building rentals (combined)"
+address = "35211, Birmingham, AL"
+status = "active"
+website = "https://www.redfin.com/zipcode/35211/apartments-for-rent"
+distance_mi = 1.5
+notes = "Owner-listed units on 11th and 14th St SW; one row each; no special = none."
+[comps.sw_bham_small_rentals.features]
+
+[comps.avenues_of_lakeshore]
+name = "The Avenues of Lakeshore"
+address = "901 Wildwood Xing, Birmingham, AL 35211"
+status = "watch"
+website = "https://www.redfin.com/zipcode/35211/apartments-for-rent"
+distance_mi = 3.5
+notes = "Lakeshore/Homewood edge, a stronger location; 1 BR $999, 2 BR $1,107, $1,400 off (Redfin). Reference only."
+[comps.avenues_of_lakeshore.features]
+pool = true
+fitness = true

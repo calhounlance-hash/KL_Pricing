@@ -1,0 +1,49 @@
+# Tracked comp set for Whispering Pines. Proposed 2026-12-21 (Churchill sites rollout), pending LC approval.
+# CoStar is used only to identify comps and physical facts. Rents, availability and specials come only from
+# each comp's public website or listing, in data/comp_surveys/whispering_pines/<date>.csv (kept out of the public repo).
+# Comps without public rents are "watch" or "drop". distance_mi values are approximate.
+
+[comps.ridgeway_pines]
+name = "Ridgeway Pines Townhomes"
+address = "3595 Pine Tree Dr, Memphis, TN 38115"
+status = "active"
+website = "https://www.apartments.com/plum-tree-memphis-tn/ntq44rp/"
+units = 86
+year_built = 1973
+distance_mi = 4.0
+notes = "Same vintage; gated townhomes with W/D hookups."
+[comps.ridgeway_pines.features]
+townhome = true
+controlled_access = true
+
+[comps.hunter_oaks]
+name = "Hunter Oaks"
+address = "680 Woodstone Cir, Memphis, TN 38116"
+status = "active"
+website = "https://www.apartments.com/hunter-oaks-apartments-memphis-tn/dlfhcsk"
+units = 76
+year_built = 1976
+distance_mi = 5.0
+notes = "Whitehaven. No utilities included."
+[comps.hunter_oaks.features]
+
+[comps.el_dorado]
+name = "El Dorado"
+address = "2743 Ketchum Rd, Memphis, TN 38114"
+status = "watch"
+website = "https://www.rentcafe.com/apartments/tn/memphis/el-dorado-1/default.aspx"
+units = 188
+year_built = 1971
+distance_mi = 1.0
+notes = "Closest like-for-like but only an Oct cached copy (1 BR $638-$779, 2 BR $734-$883). Re-check."
+[comps.el_dorado.features]
+
+[comps.crane_manor]
+name = "Crane Manor"
+address = "2295 Candlewyck Cir, Memphis, TN 38114"
+status = "watch"
+website = "https://www.apartments.com/crane-manor-memphis-tn/g6y72bx/"
+distance_mi = 0.5
+notes = "Gated; 1-2 BR + 2 BR TH; only 'from $700' on its page. Oct Redfin unit listings $700-$875."
+[comps.crane_manor.features]
+controlled_access = true

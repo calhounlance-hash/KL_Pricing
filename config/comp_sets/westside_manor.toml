@@ -1,0 +1,55 @@
+# Tracked comp set for Westside Manor. Proposed 2026-12-21 (Churchill sites rollout), pending LC approval.
+# CoStar is used only to identify comps and physical facts. Rents, availability and specials come only from
+# each comp's public website or listing, in data/comp_surveys/westside_manor/<date>.csv (kept out of the public repo).
+# Comps without public rents are "watch" or "drop". distance_mi values are approximate.
+
+[comps.stonegate_raleigh]
+name = "Stonegate Apartments"
+address = "4500 Stone Gate Dr, Memphis, TN 38128"
+status = "active"
+website = "https://www.rentcafe.com/apartments/tn/memphis/capstone-stonegate-llc/default.aspx"
+distance_mi = 5.0
+notes = "Raleigh. Pool. Rents from the rentcafe area list; Frayser itself has almost no market-rate complexes with public rents (most are income-restricted)."
+[comps.stonegate_raleigh.features]
+pool = true
+
+[comps.cedarwood_raleigh]
+name = "Cedarwood Apartments"
+address = "2880 Beverly Hills Rd, Memphis, TN 38128"
+status = "active"
+website = "https://www.rentcafe.com/apartments/tn/memphis/cedarwood-apartments4/default.aspx"
+distance_mi = 5.0
+notes = "Raleigh. 2 BR only, 5 available."
+[comps.cedarwood_raleigh.features]
+
+[comps.epping_way]
+name = "Epping Way"
+address = "2690 Drury Way Ln, Memphis, TN 38128"
+status = "active"
+website = "https://www.rentcafe.com/apartments/tn/memphis/2690-drury-way-ln-unit-b1/default.aspx"
+distance_mi = 5.0
+notes = "Raleigh. Pool, in-unit laundry. $350 off first 3 months."
+[comps.epping_way.features]
+pool = true
+washer_dryer = true
+
+[comps.rangepark]
+name = "Rangepark Apartments"
+address = "3401 Range Line Rd, Memphis, TN 38127"
+status = "watch"
+website = "https://www.apartments.com/rangepark-apartments-memphis-tn/5mmcetm/"
+distance_mi = 2.0
+notes = "Frayser, gated; only 'from $750', no plan rents."
+[comps.rangepark.features]
+controlled_access = true
+
+[comps.watkins_manor]
+name = "Watkins Manor"
+address = "2601 N Watkins St, Memphis, TN 38127"
+status = "watch"
+website = "https://www.apartments.com/watkins-manor-memphis-tn/xj6ct1n/"
+units = 214
+year_built = 1965
+distance_mi = 1.5
+notes = "Frayser; only an Oct cached copy (1 BR $850, 2 BR $999). Re-check."
+[comps.watkins_manor.features]
