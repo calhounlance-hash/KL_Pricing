@@ -1,0 +1,55 @@
+# Tracked comp set for Seegar Townhomes. Proposed 2026-12-21 (portfolio rollout wave 1), PENDING LC APPROVAL.
+# LC's CoStar files for Seegar were the submarket trend table and Seegar's own history, not a comp list, so
+# comps come from public listings in The Cedars. Rents, availability and specials come only from each comp's
+# public listing, in data/comp_surveys/seegar_townhomes/<date>.csv (kept out of the public repo).
+
+[comps.victoria_row]
+name = "Victoria Row"
+address = "1100 Corinth St, Dallas, TX 75215"
+status = "active"
+website = "https://www.har.com/victoria-row/apartment_4507C"
+manager = "ZRS"
+units = 155
+year_built = 2026
+product = "Three-story townhomes, lease-up"
+notes = "Only institutional townhome community in The Cedars. Base rents from HAR; total-price quotes on HotPads/apartments.com are older (Sep/Oct copies). Required fees trash, deposit waiver, pest, technology. Weeks-free special last posted in Oct."
+[comps.victoria_row.features]
+townhome = true
+pool = true
+dog_park = true
+washer_dryer = true
+garage_cars = 2
+pedestrian_score = 55
+
+[comps.cedars_townhome_listings]
+name = "Cedars new-build townhome listings (combined)"
+address = "The Cedars, Dallas, TX 75215"
+status = "active"
+website = "https://www.homes.com/dallas-tx/the-cedars-neighborhood/townhouses-for-rent"
+product = "Individual 3 BR townhomes for rent (2017-2022), 2-car garages"
+notes = "Combined comp: each public listing is one survey row (1475 McKee St, 1309 Arch Pl, 1354 Romano Pl). Arch and Romano are larger (about 2,440 sf) with roof decks like Seegar."
+[comps.cedars_townhome_listings.features]
+townhome = true
+washer_dryer = true
+garage_cars = 2
+
+[comps.novela_way]
+name = "1715 Novela Way (gated 34-townhome community)"
+address = "1715 Novela Wy, Dallas, TX 75215"
+status = "watch"
+website = "https://www.apartments.com/1715-novela-wy-dallas-tx/3jfwt1e"
+notes = "3 BR + office + bonus room, about 2,010 sf, roof deck. No unit available on 2026-12-21; add when one lists."
+[comps.novela_way.features]
+townhome = true
+controlled_access = true
+washer_dryer = true
+garage_cars = 2
+
+[comps.parnell_st]
+name = "3522 Parnell St"
+address = "3522 Parnell St, Dallas, TX 75215"
+status = "watch"
+website = "https://apartments.com/3522-parnell-st-dallas-tx/s62cx97"
+notes = "2024 build, 3/2.5, 1,700 sf. No unit available on 2026-12-21."
+[comps.parnell_st.features]
+townhome = true
