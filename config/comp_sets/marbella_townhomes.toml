@@ -55,9 +55,59 @@ garage_cars = 1
 [comps.george_creek_village]
 name = "George Creek Village Rental Homes"
 address = "102 Cardinal George Ct, Easley, SC 29642"
-status = "watch"
-website = "https://www.apartments.com/townhomes/greenville-sc/garage/"
-product = "SFR rental homes"
-distance_mi = 12.0
-notes = "Detached product, further out.."
+status = "active"
+website = "https://www.apartments.com/george-creek-village-rental-homes-easley-sc/xr5qm6q/"
+product = "BTR townhomes"
+units = 150
+year_built = 2025
+distance_mi = 10.0
+notes = "On LC's CoStar list. Internet $60 required. 6 weeks free. 1 and 2-car garages (1 assumed). Oct copy."
 [comps.george_creek_village.features]
+townhome = true
+pool = true
+clubhouse = true
+controlled_access = true
+private_yard = true
+washer_dryer = false
+garage_cars = 1
+
+# Added/changed 2026-12-21 from LC's CoStar lists (identification and physical facts only).
+[comps.turner_pointe]
+name = "Turner Pointe Rental Homes"
+address = "111 Turner Pointe Rd, Easley, SC 29640"
+status = "watch"
+website = "https://apartments.com/turner-pointe-rental-homes-easley-sc/dckl9fj"
+units = 69
+year_built = 2024
+notes = "CoStar list. Only a starting price is public."
+[comps.turner_pointe.features]
+
+[comps.buxton]
+name = "Buxton Rental Homes"
+address = "1851 Powdersville Rd, Easley, SC 29642"
+status = "watch"
+website = "https://www.apartments.com/buxton-rental-homes-easley-sc/xt2f29n/"
+units = 80
+year_built = 2024
+notes = "CoStar list. Only a starting price is public. Attached garage."
+[comps.buxton.features]
+
+[comps.harrison_landing]
+name = "Harrison Landing Townhomes"
+address = "605 Harrison Bridge Rd, Simpsonville, SC 29680"
+status = "watch"
+website = "https://apartments.com/harrison-landing-simpsonville-sc/r4y5nt2"
+units = 166
+year_built = 2021
+notes = "CoStar list. Only a starting price is public. ~15 mi."
+[comps.harrison_landing.features]
+
+[comps.eagle_chase]
+name = "Eagle Chase Townhomes"
+address = "200 Red Tail Way, Taylors, SC 29687"
+status = "watch"
+website = "https://www.rentcafe.com/apartments/sc/taylors/eagle-chase0/default.aspx"
+units = 53
+year_built = 2015
+notes = "CoStar list. ~15 mi. Attached garages."
+[comps.eagle_chase.features]
