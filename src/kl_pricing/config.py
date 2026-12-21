@@ -37,6 +37,8 @@ class FloorPlan:
     garage: bool = False
     # Optional per-plan override of positioning.target_premium_pct
     target_premium_pct: float | None = None
+    # Optional per-plan override of [subject_features].garage_cars (e.g. a 1-car plan at a 2-car site)
+    garage_cars: int | None = None
 
 
 @dataclass

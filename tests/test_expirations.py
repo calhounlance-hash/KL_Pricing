@@ -33,8 +33,28 @@ def test_own_traffic_blends_in_after_a_year():
 
 
 def test_caps_follow_lc_seasons():
-    caps = monthly_caps(CFG, seasonal_index(CFG, [], TODAY))
+    import copy
+    manual = copy.deepcopy(CFG)
+    manual.raw["expirations"]["cap_source"] = "manual"
+    caps = monthly_caps(manual, seasonal_index(manual, [], TODAY))
     assert caps[7] == 0.12 and caps[4] == 0.08 and caps[10] == 0.06 and caps[1] == 0.03
+
+
+def test_blended_caps_lean_toward_peak_demand():
+    s = seasonal_index(CFG, [], TODAY)
+    caps = monthly_caps(CFG, s)
+    assert CFG.section("expirations")["cap_source"] == "blend"
+    assert caps[7] > caps[1] and caps[8] > caps[12]
+    assert abs(sum(caps.values()) - sum(CFG.section("expirations")["monthly_cap"].values())) < 1e-9
+
+
+def test_window_caps_smooth_lumpy_months():
+    from kl_pricing.expirations import window_share_cap
+    caps = {m: 0.05 for m in range(1, 13)}
+    counts = {m: 0 for m in range(1, 13)}
+    counts[9] = 4  # 4 of 56 in September alone is over a 5% month, but Aug-Oct has room
+    share, cap = window_share_cap(CFG, counts, caps, 56, 9)
+    assert share < cap
 
 
 def test_exposure_premium_and_room_discount_are_capped():
@@ -91,3 +111,17 @@ def test_renewal_offers_rows():
                           plan_new_lease={"Whitley": 1950.0})
     assert len(rows) == 1 and rows[0]["rec_rent_12"] >= 2000 and rows[0]["offer_by"] == "2026-12-31"
     assert all(rows[0][f"rent_{t}"] >= 2000 for t in CFG.section("renewals")["term_options"])
+
+
+def test_vacancy_cost_by_move_out_month_and_weight_waits_for_history():
+    from kl_pricing.expirations import vacancy_cost
+    leases = [
+        {"unit_id": 1, "status_id": 6, "move_in_date": "2024-01-01", "move_out_date": "2024-07-31", "rent": 1000},
+        {"unit_id": 1, "status_id": 4, "move_in_date": "2024-08-30", "rent": 1000, "concession_total": 0},
+        {"unit_id": 2, "status_id": 6, "move_in_date": "2024-01-01", "move_out_date": "2024-12-01", "rent": 1000},
+        {"unit_id": 2, "status_id": 4, "move_in_date": "2025-02-28", "rent": 1000, "concession_total": 500},
+    ]
+    v = vacancy_cost(CFG, leases, date(2025, 3, 1))
+    rows = {r["month"]: r for r in v["rows"]}
+    assert rows["Jul"]["cost_months_of_rent"] < rows["Dec"]["cost_months_of_rent"]
+    assert v["move_outs"] == 2 and v["cap_weight"] == 0.0   # too little history to move the caps

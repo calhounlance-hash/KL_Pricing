@@ -124,3 +124,77 @@ name = "Villages at Creedmore"
 address = "5399 Wolfridge Ave, Charlotte, NC 28214"
 status = "drop"
 notes = "CoStar status 'Abandoned'; no rents or units."
+
+# Fee schedules (LC 2026-12-19), from each comp's public listing. See src/kl_pricing/fees.py for the fields.
+# value_usd = what a renter would otherwise pay for the service; 0 = buys nothing they'd buy separately
+# (or is already valued by [adjustments], like amenities and smart home).
+[comps.oak_lake.fees.amenity]
+label = "Community amenity fee"
+category = "amenity"
+amount = 20
+required = true
+value_usd = 0
+source = "apartments.com, 2026-12-19"
+[comps.oak_lake.fees.trash]
+label = "Trash hauling"
+category = "trash"
+amount = 27
+required = true
+value_usd = 15
+source = "apartments.com, 2026-12-19"
+[comps.oak_lake.fees.landscaping]
+label = "Landscaping"
+category = "landscaping"
+amount = 45
+required = true
+value_usd = 25
+source = "apartments.com, 2026-12-19"
+[comps.oak_lake.fees.pest]
+label = "Pest control"
+category = "pest"
+amount = 7
+required = true
+value_usd = 7
+source = "apartments.com, 2026-12-19"
+[comps.oak_lake.fees.internet]
+label = "Internet"
+category = "internet"
+amount = 75
+required = true
+value_usd = 60
+source = "apartments.com, 2026-12-19"
+[comps.oak_lake.fees.smart_home]
+label = "Smart home"
+category = "tech"
+amount = 8
+required = true
+value_usd = 0
+source = "apartments.com, 2026-12-19"
+[comps.oak_lake.fees.application]
+label = "Application fee (per applicant)"
+category = "application"
+frequency = "one_time"
+per = "applicant"
+amount = 75
+required = true
+source = "apartments.com, 2026-12-19"
+[comps.oak_lake.fees.admin]
+label = "Administrative fee"
+category = "admin"
+frequency = "one_time"
+amount = 250
+required = true
+source = "apartments.com, 2026-12-19"
+[comps.oak_lake.fees.pet_fee]
+label = "Pet fee (per pet)"
+category = "pet_fee"
+frequency = "one_time"
+per = "pet"
+amount = 300
+source = "apartments.com, 2026-12-19"
+[comps.oak_lake.fees.pet_rent]
+label = "Pet rent (per pet)"
+category = "pet_rent"
+per = "pet"
+amount = 25
+source = "apartments.com, 2026-12-19"

@@ -30,6 +30,8 @@ Three pieces, all driven by config/defaults.toml:
 """
 from __future__ import annotations
 
+import math
+
 import calendar
 from collections import Counter, defaultdict
 from datetime import date, timedelta
@@ -123,18 +125,121 @@ def seasonal_price_adj(cfg: Config, season: dict, today: date) -> tuple[float, f
 
 # 2. Expiration profile ---------------------------------------------------------------------------
 
-def monthly_caps(cfg: Config, season: dict) -> dict[int, float]:
+def vacancy_cost(cfg: Config, leases: list[dict], today: date) -> dict:
+    """What a move-out costs, by the month it happens (LC 2026-12-19).
+
+    For each past move-out, the days until the unit's next move-in and the concession on that next
+    lease, so cost = vacant months x rent + concession, as a share of rent. Tracked for every site;
+    it feeds the caps only once there is enough of it (``[vacancy_cost]``). Lease-ups have no
+    move-outs yet, so they rely on demand and the manual caps.
+    """
+    vc = cfg.section("vacancy_cost")
+    by_unit: dict[str, list[dict]] = {}
+    for l in leases:
+        if l.get("unit_id") and l.get("status_id") in (3, 4, 5, 6):
+            by_unit.setdefault(str(l["unit_id"]), []).append(l)
+    events = []
+    still_vacant = 0
+    firsts = [_d(l.get("move_in_date")) for l in leases if l.get("move_in_date")]
+    for ls in by_unit.values():
+        ins = sorted((_d(l["move_in_date"]), l) for l in ls if l.get("move_in_date"))
+        for l in ls:
+            out = _d(l.get("move_out_date"))
+            if not out or out > today:
+                continue
+            nxt = next(((d, n) for d, n in ins if d > out), None)
+            if not nxt:
+                still_vacant += 1
+                continue
+            days = (nxt[0] - out).days
+            if days > vc.get("max_vacant_days", 180):
+                continue  # down unit / rehab, not market vacancy
+            rent = float(nxt[1].get("rent") or l.get("rent") or 0)
+            if not rent:
+                continue
+            conc = float(nxt[1].get("concession_total") or 0)
+            events.append((out.month, days, conc, (days / 30.44 * rent + conc) / rent))
+    hist_months = 0
+    outs = [_d(l.get("move_out_date")) for l in leases if l.get("move_out_date")]
+    outs = [d for d in outs if d and d <= today]
+    if outs:
+        first = min(outs)
+        hist_months = (today.year - first.year) * 12 + today.month - first.month
+    n = len(events)
+    overall = sum(e[3] for e in events) / n if n else None
+    k = vc.get("shrink_moveouts", 3)
+    rows = []
+    for m in range(1, 13):
+        es = [e for e in events if e[0] == m]
+        raw = sum(e[3] for e in es) / len(es) if es else None
+        smooth = ((raw or 0) * len(es) + (overall or 0) * k) / (len(es) + k) if overall is not None else None
+        ds = sorted(e[1] for e in es)
+        rows.append({"month": MONTH_KEYS[m - 1].title(), "move_outs": len(es),
+                     "median_vacant_days": ds[len(ds) // 2] if ds else None,
+                     "avg_concession": round(sum(e[2] for e in es) / len(es), 2) if es else None,
+                     "cost_months_of_rent": round(raw, 2) if raw is not None else None,
+                     "cost_smoothed": round(smooth, 2) if smooth is not None else None})
+    w = 0.0
+    if n and hist_months >= vc.get("min_history_months", 24) and n >= vc.get("min_moveouts", 40):
+        w = vc.get("weight_max", 0.4) * min(1.0, hist_months / vc.get("full_history_months", 36)) \
+            * min(1.0, n / vc.get("full_moveouts", 100))
+    return {"rows": rows, "move_outs": n, "history_months": hist_months, "still_vacant": still_vacant,
+            "overall_cost_months": round(overall, 2) if overall is not None else None, "cap_weight": round(w, 3),
+            "_cost": {m + 1: r["cost_smoothed"] for m, r in enumerate(rows)}}
+
+
+def monthly_caps(cfg: Config, season: dict, vac: dict | None = None) -> dict[int, float]:
+    caps = _monthly_caps(cfg, season)
+    if vac and vac.get("cap_weight") and all(vac["_cost"].values()):
+        # Cheaper months to turn a unit get more of the year's expirations.
+        total = sum(caps.values())
+        inv = {m: 1.0 / vac["_cost"][m] for m in range(1, 13)}
+        ti = sum(inv.values())
+        w = vac["cap_weight"]
+        caps = {m: (1 - w) * caps[m] + w * total * inv[m] / ti for m in range(1, 13)}
+    return caps
+
+
+def _monthly_caps(cfg: Config, season: dict) -> dict[int, float]:
     ec = cfg.section("expirations")
     manual = _by_month(ec["monthly_cap"])
     src = ec.get("cap_source", "manual")
     if src == "manual":
         return manual
-    # Traffic caps: the same yearly total as the manual caps, spread by demand.
+    # Traffic caps: the same yearly total as the manual caps, spread by demand. Raw demand is much flatter
+    # than LC's caps (peak/trough ~1.4x vs 4x), so it is sharpened (share ** p) until its peak/trough ratio
+    # matches the manual caps': the property's own busy months get the big caps, as strongly as LC's shape.
     total = sum(manual.values())
-    traffic = {m: total * season["share"][m] for m in range(1, 13)}
+    sh = season["share"]
+    p = 1.0
+    if ec.get("traffic_cap_sharpness", "match_manual") == "match_manual":
+        r_m = max(manual.values()) / max(min(manual.values()), 1e-9)
+        r_d = max(sh.values()) / max(min(sh.values()), 1e-9)
+        p = math.log(r_m) / math.log(r_d) if r_d > 1.0001 and r_m > 1 else 1.0
+    else:
+        p = float(ec["traffic_cap_sharpness"])
+    wts = {m: sh[m] ** p for m in range(1, 13)}
+    tw = sum(wts.values())
+    traffic = {m: total * wts[m] / tw for m in range(1, 13)}
     if src == "traffic":
         return traffic
-    return {m: (manual[m] + traffic[m]) / 2 for m in range(1, 13)}
+    w = float(ec.get("traffic_cap_weight", 0.5))
+    return {m: (1 - w) * manual[m] + w * traffic[m] for m in range(1, 13)}
+
+
+def window_months(m: int, n: int) -> list[int]:
+    """The n calendar months centred on m (n odd), wrapping the year."""
+    h = n // 2
+    return [((m - 1 + k) % 12) + 1 for k in range(-h, h + 1)]
+
+
+def window_share_cap(cfg: Config, counts: dict, caps: dict, total: float, m: int, extra: float = 0.0) -> tuple[float, float]:
+    """Share of units expiring in the cap window around m (plus ``extra`` leases) and that window's cap.
+    A small property can't hold single-month caps (one lease is 1.8 points at 56 units), so caps are
+    checked over ``cap_window_months`` (LC 2026-12-19)."""
+    n = int(cfg.section("expirations").get("cap_window_months", 1)) or 1
+    ms = window_months(m, n)
+    return (sum(counts.get(x, 0) for x in ms) + extra) / total, sum(caps[x] for x in ms)
 
 
 def leaseup_projection(cfg: Config, units: list[dict], leases: list[dict], today: date) -> list[dict]:
@@ -218,7 +323,7 @@ def exposure_adj(cfg: Config, share: float, cap: float) -> float:
 
 def price_terms(cfg: Config, rent12: float, move_in: date, profile: dict, caps: dict, season: dict,
                 terms: list[int] | None = None, ready_date: date | None = None, renewal_rate: float | None = None,
-                rounding: float = 5, floor: float | None = None, exposure_scale: float = 1.0) -> list[dict]:
+                rounding=5, floor: float | None = None, exposure_scale: float = 1.0) -> list[dict]:
     """Price each term for a lease starting ``move_in``. ``floor`` (renewals) is the lowest rent allowed."""
     ec = cfg.section("expirations")
     terms = terms or ec["term_options"]
@@ -238,8 +343,7 @@ def price_terms(cfg: Config, rent12: float, move_in: date, profile: dict, caps: 
     for t in terms:
         end = lease_end(move_in, t)
         em = end.month
-        share_after = (profile["counts"][em] + 1) / total
-        cap = caps[em]
+        share_after, cap = window_share_cap(cfg, profile["counts"], caps, total, em, extra=1)
         turn = (turn_per_month(t) - base_turn) / rent12
         expo = exposure_adj(cfg, share_after, cap)
         if expo > 0:
@@ -278,13 +382,20 @@ def price_terms(cfg: Config, rent12: float, move_in: date, profile: dict, caps: 
         if floor is not None and x["rent"] < floor:
             x["rent"] = floor
             x["notes"] = "; ".join(filter(None, [x["notes"], "held at renewal floor"]))
-        x["rent"] = round(x["rent"] / rounding) * rounding if rounding else round(x["rent"], 2)
+        x["rent"] = _shown(x["rent"], rounding)
         if x["year2_rent"]:
-            x["year2_rent"] = round(x["year2_rent"] / rounding) * rounding if rounding else x["year2_rent"]
+            x["year2_rent"] = _shown(x["year2_rent"], rounding)
         x["promote"] = False
     best = min(rows, key=lambda x: (x["rent"], abs(x["term_months"] - std)))
     best["promote"] = True
     return rows
+
+
+def _shown(x: float, rounding) -> float:
+    """``rounding``: a step in dollars, or a function giving the rent to show (see presentation.py)."""
+    if callable(rounding):
+        return rounding(x)
+    return round(x / rounding) * rounding if rounding else round(x, 2)
 
 
 def move_in_dates(cfg: Config, today: date, ready: date | None) -> list[date]:
@@ -293,13 +404,19 @@ def move_in_dates(cfg: Config, today: date, ready: date | None) -> list[date]:
     return [start + timedelta(days=o) for o in ec["move_in_offsets_days"]]
 
 
-def profile_rows(profile: dict, caps: dict, season: dict) -> list[dict]:
-    return [{"month": MONTH_KEYS[m - 1].title(), "signed": round(profile["signed"].get(m, 0), 2),
+def profile_rows(profile: dict, caps: dict, season: dict, cfg: Config | None = None) -> list[dict]:
+    rows = [{"month": MONTH_KEYS[m - 1].title(), "signed": round(profile["signed"].get(m, 0), 2),
              "pending": round(profile["pending"].get(m, 0), 2), "projected_leaseup": round(profile["projected"].get(m, 0), 2),
              "month_to_month_spread": round(profile["month_to_month"] / 12, 2),
              "total": round(profile["counts"][m], 2), "share": round(profile["share"][m], 3), "cap": round(caps[m], 3),
              "over_cap": profile["share"][m] > caps[m] + 1e-9, "demand_index": round(season["index"][m], 3)}
             for m in range(1, 13)]
+    if cfg is not None and int(cfg.section("expirations").get("cap_window_months", 1)) > 1:
+        total = profile["total_units"]
+        for r, m in zip(rows, range(1, 13)):
+            ws, wc = window_share_cap(cfg, profile["counts"], caps, total, m)
+            r.update(window_share=round(ws, 3), window_cap=round(wc, 3), over_cap=ws > wc + 1e-9)
+    return rows
 
 
 def exposure_scale(cfg: Config, stage: str, leased_share: float) -> float:

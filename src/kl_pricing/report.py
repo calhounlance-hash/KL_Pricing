@@ -13,7 +13,8 @@ def _csv(path: Path, rows: list[dict]) -> None:
         path.write_text("")
         return
     with path.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        keys = list(dict.fromkeys(k for r in rows for k in r))
+        w = csv.DictWriter(f, fieldnames=keys)
         w.writeheader()
         w.writerows(rows)
 
@@ -105,8 +106,76 @@ def render_markdown(rec: dict) -> str:
             lines.append(f"| {r['unit_number']} | {r['floorplan']} | {r['lease_end'] or 'MTM'} | {r['offer_by']} "
                          f"| {_money(r['current_rent'])} | {_money(r['market_rent'])} | {_money(r['rec_rent_12'])} "
                          f"| {r['rec_increase_pct']:+.1%} | {r['expected_retention']:.0%} | {r['promote_term']} mo | {r['notes']} |")
+    lines += render_presentation(rec) + render_premiums(rec) + render_fees(rec)
     lines += ["", "Data: Entrata (own data) and RentCast public listings and AVM. No nonpublic competitor data.", ""]
     return "\n".join(lines)
+
+
+def render_presentation(rec: dict) -> list[str]:
+    lines = ["", "## How the prices read", "",
+             "Rents end in precise digits ($978, not $999 or $1,000). Increases stop under a hundred line unless they clear "
+             "it by enough to be worth the bigger-looking jump; cuts that land just above a line go under it. "
+             "Concessions are shown the way they read largest.", "",
+             "| Plan | Rec. base | Concession shown | Price note | Loss-leader option |", "|---|---|---|---|---|"]
+    for p in rec["plans"]:
+        cd = (p.signals.get("concession_display") or {})
+        note = "; ".join(d.removeprefix("Price shown: ") for d in p.drivers if d.startswith("Price shown"))
+        ll = p.signals.get("loss_leader") or {}
+        llt = (f"Unit {ll['unit_number']} from {_money(ll['leader_rent'])}, rest {_money(ll['rest_of_plan_rent'])} "
+               f"(leader ${ll['monthly_cost_leader']:,}/mo vs plan cut ${ll['monthly_cost_plan_cut']:,}/mo)"
+               if ll.get("suggested") else f"no: {ll.get('reason', '')}")
+        lines.append(f"| {p.floorplan} | {_money(p.recommended_base)} | {cd.get('text', '')} "
+                     f"({p.recommended_concession_weeks:g} wks) | {note} | {llt} |")
+    return lines
+
+
+def render_premiums(rec: dict) -> list[str]:
+    ap = rec.get("amenity_premiums") or {}
+    if not ap:
+        return []
+    lines = ["", "## Unit amenity premiums", "",
+             "| Premium | Status | $/mo | Units | Suggested | Evidence |", "|---|---|---|---|---|---|"]
+    for r in ap.get("review", []):
+        lines.append(f"| {r['label']} | {r['status']} | {r['amount']:+,.0f} | {r['units']} | {r['suggested']:+,} | {r['evidence']} |")
+    sp = ap.get("implied_spread") or []
+    if sp:
+        lines += ["", f"{len(sp)} units ask more than the lowest rent in their plan, with no recorded reason "
+                      "(premiums already in Entrata rents). The intake sheet asks the site team why.", ""]
+    return lines
+
+
+def render_fees(rec: dict) -> list[str]:
+    f = rec.get("fees")
+    if not f:
+        return []
+    s = f["subject"]
+    lines = ["", "## Fees and other charges (viewed separately from rent)", "",
+             f"Monthly fees, used in the weekly pricing: ours {_money(s['required_monthly'])} required "
+             f"({_money(s['required_monthly_in_rent'])} already in the quoted rent); credited value of the services they buy "
+             f"{_money(s['credited_value'])}/mo. One-time fees ({_money(s['required_one_time'])} required) are tracked only "
+             f"and never enter pricing.", ""]
+    if f.get("other_income_per_occupied_unit") is not None:
+        lines.append(f"Billed beyond rent on current leases: {_money(f['other_income_per_occupied_unit'])} per occupied unit per month.")
+    lines += ["", "Monthly fees (in weekly pricing):", "",
+              "| Property | Required monthly | Utilities aside | Credited value | Itemized |", "|---|---|---|---|---|",
+              f"| **Ours** | {_money(s['required_monthly'])} | {_money(s['required_monthly_ex_utilities'])} | "
+              f"{_money(s['credited_value'])} | yes |"]
+    for c in f["comps"]:
+        lines.append(f"| {c['name']} | {_money(c['required_monthly'])} | {_money(c.get('required_monthly_ex_utilities'))} | "
+                     f"{_money(c['credited_value'])} | {'yes' if c['itemized'] else 'no'} |")
+    lines += ["", "One-time and optional fees (tracked only, not in pricing):", "",
+              "| Property | Fee | Amount | Per | Required |", "|---|---|---|---|---|"]
+    for l in f.get("one_time_lines", []) + [x for x in f.get("monthly_lines", []) if not x["required"]]:
+        lines.append(f"| {'Ours' if l['property'] == 'subject' else l['property']} | {l['label']} | {_money(l['amount'])} "
+                     f"| {l['per']} | {'yes' if l['required'] else 'optional'} |")
+    if f["observed"]:
+        lines += ["", "| Charge code (Entrata) | Leases | Share | Typical | Per occupied unit |", "|---|---|---|---|---|"]
+        for r in f["observed"]:
+            lines.append(f"| {r['charge_code']} | {r['leases']} | {r['share_of_leases']:.0%} | {_money(r['typical_amount'])} "
+                         f"| {_money(r['per_occupied_unit'])} |")
+    if f["flags"]:
+        lines += [""] + [f"- {x}" for x in f["flags"]]
+    return lines
 
 
 def write_outputs(cfg: Config, rec: dict, data_dir: Path = DATA_DIR) -> Path:
@@ -129,7 +198,7 @@ def write_outputs(cfg: Config, rec: dict, data_dir: Path = DATA_DIR) -> Path:
         for a in p.market.comps:
             if a.comp.source != "survey":
                 continue
-            d = {k: a.adjustments.get(k, 0.0) for k in ("amenities_usd", "garage_usd", "fees_usd", "walk_usd")}
+            d = {k: a.adjustments.get(k, 0.0) for k in ("amenities_usd", "garage_usd", "fees_usd", "fee_value_usd", "walk_usd")}
             unit = a.adjusted_rent - a.comp.rent - sum(d.values())
             pre_age = a.comp.rent
             for k in ("size", "bedrooms", "bathrooms", "loft"):
@@ -139,11 +208,26 @@ def write_outputs(cfg: Config, rec: dict, data_dir: Path = DATA_DIR) -> Path:
                              "comp_special_weeks": a.comp.concession_weeks,
                              "special_source": ("assumed" if a.comp.concession_assumed else "public") if a.comp.concession_weeks else "",
                              "size_beds_baths": round(unit - age), "age": round(age), "amenities": round(d["amenities_usd"]), "garage": round(d["garage_usd"]),
-                             "fees": round(d["fees_usd"]), "location_walk": round(d["walk_usd"]),
+                             "monthly_fees": round(d["fees_usd"]), "fee_value": round(d["fee_value_usd"]), "location_walk": round(d["walk_usd"]),
                              "total_adjustment": round(a.adjusted_rent - a.comp.rent), "leveled_rent": round(a.adjusted_rent),
                              "weight": round(a.weight, 2)})
     _csv(out / "comp_adjustments.csv", [{"id": i, **r} for i, r in enumerate(adj_rows)])
+    ap = rec.get("amenity_premiums") or {}
+    _csv(out / "amenity_premiums.csv", ap.get("review") or [])
+    _csv(out / "implied_premiums.csv", ap.get("implied_spread") or [])
+    _csv(out / "amenity_intake.csv", ap.get("intake") or [])
+    fees = rec.get("fees") or {}
+    _csv(out / "fees.csv", fees.get("lines") or [])
+    _csv(out / "fees_monthly.csv", fees.get("monthly_lines") or [])
+    _csv(out / "fees_one_time.csv", fees.get("one_time_lines") or [])
+    _csv(out / "fee_summary.csv", ([{"property": "subject", **fees["subject"]}] if fees else [])
+         + [{"property": c["comp"], **c} for c in fees.get("comps", [])])
+    _csv(out / "other_charges.csv", fees.get("observed") or [])
+    _csv(out / "vacancy_by_month.csv", (rec.get("vacancy_cost") or {}).get("rows") or [])
+    _csv(out / "loss_leader.csv", [{"floorplan": p.floorplan, **(p.signals.get("loss_leader") or {})} for p in rec["plans"]])
     summary = {k: v for k, v in rec.items() if k not in ("plans",)}
+    if ap:
+        summary["amenity_premiums"] = {k: v for k, v in ap.items() if k != "intake"}
     summary["plans"] = [{**p.row(), "drivers": p.drivers, "signals": p.signals, "market": p.market.summary()}
                         for p in rec["plans"]]
     (out / "recommendation.json").write_text(json.dumps(summary, indent=1, default=str) + "\n")

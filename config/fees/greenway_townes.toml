@@ -1,0 +1,64 @@
+# Greenway Townes' own fees and other charges (LC 2026-12-19). Fields: src/kl_pricing/fees.py.
+# Entrata unit rents already include pest ($5) and smart home ($19): renewals.market_fee_basis_usd = 24.
+[fees.pest]
+label = "Pest control recovery"
+category = "pest"
+amount = 5
+required = true
+included_in_rent = true
+value_usd = 5
+advertised = true
+entrata_charge_code = "Pest Control Recovery"
+source = "Entrata scheduled charges (32 leases); apartments.com"
+[fees.smart_home]
+label = "Smart home tech fee"
+category = "tech"
+amount = 19
+required = true
+included_in_rent = true
+value_usd = 0
+valued_elsewhere = true   # smart home is valued by [adjustments].smart_home in leveling
+advertised = false     # apartments.com shows only the $5 pest fee
+entrata_charge_code = "Smart Home Tech Fee"
+source = "Entrata scheduled charges (29 leases)"
+[fees.water]
+label = "Water recovery"
+category = "water"
+amount = 30
+required = true        # billed on 28 of 46 current leases; confirm whether every new lease gets it
+advertised = false
+entrata_charge_code = "Water Recovery"
+source = "Entrata scheduled charges"
+[fees.application]
+label = "Application fee (per applicant)"
+category = "application"
+frequency = "one_time"
+per = "applicant"
+amount = 50
+required = true
+advertised = true
+source = "apartments.com, 2026-12-19 (a banner there says $25 and admin waived)"
+[fees.admin]
+label = "Admin fee"
+category = "admin"
+frequency = "one_time"
+amount = 199
+required = true
+advertised = true
+entrata_charge_code = "Admin Fee"
+source = "apartments.com, 2026-12-19"
+[fees.pet_rent]
+label = "Pet rent"
+category = "pet_rent"
+per = "pet"
+amount = 35
+advertised = true
+entrata_charge_code = "Pet Rent"
+source = "Entrata (10 leases); apartments.com"
+[fees.media]
+label = "Media package"
+category = "internet"
+amount = 40
+value_usd = 40
+entrata_charge_code = "Media Package"
+source = "Entrata (2 leases, $19 and $40); optional"

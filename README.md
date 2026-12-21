@@ -24,6 +24,29 @@ market stats). No nonpublic competitor data is pooled or used.
 | `data/rentcast/` | Cached RentCast responses and `usage.json` call ledger. |
 | `data/recommendations/<property>/<date>/` | Output: `README.md` summary, floor plan, unit, term-grid and comp CSVs. |
 
+## Rent presentation, unit premiums, loss leaders and fees (LC 2026-12-19)
+
+- **How a price reads** (`presentation.py`, `[presentation]`). Rents end in precise digits ($978, not $999 or
+  $1,000). An increase that would cross a hundred line by only a few dollars ($999 to $1,009) stops under it and
+  crosses once the target clears the line; a cut that lands just above a line goes under it when that is cheap;
+  moves too small to notice are skipped. Applies to new-lease base rents, the term grid and renewals. Concessions
+  show as "1 month free" or a rounded dollar amount, pushed up to a round line ($1,000 off) when that is close.
+- **Unit amenity premiums** (`amenities.py`, `config/unit_amenities/<key>.toml`, `[amenity_premiums]`). Request
+  (an intake sheet of every unit, `amenity_intake.csv`), establish (premiums start `proposed`, only `approved`
+  ones change prices), track (dated history in the registry, `amenity_premiums.csv` each run) and adjust
+  (premium vs plain units of the same plan: lease-up share leased, stabilized days on market).
+  `implied_premiums.csv` lists Entrata asking rents that already differ inside a plan. A plan can override
+  `garage_cars` (Alverton's Whitley is 1-car).
+- **Loss leader** (`leader.py`, `[loss_leader]`). Suggests one unit per plan at a sharp "from" price, keeping
+  the rest at full rent, only when the plan is short on traffic (prospects convert normally) and has 3+
+  vacancies. Never when people tour and don't apply, or applications stall. The least desirable unit leads.
+- **Fees** (`fees.py`, `config/fees/<key>.toml`, `[comps.<id>.fees]`, `[fees]`). Our fee schedule and each
+  comp's, what each costs and what it is worth to the renter, viewed separately from rent. Only required monthly
+  fees enter the weekly pricing; one-time fees (application, admin, pet fees) are tracked, never priced. Leveling credits required services (usage
+  utilities in full, other services at `value_share` of their value). Entrata scheduled charges show what
+  residents pay beyond rent (`other_charges.csv`). Flags: fees that buy nothing, required fees not advertised,
+  fees well above comps, billed charges missing from the schedule.
+
 ## Usage
 
 ```bash

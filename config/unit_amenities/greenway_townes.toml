@@ -1,0 +1,41 @@
+# Unit amenity premiums for Greenway Townes (LC 2026-12-19). Fields: src/kl_pricing/amenities.py.
+# Entrata asking rents already differ inside plans by up to $150 (implied_spread in the output),
+# but nothing records why. The intake sheet asks the site team what each unit has.
+
+[premiums.greenway_access]
+label = "Backs to the Greenway"
+amount = 20
+status = "proposed"
+basis = "placeholder; Greenway access is the site's selling point"
+min = 0
+max = 50
+history = [["2026-12-19", "proposed", 20, "starting value, awaiting intake sheet"]]
+
+[premiums.end_unit]
+label = "End unit"
+amount = 15
+status = "proposed"
+basis = "placeholder"
+min = 0
+max = 40
+history = [["2026-12-19", "proposed", 15, "starting value, awaiting intake sheet"]]
+
+[premiums.upgraded_finish]
+label = "Upgraded finishes beyond the plan's standard"
+amount = 25
+status = "proposed"
+basis = "placeholder"
+min = 0
+max = 75
+history = [["2026-12-19", "proposed", 25, "starting value, awaiting intake sheet"]]
+
+[premiums.parking_or_trash_facing]
+label = "Faces parking lot or dumpster"
+amount = -15
+status = "proposed"
+basis = "placeholder discount"
+min = -40
+max = 0
+history = [["2026-12-19", "proposed", -15, "starting value, awaiting intake sheet"]]
+
+[units]

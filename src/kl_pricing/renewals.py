@@ -22,6 +22,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 
 from .config import Config
+from .presentation import present_rent
 from .expirations import price_terms
 
 
@@ -130,8 +131,13 @@ def renewal_offers(cfg: Config, leases: list[dict], plan_rents: dict[str, float]
         prof = {**profile, "counts": dict(profile["counts"])}
         if not mtm and l.get("lease_end") and _d(l["lease_end"]) >= today:
             prof["counts"][end.month] = max(0.0, prof["counts"][end.month] - 1)  # this lease is the one renewing
+        pc = cfg.section("presentation")
+        shown = rounding
+        if pc.get("enabled"):
+            fl = floor if rc["never_reduce"] else None
+            shown = lambda x, _r=rent, _f=fl: present_rent(x, _r, pc, renewal=True, floor=_f).price
         grid = price_terms(cfg, c["rent"], start, prof, caps, season, terms=rc["term_options"],
-                           renewal_rate=c["retention"], rounding=rounding, exposure_scale=exposure_scale, floor=floor if rc["never_reduce"] else None)
+                           renewal_rate=c["retention"], rounding=shown, exposure_scale=exposure_scale, floor=floor if rc["never_reduce"] else None)
         r12 = next((g["rent"] for g in grid if g["term_months"] == ec["standard_term"]), round(c["rent"]))
         offer_by = end - timedelta(days=rc["offer_lead_days"])
         row = {
@@ -143,7 +149,9 @@ def renewal_offers(cfg: Config, leases: list[dict], plan_rents: dict[str, float]
             "gap_to_market_pct": round(rent / market - 1, 4) if market else None,
             "rec_increase_pct": round(r12 / rent - 1, 4), "rec_rent_12": r12,
             "expected_retention": round(c["retention"], 3), "turnover_cost": round(c["turnover_cost"]),
-            "month_to_month_rent": round(r12 * (1 + rc["month_to_month_premium_pct"]) / rounding) * rounding,
+            "month_to_month_rent": (present_rent(r12 * (1 + rc["month_to_month_premium_pct"]), None, pc).price
+                                    if pc.get("enabled") else
+                                    round(r12 * (1 + rc["month_to_month_premium_pct"]) / rounding) * rounding),
         }
         for g in grid:
             row[f"rent_{g['term_months']}"] = g["rent"]

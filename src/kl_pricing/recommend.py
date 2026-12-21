@@ -24,6 +24,10 @@ from .comps import MarketRent, collect_comps, market_rent_for
 from .config import Config
 from . import expirations as xp
 from .renewals import renewal_offers
+from . import amenities as am
+from .fees import subject_leveling
+from .leader import suggest as suggest_leader
+from .presentation import present_concession, present_rent
 
 LEASED_STATUSES = {3, 4, 5}  # Future, Current, Notice
 
@@ -170,7 +174,8 @@ def expiration_counts(leases: list[dict], applicant_weight: float) -> Counter:
 # Main ---------------------------------------------------------------------------
 
 def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list[dict], rentcast: dict,
-              today: date, leads: list[dict] | None = None, lead_events: list[dict] | None = None) -> dict:
+              today: date, leads: list[dict] | None = None, lead_events: list[dict] | None = None,
+              charges: list[dict] | None = None) -> dict:
     cc, pc, dc, lc, ec, kc, gc = (cfg.section(s) for s in
                                   ("comps", "positioning", "demand", "leaseup", "expirations", "concessions", "guardrails"))
     total_units = int(cfg.prop.get("total_units") or len(units))
@@ -187,6 +192,9 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
             streets = compset_streets(compset_info["comp_set"])
             comps = [c for c in comps if c.address.split(",")[0].strip().lower() not in streets] + surveyed
         subject = {**cfg.section("subject_features"), "_values": cfg.section("adjustments")}
+        sf = subject_leveling(cfg)
+        if sf:
+            subject["_fees"] = sf
     leased = leased_units_by_plan(leases)
     leased_ids = set().union(*leased.values()) if leased else set()
     leased_share = len(leased_ids) / max(total_units, 1)
@@ -206,7 +214,8 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
     expirations = expiration_counts(leases, lc["applicant_weight"])
     season = xp.seasonal_index(cfg, leads, today)
     season_adj, season_idx = xp.seasonal_price_adj(cfg, season, today)
-    caps = xp.monthly_caps(cfg, season)
+    vac = xp.vacancy_cost(cfg, leases, today)
+    caps = xp.monthly_caps(cfg, season, vac)
     profile = xp.expiration_profile(cfg, leases, units, today, stage)
     xscale = xp.exposure_scale(cfg, stage, leased_share)
 
@@ -221,12 +230,19 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
     kc = dict(kc)
     kc["max_weeks"], weeks_note = concession_cap(stage, leased_share, cfg)
 
+    prc = cfg.section("presentation")
+    ac = cfg.section("amenity_premiums")
+    reg = am.load_registry(cfg.key) if ac.get("enabled") else {"premiums": {}, "units": {}, "match": {}}
+
     results: list[PlanRecommendation] = []
     unit_rows: list[dict] = []
     for p in plans:
         fp = cfg.floorplans.get(p)
         plan_units = units_by_plan[p]
-        mr = market_rent_for(fp, comps, (rentcast.get("avm") or {}).get(p), cfg, today, subject)
+        subj_p = subject
+        if subject is not None and fp.garage_cars is not None:
+            subj_p = {**subject, "garage_cars": fp.garage_cars}
+        mr = market_rent_for(fp, comps, (rentcast.get("avm") or {}).get(p), cfg, today, subj_p)
         # Current asking rent: from units being marketed (vacant or on notice) when there are any,
         # since occupied units' list rents can be stale; otherwise from every unit of the plan.
         marketed = [u for u in plan_units if "(Available)" in (u.get("status") or "")] or plan_units
@@ -238,8 +254,10 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
 
         # demand ---------------------------------------------------------------
         fp_sig = fun["plans"].get(p) if fun else None
+        pace_applied = 0.0
         if stage == "lease_up" and fp_sig:
             demand = fp_sig["adj_pct"]
+            pace_applied = demand
             signals.update(funnel=fp_sig)
             drivers.append(_pace_driver(fp_sig, demand))
         elif stage == "lease_up":
@@ -269,6 +287,7 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
                 cap = cfg.section("funnel")["combined_max_pct"]
                 pace_adj = _clip(demand + fp_sig["adj_pct"], -cap, cap) - demand
                 demand += pace_adj
+                pace_applied = pace_adj
                 signals.update(funnel=fp_sig)
                 drivers.append(_pace_driver(fp_sig, pace_adj))
 
@@ -338,7 +357,19 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
         if target_eff and cur_base:
             rec_base, rec_weeks = split_levers(cur_base, current_weeks, target_eff, term, kc, gc, mr.market_rent)
             if rec_base != cur_base:
-                rec_base = _round_to(rec_base, gc["rounding"])
+                if prc.get("enabled"):
+                    raw_base = rec_base
+                    pres = present_rent(rec_base, cur_base, prc)
+                    rec_base = pres.price
+                    if pres.note:
+                        drivers.append(f"Price shown: {pres.note}")
+                    if kc["enabled"] and abs(rec_base - raw_base) >= 1 and rec_base > 0:
+                        # Re-solve weeks free so the shown base still lands on the target.
+                        w = (1 - target_eff / rec_base) * term_weeks
+                        w = math.floor(_clip(w, 0.0, kc["max_weeks"]) * 2 + 1e-9) / 2
+                        rec_weeks = 0.0 if w < kc["min_weeks"] else w
+                else:
+                    rec_base = _round_to(rec_base, gc["rounding"])
         rec_eff = effective_rent(rec_base, rec_weeks, term) if rec_base else None
         drivers.append(weeks_note)
         if rec_eff and target_eff and abs(rec_eff - target_eff) / target_eff > 0.02:
@@ -350,13 +381,25 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
             readies = [d for u in avail if (d := _d(u.get("available_date")))]
             ready = max(today, min(readies)) if readies else today
             for mi in xp.move_in_dates(cfg, today, ready):
+                shown = (lambda x, _c=rec_base: present_rent(x, _c, prc).price) if prc.get("enabled") else gc["rounding"]
                 for g in xp.price_terms(cfg, rec_base, mi, profile, caps, season, ready_date=ready,
-                                        rounding=gc["rounding"], exposure_scale=xscale):
+                                        rounding=shown, exposure_scale=xscale):
                     g["effective"] = round(effective_rent(g["rent"], rec_weeks, g["term_months"]) if g["term_months"] >= term
                                            else g["rent"], 2)
                     grid.append(g)
 
+        unit_prem: dict[str, float] = {}
         for u in avail:
+            prem, parts = am.unit_premium(reg, u, ac.get("apply_statuses", ["approved"]))
+            pprem, pparts = am.unit_premium(reg, u, ac.get("show_statuses", ["proposed"]))
+            unit_prem[str(u["unit_number"])] = prem + pprem
+            ucur = u.get("rent_12mo") or u.get("asking_rent")
+            u_base = rec_base
+            if rec_base and prem:
+                u_base = present_rent(rec_base + prem, ucur, prc).price if prc.get("enabled") else _round_to(rec_base + prem, gc["rounding"])
+            u_prop = None
+            if rec_base and pprem:
+                u_prop = present_rent(rec_base + prem + pprem, ucur, prc).price if prc.get("enabled") else _round_to(rec_base + prem + pprem, gc["rounding"])
             udom = days_on_market(u, today)
             extra = dom_adjustment(udom, dc) - dom_adj
             adj_bldg = str(u.get("building")) in {str(b) for b in con_info.get("adjacent_buildings", [])}
@@ -367,11 +410,23 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
                 "unit_number": u["unit_number"], "floorplan": p, "status": u["status"],
                 "available_date": u["available_date"], "days_on_market": udom,
                 "current_rent": u.get("rent_12mo") or u.get("asking_rent"),
-                "recommended_base": rec_base,
+                "recommended_base": u_base,
+                "plan_base": rec_base,
+                "amenity_premium": prem, "premiums": "; ".join(parts),
+                "proposed_premium": pprem, "proposed_premiums": "; ".join(pparts),
+                "base_with_proposed": u_prop,
                 "recommended_concession_weeks": min(kc["max_weeks"], rec_weeks + extra_weeks) if kc["enabled"] else 0,
                 "aged_unit_extra_weeks": extra_weeks,
                 "next_to_construction": adj_bldg,
             })
+
+        if prc.get("enabled") and rec_weeks and rec_base:
+            signals["concession_display"] = present_concession(rec_weeks, rec_base, prc)
+        ll = suggest_leader(cfg, p, fp_sig, avail, today, rec_base, cur_base, pace_applied, unit_prem)
+        if ll:
+            signals["loss_leader"] = ll
+            if ll.get("suggested"):
+                drivers.append("Loss-leader option: " + ll["reason"])
 
         results.append(PlanRecommendation(
             floorplan=p, units=len(plan_units), leased_units=len(leased.get(p, set())), available_units=len(avail),
@@ -389,20 +444,39 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
                      "skipped": compset_info.get("skipped", []),
                      "status": {k: v.get("status") for k, v in compset_info.get("comp_set", {}).items()}},
         "construction": con_info,
+        "amenity_premiums": {
+            "premiums": reg["premiums"],
+            "review": am.review(cfg, reg, units, leased_ids, stage, today) if ac.get("enabled") else [],
+            "implied_spread": am.implied_spread(units),
+            "intake": am.intake_rows(cfg, units, reg),
+        },
+        "fees": _fees(cfg, compset_info, leases, charges, today),
         "expirations_by_month": {f"{y}-{m:02d}": v for (y, m), v in sorted(expirations.items())},
         "funnel": fun,
         "seasonality": {"price_adj_pct": round(season_adj, 4), "forward_index": round(season_idx, 3),
                         "own_weight": season["own_weight"], "own_months": season["own_months"],
                         "guest_cards_last_12": season["guest_cards_last_12"],
                         "index": {xp.MONTH_KEYS[m - 1]: round(v, 3) for m, v in season["index"].items()}},
-        "expiration_profile": xp.profile_rows(profile, caps, season),
+        "expiration_profile": xp.profile_rows(profile, caps, season, cfg),
         "expiration_premium_scale": round(xscale, 3),
+        "vacancy_cost": {k: v for k, v in vac.items() if k != "_cost"},
         "leaseup_projection": profile["projection"],
         "renewals": renewal_offers(cfg, leases, {r.floorplan: r.market.market_rent for r in results if r.market.market_rent},
                                    profile, caps, season, today,
                                    plan_new_lease={r.floorplan: r.recommended_effective for r in results
                                                    if r.recommended_effective}, exposure_scale=xscale),
     }
+
+
+def _fees(cfg: Config, compset_info: dict, leases: list[dict], charges: list[dict] | None, today: date) -> dict | None:
+    if not cfg.section("fees").get("enabled"):
+        return None
+    from .compset import latest_survey
+    from .fees import fee_report
+    rows = []
+    if compset_info.get("survey"):
+        _, rows = latest_survey(cfg.key, today, cfg.section("compset").get("max_survey_age_days", 21))
+    return fee_report(cfg, compset_info.get("comp_set", {}), leases, rows, charges)
 
 
 def _pace_driver(f: dict, adj: float) -> str:

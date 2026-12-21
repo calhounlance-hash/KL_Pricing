@@ -108,8 +108,16 @@ term_options = [9, 12, 15, 18, 24]
 # spring 8%, summer 12%, fall 6%, winter 3% (per month). Set by month in a property file to change.
 monthly_cap = {jan = 0.03, feb = 0.03, mar = 0.08, apr = 0.08, may = 0.08, jun = 0.12, jul = 0.12, aug = 0.12, sep = 0.06, oct = 0.06, nov = 0.06, dec = 0.03}
 # "manual" uses monthly_cap; "traffic" spreads the expected yearly move-outs by the seasonal demand
-# index; "blend" averages the two.
-cap_source = "manual"
+# index; "blend" weights the two by traffic_cap_weight.
+# LC 2026-12-19: move-outs should land in the highest-demand months, so "blend" is the default: the manual
+# caps weighted with the property's seasonal demand (own guest cards blended with the US lease-start shape).
+cap_source = "blend"
+traffic_cap_weight = 0.5
+# Demand is sharpened to the manual caps' peak/trough ratio ("match_manual"), or set a power (1 = raw demand).
+traffic_cap_sharpness = "match_manual"
+# Caps are checked over this many months centred on the expiration month, because unit counts are lumpy at
+# small sites (one lease is 1.8 points at 56 units). 1 = single-month caps.
+cap_window_months = 3
 over_cap_pct_per_point = 0.005    # premium per point of units over the month's cap (0.5% per point)
 over_cap_max_pct = 0.06
 # A stabilized property below its occupancy target needs leases more than it needs a perfect expiration
@@ -138,6 +146,18 @@ move_in_delay_max_pct = 0.05
 # LC doesn't, so it is off by default.
 step_up_enabled = false
 step_up_pct = 0.03
+
+[vacancy_cost]
+# What a move-out costs by the month it happens: vacant days to the next move-in x rent + the next
+# lease's concession (LC 2026-12-19). Tracked for every site; it shifts the caps toward cheap months
+# only once there is enough history. Lease-ups have no move-outs, so they rely on demand + manual caps.
+max_vacant_days = 180       # longer gaps are down units or rehab, not market vacancy
+shrink_moveouts = 3         # a month's cost is shrunk toward the yearly average by this many move-outs
+min_history_months = 24
+min_moveouts = 40
+full_history_months = 36
+full_moveouts = 100
+weight_max = 0.4            # most weight vacancy cost can get in the caps
 
 [seasonality]
 # Demand by month as a share of the year. Default shape: US lease starts (BLS, Jan-Jun 2022:
@@ -282,3 +302,70 @@ garage_value = {0 = 0, 1 = 95, 2 = 200}
 pedestrian_per_point = 0.5
 # Comps from RentCast (scattered homes) are assumed to have none of the community amenities;
 # garage and yard are unknown, so they are treated as equal to the subject.
+
+[presentation]
+# How a rent reads to a renter (LC 2026-12-19). Placeholders until LC confirms.
+enabled = true
+# Endings: $978 reads precise and intentional; $999 / $995 / $1,495 read as a "sale" price and $1,000 as arbitrary.
+allowed_last_digits = [2, 3, 4, 6, 7, 8]
+avoid_endings = ["98"]
+# Left-digit lines. An increase crosses a hundred line only when the target clears it by this much
+# ($999 -> $1,009 feels bigger than $1,010 -> $1,020); otherwise it stops under the line.
+hundred_clear_usd = 15
+thousand_clear_usd = 30
+under_gap_usd = 10          # "under the line" means at or below line - this ($1,000 -> $988)
+# A cut that lands just above a line goes under it if that costs no more than this.
+cut_reach_usd = 20
+cut_reach_pct = 0.015
+min_move_usd = 8            # smaller moves that cross no line are skipped (renewals excepted)
+explain_endings = false
+fallback_rounding = 5       # used only when enabled = false
+# Concessions: whole months as "1 month free", else dollars rounded to this step,
+# pushed up to a round line ($500, $1,000...) when that is within concession_round_up_pct.
+month_snap_weeks = 0.35
+concession_round_usd = 50
+concession_round_up_to = [250, 500, 750, 1000, 1500, 2000, 2500, 3000]
+concession_round_up_pct = 0.08
+
+[amenity_premiums]
+# Unit amenity premiums (LC 2026-12-19): views, end units, extra parking, upgrades, floor level...
+# Registry per property in config/unit_amenities/<key>.toml. Only "approved" premiums change prices;
+# "proposed" ones are shown beside them so their effect is visible before approval.
+enabled = true
+apply_statuses = ["approved"]
+show_statuses = ["proposed"]
+# Adjusting: compare how premium units lease against plain units of the same plan.
+min_units_each_side = 3     # need at least this many premium and plain units in the plan
+leaseup_share_gap = 0.15    # lease-up: premium units leased share this far above (below) plain -> raise (lower)
+dom_gap_days = 14           # stabilized: median days on market this much shorter (longer) -> raise (lower)
+step_pct = 0.20             # suggested change per review, as a share of the premium
+min_step_usd = 5
+# Units on the intake sheet the site team fills in.
+intake_fields = ["end_unit", "corner_unit", "floor_level", "view", "backs_to", "extra_parking",
+                 "garage_size", "yard_size", "finish_level", "recent_upgrades", "near_noise_or_trash",
+                 "near_amenity", "other_premium_or_discount", "notes"]
+
+[loss_leader]
+# One unit per plan at a sharp "from" price instead of cutting the whole plan (LC 2026-12-19).
+# Suggested only when the plan is short on traffic (prospects convert normally) and has enough
+# vacancies; never when people tour but don't apply, or when applications stall.
+enabled = true
+min_vacant_units = 3
+ready_within_days = 30      # units counted as vacant: available now or within this many days
+discount_pct = 0.06         # leader rent vs. the rest of the plan (placeholder)
+min_discount_pct = 0.04
+max_discount_pct = 0.10
+# The rest of the plan then skips the traffic-limited pace cut it would otherwise take.
+
+[fees]
+# Fees and other charges (LC 2026-12-19). Schedules: config/fees/<key>.toml (ours) and
+# [comps.<id>.fees] in config/comp_sets/<key>.toml (theirs). Fees stay stable; they are not priced
+# dynamically. They are viewed separately from rent (LC 2026-12-19): only required MONTHLY fees enter the
+# weekly pricing (comps compared on total monthly cost); one-time fees are tracked and compared, never priced.
+enabled = true
+# Leveling credits the renter's value of required services (internet, trash...) at this share of
+# their stated value: a comp whose required fees buy internet is cheaper than its total suggests.
+value_leveling = true
+value_share = 0.5
+# Comp fees whose breakdown is unknown: assume this share of them is worth paying for.
+unknown_fee_value_share = 0.25
