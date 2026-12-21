@@ -121,3 +121,16 @@ def test_construction_position_by_delivered_share():
     assert info2["status"] == "post_completion" and adj2 == -0.01
     adj3, _, _ = construction_position(CFG, units, date(2027, 6, 1))
     assert adj3 == 0.0
+
+
+def test_special_above_cap_burns_off_within_effective_step():
+    # 8 weeks free today, cap now 2 weeks, model wants slightly lower effective rent.
+    base, weeks = 1780.0, 8.0
+    cur_eff = effective_rent(base, weeks, 12)
+    target = cur_eff * 0.98
+    capped = dict(KC, max_weeks=2.0)
+    b, w = split_levers(base, weeks, target, 12, capped, GC, 1600.0)
+    assert effective_rent(b, w, 12) > cur_eff * 1.05  # hard cap alone jumps effective rent
+    gradual = dict(KC, max_weeks=min(weeks, KC["max_weeks"]))
+    b, w = split_levers(base, weeks, target, 12, gradual, GC, 1600.0)
+    assert effective_rent(b, w, 12) <= cur_eff * 1.01

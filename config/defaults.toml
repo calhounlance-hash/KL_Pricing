@@ -247,6 +247,9 @@ leaseup_end_weeks = 2.0
 # Stabilized: [occupancy, max weeks free] points; none at 95%+. Aged units still get extra weeks up to the cap.
 weeks_curve = [[0.85, 6.0], [0.90, 4.0], [0.93, 2.0], [0.95, 0.0]]
 min_weeks = 1.0             # don't recommend a concession smaller than this
+# A current special above the cap is cut only as fast as the effective-rent step
+# (guardrails.max_effective_increase_pct_per_run) allows, never in one jump.
+cap_burns_off_gradually = true
 # How a price cut is delivered: "concession_first" keeps face rent and covers
 # the gap with weeks free; "base_first" cuts base rent and uses a concession
 # only for what the per-run guardrail won't allow.
