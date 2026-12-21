@@ -1,0 +1,35 @@
+# 463 State Street: 9-unit building (6 x 2 BR + 3 commercial) in Springfield MA (Churchill). Limited receivership (Housing Court 26-CV-854); 2 of 6 apartments leased.
+# Portfolio rollout (Churchill sites, 2026-12-21). Comp set pending LC approval.
+[property]
+key = "state_463"
+name = "463 State Street"
+entrata_property_id = 100182284
+address = "463 State Street, Springfield, MA 01105"
+zip = "01105"
+total_units = 6
+segment = "MFR"
+year_built = 1920
+rentcast_property_type = "Apartment"
+stage = "stabilized"
+construction_status = "none"
+budget_occupancy = 0.925
+# PLACEHOLDER: 92.5% until LC sends a budget.
+
+[floorplans."2 Bed/1 Bath"]
+bedrooms = 2
+bathrooms = 1
+sqft = 800
+
+[subject_features]
+# Year built and sq ft are placeholders. Commercial units are not priced.
+washer_dryer = false
+required_monthly_fees = 0
+
+[comps]
+age_reference_year = 1920
+
+[occupancy]
+occupancy_curve = [[0.85, -0.06], [0.90, -0.02], [0.925, 0.0], [0.95, 0.02], [0.97, 0.04], [0.99, 0.05]]
+
+[concessions]
+weeks_curve = [[0.85, 6.0], [0.90, 4.0], [0.925, 2.0], [0.95, 0.0]]

@@ -1,0 +1,76 @@
+# Tracked comp set for Monterey Townhomes. Proposed 2026-12-21 (portfolio rollout wave 1), APPROVED by LC 2026-12-21.
+# Comps identified from LC's CoStar lists (identification and physical facts only). Rents, availability and
+# specials come only from each comp's public listing, in data/comp_surveys/monterey_townhomes/<date>.csv
+# (kept out of the public repo). No townhome community nearby posts rents, so the closest class A 3 BR
+# communities are used alongside a combined comp of individual new-build townhome listings.
+
+[comps.novel_midtown]
+name = "Novel Midtown Tampa"
+address = "3730 Midtown Dr, Tampa, FL 33607"
+status = "active"
+website = "https://www.apartments.com/novel-midtown-tampa-fl/4r3fgrk/"
+manager = "Greystar"
+units = 390
+year_built = 2021
+product = "Mid-rise apartments, 7 story"
+notes = "CoStar list. Quotes total monthly price. No special. Parking $50-$75 extra. Oct copy."
+[comps.novel_midtown.features]
+pool = true
+clubhouse = true
+fitness = true
+controlled_access = true
+washer_dryer = true
+garage_cars = 0
+pedestrian_score = 70
+
+[comps.emerald_metwest]
+name = "Emerald at Metwest"
+address = "2281 N Lois Ave, Tampa, FL 33607"
+status = "active"
+website = "https://www.apartments.com/emerald-at-metwest-tampa-fl/z637x3z"
+units = 375
+year_built = 2026
+product = "Mid-rise apartments, 8 story"
+notes = "CoStar list. Quotes total monthly price (amenity 10, trash 30). No special. Garage parking $125-$175 extra."
+[comps.emerald_metwest.features]
+pool = true
+fitness = true
+dog_park = true
+washer_dryer = true
+garage_cars = 0
+pedestrian_score = 40
+
+[comps.manor_riverside]
+name = "Manor Riverside"
+address = "901 W Chestnut St, Tampa, FL 33607"
+status = "active"
+website = "https://www.apartments.com/manor-riverside-tampa-fl/p6ttwrv"
+units = 360
+year_built = 2024
+product = "Mid-rise apartments, 8 story"
+notes = "CoStar list. Base rent. One month free. Garage parking $75 extra. Oct copy."
+[comps.manor_riverside.features]
+fitness = true
+controlled_access = true
+washer_dryer = true
+garage_cars = 0
+pedestrian_score = 60
+
+[comps.west_tampa_townhome_listings]
+name = "West Tampa new-build townhome listings (combined)"
+address = "West Tampa / Westshore, Tampa, FL"
+status = "active"
+website = "https://www.apartments.com/townhomes/tampa-fl-33607/3-bedrooms/"
+product = "Individual new-build 3 BR townhomes for rent"
+notes = "Combined comp: each public listing is one survey row (W Chestnut St, W Spruce St, 4308 W Gray St on LC's CoStar list). Furnished listings excluded."
+[comps.west_tampa_townhome_listings.features]
+townhome = true
+washer_dryer = true
+garage_cars = 1
+
+[comps.gray_noho]
+name = "The Gray Noho / Foundry NoHo / NoHo Flats II / Jade NoHo"
+address = "North Hyde Park, Tampa, FL 33606"
+status = "watch"
+notes = "CoStar lists. Mid-rise flats about 2.5 mi away, not checked yet."
+[comps.gray_noho.features]

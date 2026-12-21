@@ -354,8 +354,16 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
 
         # levers ---------------------------------------------------------------
         rec_base, rec_weeks = cur_base, current_weeks
+        kc_plan = kc
+        if kc.get("cap_burns_off_gradually", True) and current_weeks and current_weeks > kc["max_weeks"]:
+            # A special already above the occupancy cap is burned off only as fast as the
+            # effective-rent step allows: the cap never forces a jump in effective rent.
+            abs_max = cfg.section("concessions")["max_weeks"]
+            kc_plan = dict(kc, max_weeks=min(current_weeks, abs_max))
+            drivers.append(f"Current special ({current_weeks:g} weeks) is above the {kc['max_weeks']:.1f}-week cap; "
+                           f"it is reduced only as fast as the effective-rent step allows")
         if target_eff and cur_base:
-            rec_base, rec_weeks = split_levers(cur_base, current_weeks, target_eff, term, kc, gc, mr.market_rent)
+            rec_base, rec_weeks = split_levers(cur_base, current_weeks, target_eff, term, kc_plan, gc, mr.market_rent)
             if rec_base != cur_base:
                 if prc.get("enabled"):
                     raw_base = rec_base
@@ -366,10 +374,18 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
                     if kc["enabled"] and abs(rec_base - raw_base) >= 1 and rec_base > 0:
                         # Re-solve weeks free so the shown base still lands on the target.
                         w = (1 - target_eff / rec_base) * term_weeks
-                        w = math.floor(_clip(w, 0.0, kc["max_weeks"]) * 2 + 1e-9) / 2
-                        rec_weeks = 0.0 if w < kc["min_weeks"] else w
+                        w = math.floor(_clip(w, 0.0, kc_plan["max_weeks"]) * 2 + 1e-9) / 2
+                        rec_weeks = 0.0 if w < kc_plan["min_weeks"] else w
                 else:
                     rec_base = _round_to(rec_base, gc["rounding"])
+        elif target_eff and not cur_base:
+            # No asking rent in Entrata yet (vacant, rehab or newly loaded plan): the first
+            # price is the model target itself, with no special and no per-run step limit.
+            rec_weeks = 0.0
+            rec_base = (present_rent(target_eff, None, prc).price if prc.get("enabled")
+                        else _round_to(target_eff, gc["rounding"]))
+            drivers.append(f"No current asking rent in Entrata; opening price set at the model target "
+                           f"(${rec_base:,.0f}, no special)")
         rec_eff = effective_rent(rec_base, rec_weeks, term) if rec_base else None
         drivers.append(weeks_note)
         if rec_eff and target_eff and abs(rec_eff - target_eff) / target_eff > 0.02:

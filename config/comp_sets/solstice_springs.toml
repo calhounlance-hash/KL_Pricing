@@ -1,0 +1,123 @@
+# Tracked comp set for Solstice Springs. Proposed 2026-12-21 (portfolio rollout wave 1), APPROVED by LC 2026-12-21.
+#
+# Rule: CoStar (and anything else licensed) is used only to IDENTIFY comps and for physical
+# facts. Rents, availability and specials come only from each comp's own public website or
+# listing, captured in data/comp_surveys/solstice_springs/<date>.csv (kept out of the public repo).
+# Comps without public rents are "watch" or "drop". distance_mi values are approximate.
+
+[comps.braunwood_town_creek]
+name = "Braunwood at Town Creek"
+address = "902 N Academy Ave, New Braunfels, TX 78130"
+status = "active"
+website = "https://apartments.com/braunwood-at-towncreek-new-braunfels-tx/80bvdj0"
+units = 153
+year_built = 2025
+product = "BTR townhomes and cottages"
+notes = "$148 required fees (HOA 38, landscaping 50, cable 60). Up to 2 months free on 15 mo."
+[comps.braunwood_town_creek.features]
+townhome = true
+fitness = true
+dog_park = true
+outdoor_kitchen = true
+private_yard = true
+washer_dryer = false
+
+[comps.village_at_mayfair]
+name = "The Village at Mayfair"
+address = "5450 Guthrie Trl, New Braunfels, TX 78130"
+status = "active"
+website = "https://www.rentcafe.com/apartments/tx/new-braunfels/the-village-at-mayfair/default.aspx"
+units = 217
+year_built = 2026
+product = "BTR single-family"
+notes = "Willow Bridge. Up to 10 weeks free. Public copies are from Oct/Nov: re-survey before pricing."
+[comps.village_at_mayfair.features]
+pool = true
+clubhouse = true
+fitness = true
+dog_park = true
+controlled_access = true
+private_yard = true
+washer_dryer = true
+
+[comps.riverhaus_creekside]
+name = "Riverhaus Creekside"
+address = "580 Creekside Way, New Braunfels, TX 78130"
+status = "active"
+website = "https://www.apartments.com/riverhaus-creekside-new-braunfels-tx/ncb1rbn/"
+units = 281
+year_built = 2021
+product = "Garden apartments, 3 story"
+notes = "Apartment product (townhome adjustment applies). $55 required fees. Up to 8 weeks free."
+[comps.riverhaus_creekside.features]
+pool = true
+clubhouse = true
+fitness = true
+washer_dryer = true
+garage_cars = 0
+
+# Added 2026-12-21 from LC's CoStar lists (identification and physical facts only; rents from public listings).
+[comps.villas_at_creekside]
+name = "Villas at Creekside"
+address = "816 Barbarosa Rd, New Braunfels, TX 78130"
+status = "active"
+website = "https://forrent.com/tx/new-braunfels/villas-at-creekside/0866sc2"
+units = 182
+year_built = 2024
+product = "BTR rental homes"
+notes = "CoStar list. Required fees ~$150 (internet 100, trash 25, liability 15, pest 10). Up to 10 weeks free."
+[comps.villas_at_creekside.features]
+pool = true
+clubhouse = true
+fitness = true
+dog_park = true
+controlled_access = true
+private_yard = true
+washer_dryer = true
+garage_cars = 2
+
+[comps.creekside_ranch]
+name = "Creekside Ranch (AMH)"
+address = "2838 Goodwin Ln, New Braunfels, TX 78130"
+status = "active"
+website = "https://communities.amh.com/communities/creeksideranch"
+manager = "AMH"
+units = 215
+year_built = 2022
+product = "BTR single-family"
+notes = "CoStar list. AMH quotes total price incl. fixed fees. 14-month lease at the 12-month rate (move in by 12/31)."
+[comps.creekside_ranch.features]
+pool = true
+clubhouse = true
+fitness = true
+private_yard = true
+garage_cars = 2
+
+[comps.grace_meadows]
+name = "Grace Meadows"
+address = "1216 Grace Park Rd, New Braunfels, TX 78130"
+status = "active"
+website = "https://www.apartments.com/grace-meadows-new-braunfels-tx/k2dmxh9"
+units = 319
+year_built = 2023
+product = "BTR single-family"
+notes = "CoStar list. $155 resident benefits package (wifi, lawn, keyless). 2 months free. W/D hookups. Oct copy."
+[comps.grace_meadows.features]
+private_yard = true
+smart_home = true
+washer_dryer = false
+garage_cars = 2
+
+[comps.creekside_terrace]
+name = "Creekside Terrace"
+address = "2985 Sweetroot Rd, New Braunfels, TX 78130"
+status = "watch"
+website = "https://www.apartments.com/creekside-terrace-new-braunfels-tx/pqcp4rr/"
+units = 100
+year_built = 2023
+notes = "CoStar list. Only a starting price is public."
+[comps.creekside_terrace.features]
+pool = true
+private_yard = true
+washer_dryer = true
+garage_cars = 2

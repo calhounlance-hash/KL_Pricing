@@ -1,0 +1,35 @@
+# Solstice Springs: 2025 duplex townhome (BTR) community in New Braunfels TX.
+# Wave 1 of the portfolio rollout (2026-12-21). Comp set pending LC approval.
+[property]
+key = "solstice_springs"
+name = "Solstice Springs"
+entrata_property_id = 100110970
+address = "2997 Rosenholz Street, New Braunfels, TX 78130"
+zip = "78130"
+total_units = 63
+segment = "BTR"
+year_built = 2025
+rentcast_property_type = "Townhouse"
+stage = "auto"
+# PLACEHOLDER: Greenway's 92.5% until LC sends a budget.
+budget_occupancy = 0.925
+
+[floorplans.A1]
+bedrooms = 3
+bathrooms = 2.5
+sqft = 1343
+
+[floorplans.A2]
+bedrooms = 3
+bathrooms = 2.5
+sqft = 1357
+
+[subject_features]
+# livesolsticesprings.com 2026-12-21: duplexes with 2-car garages, landscaped front yards.
+# No community amenities listed. W/D and private yard not confirmed (left off).
+townhome = true
+garage_cars = 2
+required_monthly_fees = 0
+
+[comps]
+age_reference_year = 2025

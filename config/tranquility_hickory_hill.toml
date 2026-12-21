@@ -1,0 +1,57 @@
+# Tranquility at Hickory Hill: 1985 55+ market-rate senior apartments in Hickory Hill, Memphis (Positive Investments). 133 of 149 leased.
+# Portfolio rollout (2026-12-21). Comp set pending LC approval.
+[property]
+key = "tranquility_hickory_hill"
+name = "Tranquility at Hickory Hill"
+entrata_property_id = 1142409
+address = "2990 Hickory Hill Rd, Memphis, TN 38115"
+zip = "38115"
+total_units = 149
+segment = "MFR"
+year_built = 1985
+rentcast_property_type = "Apartment"
+stage = "stabilized"
+construction_status = "none"
+budget_occupancy = 0.925
+# PLACEHOLDER: 92.5% until LC sends a budget.
+
+[floorplans.Studio]
+bedrooms = 0
+bathrooms = 1
+sqft = 508
+
+[floorplans."One Bed"]
+bedrooms = 1
+bathrooms = 1
+sqft = 580
+
+[floorplans."One Bed L"]
+bedrooms = 1
+bathrooms = 1
+sqft = 580
+
+[floorplans."Two Bed"]
+bedrooms = 2
+bathrooms = 2
+sqft = 960
+
+[floorplans."Two Bed L"]
+bedrooms = 2
+bathrooms = 2
+sqft = 960
+
+[subject_features]
+# 55+. apartments.com: fitness, elevator, media room, library, game room; units have W/D. No utilities included. Only cash-basis site.
+fitness = true
+clubhouse = true
+washer_dryer = true
+required_monthly_fees = 0
+
+[comps]
+age_reference_year = 1985
+
+[occupancy]
+occupancy_curve = [[0.85, -0.06], [0.90, -0.02], [0.925, 0.0], [0.95, 0.02], [0.97, 0.04], [0.99, 0.05]]
+
+[concessions]
+weeks_curve = [[0.85, 6.0], [0.90, 4.0], [0.925, 2.0], [0.95, 0.0]]

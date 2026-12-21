@@ -1,0 +1,13 @@
+# Tracked comp set for 463 State Street. Proposed 2026-12-21 (Churchill sites rollout), APPROVED by LC 2026-12-21.
+# CoStar is used only to identify comps and physical facts. Rents, availability and specials come only from
+# each comp's public website or listing, in data/comp_surveys/state_463/<date>.csv (kept out of the public repo).
+# Comps without public rents are "watch" or "drop". distance_mi values are approximate.
+
+[comps.springfield_2br_listings]
+name = "Springfield 2 BR listings (combined)"
+address = "Springfield, MA 01105/01109"
+status = "active"
+website = "https://www.redfin.com/zipcode/01105/apartments-for-rent"
+distance_mi = 1.5
+notes = "Owner/agent listings; one row each; no special = none."
+[comps.springfield_2br_listings.features]

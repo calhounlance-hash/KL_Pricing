@@ -1,0 +1,43 @@
+# NightStar Village: 2026 two-story rental homes in east Durham. Lease-up (16 of 21 leased 2026-12-21).
+# Wave 1 of the portfolio rollout (2026-12-21). Comp set pending LC approval.
+[property]
+key = "nightstar_village"
+name = "NightStar Village"
+entrata_property_id = 100135661
+address = "1015 Night Star Trail, Durham, NC 27703"
+zip = "27703"
+total_units = 21
+segment = "BTR"
+year_built = 2026
+rentcast_property_type = "Single Family"
+stage = "auto"
+
+[floorplans.Gavin]
+bedrooms = 3
+bathrooms = 2.5
+sqft = 2278
+
+[floorplans.Willow]
+bedrooms = 3
+bathrooms = 2.5
+sqft = 2340
+
+[floorplans.Chestnut]
+bedrooms = 3
+bathrooms = 2.5
+sqft = 2503
+
+[leaseup]
+# 21 homes; placeholder pace until LC sets it.
+target_leases_per_month = 3.0
+
+[subject_features]
+# forrent / apartments.com 2026-12-21: attached garage in every home (car count not stated;
+# 2-car assumed, to confirm with LC), lawn care included, decks and yards, smart home.
+garage_cars = 2
+private_yard = true
+smart_home = true
+required_monthly_fees = 0
+
+[comps]
+age_reference_year = 2026

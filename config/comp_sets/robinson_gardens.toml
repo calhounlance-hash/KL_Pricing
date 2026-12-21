@@ -1,0 +1,31 @@
+# Tracked comp set for Robinson Gardens. Proposed 2026-12-21 (Churchill sites rollout), APPROVED by LC 2026-12-21.
+# CoStar is used only to identify comps and physical facts. Rents, availability and specials come only from
+# each comp's public website or listing, in data/comp_surveys/robinson_gardens/<date>.csv (kept out of the public repo).
+# Comps without public rents are "watch" or "drop". distance_mi values are approximate.
+
+[comps.wynridge]
+name = "Wynridge Apartments"
+address = "425 Lake Dr SE, Marietta, GA 30060"
+status = "active"
+website = "https://www.zumper.com/apartment-buildings/p104165/wynridge-apartments-marietta-ga"
+units = 104
+year_built = 1966
+distance_mi = 1.0
+notes = "Classic and renovated plans; laundry room; trash 25 + water 60 required; 1 month free."
+[comps.wynridge.features]
+
+[comps.lenox_parks_marietta]
+name = "Lenox, Parks at Marietta"
+address = "1549 Knox Dr SE, Marietta, GA 30060"
+status = "watch"
+website = "https://www.apartments.com/lenox-parks-at-marietta-marietta-ga/9tfr5v5/"
+notes = "1-2 BR, only 'from $1,050' posted."
+[comps.lenox_parks_marietta.features]
+
+[comps.victorian_village]
+name = "Victorian Village"
+address = "39 Trammell St SW, Marietta, GA 30064"
+status = "watch"
+website = "https://www.zillow.com/marietta-ga-30060/studio-apartments"
+notes = "Has studios; price on request."
+[comps.victorian_village.features]

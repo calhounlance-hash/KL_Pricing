@@ -1,0 +1,72 @@
+# Tracked comp set for Rivera Park. Proposed 2026-12-21 (Churchill sites rollout), APPROVED by LC 2026-12-21.
+# CoStar is used only to identify comps and physical facts. Rents, availability and specials come only from
+# each comp's public website or listing, in data/comp_surveys/rivera_park/<date>.csv (kept out of the public repo).
+# Comps without public rents are "watch" or "drop". distance_mi values are approximate.
+
+[comps.ashford_brook]
+name = "Ashford Brook"
+address = "1200 Rockmont Cir SW, Conyers, GA 30094"
+status = "active"
+website = "https://www.apartments.com/ashford-brook-conyers-ga/yr1hyyv/"
+units = 94
+year_built = 1981
+distance_mi = 3.0
+notes = "CoStar list. Pool, laundry. Unit count not shown ('call for availability')."
+[comps.ashford_brook.features]
+pool = true
+
+[comps.salem_chase]
+name = "Salem Chase"
+address = "50 Salem Chase Way, Conyers, GA 30013"
+status = "active"
+website = "https://www.apartments.com/salem-chase-conyers-ga/2js0g5b/"
+units = 64
+year_built = 2006
+distance_mi = 5.0
+notes = "CoStar list. Pool. Quotes total price incl. water/sewer + trash."
+[comps.salem_chase.features]
+pool = true
+
+[comps.woodland_trace]
+name = "Woodland Trace"
+address = "1669 Iris Dr SE, Conyers, GA 30013"
+status = "active"
+website = "https://www.apartments.com/woodland-trace-conyers-ga/vqgbd4g/"
+units = 376
+year_built = 1988
+distance_mi = 2.5
+notes = "Found by search (not on CoStar list). Gated; pool, fitness, clubhouse; W/D in some units; water/sewer/trash included; $40 required fees."
+[comps.woodland_trace.features]
+pool = true
+fitness = true
+clubhouse = true
+controlled_access = true
+utilities_included = true
+
+[comps.village_iris_glen]
+name = "The Village at Iris Glen"
+address = "101 Iris Glen Dr SE, Conyers, GA 30013"
+status = "watch"
+website = "https://apartments.com/the-village-at-iris-glen-conyers-ga/0sf00w1"
+units = 80
+year_built = 1983
+notes = "CoStar list. Only a range ($809-$1,359), old cached copy."
+[comps.village_iris_glen.features]
+
+[comps.crossings_conyers]
+name = "The Crossings at Conyers"
+address = "2001 W Iris Dr, Conyers, GA 30013"
+status = "watch"
+website = "https://www.apartments.com/the-crossings-at-conyers-conyers-ga/1xd39m7/"
+units = 122
+year_built = 2020
+notes = "Oct cached copy only; newer elevator building."
+[comps.crossings_conyers.features]
+
+[comps.rock_hill]
+name = "Rock Hill Community"
+address = "1245 Norton Rd NE, Conyers, GA 30012"
+status = "drop"
+website = "https://www.apartments.com/rock-hill-community-conyers-ga/vwhcfde/"
+notes = "CoStar list. Tax-credit (GA DCA 2018) and no public rents."
+[comps.rock_hill.features]

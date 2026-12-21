@@ -1,0 +1,36 @@
+# Dawkins Gardens: 40-unit 1969 garden apartments in downtown Jonesboro (Churchill). 27 of 40 leased, 9 vacant-not-ready on 2026-12-21.
+# Portfolio rollout (Churchill sites, 2026-12-21). Comp set pending LC approval.
+[property]
+key = "dawkins_gardens"
+name = "Dawkins Gardens"
+entrata_property_id = 100176429
+address = "7830 North Mcdonough Street, Jonesboro, GA 30236"
+zip = "30236"
+total_units = 40
+segment = "MFR"
+year_built = 1969
+rentcast_property_type = "Apartment"
+stage = "stabilized"
+construction_status = "rehab"
+rehab_share_complete = 0.75
+budget_occupancy = 0.925
+# PLACEHOLDER: 92.5% until LC sends a budget.
+
+[floorplans.2x1]
+bedrooms = 2
+bathrooms = 1
+sqft = 1050
+
+[subject_features]
+# apartments.com: cabana, grill, granite and stainless; laundry facility listed but FAQ says none (confirm). No pool.
+washer_dryer = false
+required_monthly_fees = 0
+
+[comps]
+age_reference_year = 1969
+
+[occupancy]
+occupancy_curve = [[0.85, -0.06], [0.90, -0.02], [0.925, 0.0], [0.95, 0.02], [0.97, 0.04], [0.99, 0.05]]
+
+[concessions]
+weeks_curve = [[0.85, 6.0], [0.90, 4.0], [0.925, 2.0], [0.95, 0.0]]

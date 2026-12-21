@@ -1,0 +1,113 @@
+# Tracked comp set for Marbella Townhomes. Proposed 2026-12-21 (portfolio rollout wave 1), APPROVED by LC 2026-12-21.
+#
+# Rule: CoStar (and anything else licensed) is used only to IDENTIFY comps and for physical
+# facts. Rents, availability and specials come only from each comp's own public website or
+# listing, captured in data/comp_surveys/marbella_townhomes/<date>.csv (kept out of the public repo).
+# Comps without public rents are "watch" or "drop". distance_mi values are approximate.
+
+[comps.lattitude34_greenville]
+name = "L'Attitude34 Greenville"
+address = "316 Glover Cir, Greenville, SC 29617"
+status = "active"
+website = "https://www.apartments.com/lattitude34-greenville-greenville-sc/b0e2nk8"
+units = 96
+year_built = 2023
+product = "BTR townhomes"
+distance_mi = 3.0
+notes = "Same zip. $142 required monthly fees incl. $75 internet. 1 month free + $500 look and lease."
+[comps.lattitude34_greenville.features]
+townhome = true
+washer_dryer = true
+dog_park = true
+garage_cars = 0
+
+[comps.fairforest_creekside]
+name = "Fairforest Creekside"
+address = "16 Creekhill St, Greenville, SC 29607"
+status = "active"
+website = "https://www.apartments.com/fairforest-creekside-greenville-sc/5jm4b5p/"
+units = 140
+year_built = 2023
+product = "Townhomes"
+distance_mi = 8.0
+notes = "$113 required fees (concierge, utility admin, smart home, landscaping). Fees waived through 12/31, no rent special. Garage unconfirmed (left off)."
+[comps.fairforest_creekside.features]
+townhome = true
+washer_dryer = true
+dog_park = true
+private_yard = true
+smart_home = true
+
+[comps.arbor_mill]
+name = "Arbor Mill Townhomes"
+address = "100 Arbor Trl, Piedmont, SC 29673"
+status = "active"
+website = "https://www.apartments.com/arbor-mill-townhomes-piedmont-sc/lyt3rsd"
+year_built = 2024
+product = "Townhomes"
+distance_mi = 7.0
+notes = "Quotes total monthly price. No special. W/D hookups only."
+[comps.arbor_mill.features]
+townhome = true
+washer_dryer = false
+garage_cars = 1
+
+[comps.george_creek_village]
+name = "George Creek Village Rental Homes"
+address = "102 Cardinal George Ct, Easley, SC 29642"
+status = "active"
+website = "https://www.apartments.com/george-creek-village-rental-homes-easley-sc/xr5qm6q/"
+product = "BTR townhomes"
+units = 150
+year_built = 2025
+distance_mi = 10.0
+notes = "On LC's CoStar list. Internet $60 required. 6 weeks free. 1 and 2-car garages (1 assumed). Oct copy."
+[comps.george_creek_village.features]
+townhome = true
+pool = true
+clubhouse = true
+controlled_access = true
+private_yard = true
+washer_dryer = false
+garage_cars = 1
+
+# Added/changed 2026-12-21 from LC's CoStar lists (identification and physical facts only).
+[comps.turner_pointe]
+name = "Turner Pointe Rental Homes"
+address = "111 Turner Pointe Rd, Easley, SC 29640"
+status = "watch"
+website = "https://apartments.com/turner-pointe-rental-homes-easley-sc/dckl9fj"
+units = 69
+year_built = 2024
+notes = "CoStar list. Only a starting price is public."
+[comps.turner_pointe.features]
+
+[comps.buxton]
+name = "Buxton Rental Homes"
+address = "1851 Powdersville Rd, Easley, SC 29642"
+status = "watch"
+website = "https://www.apartments.com/buxton-rental-homes-easley-sc/xt2f29n/"
+units = 80
+year_built = 2024
+notes = "CoStar list. Only a starting price is public. Attached garage."
+[comps.buxton.features]
+
+[comps.harrison_landing]
+name = "Harrison Landing Townhomes"
+address = "605 Harrison Bridge Rd, Simpsonville, SC 29680"
+status = "watch"
+website = "https://apartments.com/harrison-landing-simpsonville-sc/r4y5nt2"
+units = 166
+year_built = 2021
+notes = "CoStar list. Only a starting price is public. ~15 mi."
+[comps.harrison_landing.features]
+
+[comps.eagle_chase]
+name = "Eagle Chase Townhomes"
+address = "200 Red Tail Way, Taylors, SC 29687"
+status = "watch"
+website = "https://www.rentcafe.com/apartments/sc/taylors/eagle-chase0/default.aspx"
+units = 53
+year_built = 2015
+notes = "CoStar list. ~15 mi. Attached garages."
+[comps.eagle_chase.features]

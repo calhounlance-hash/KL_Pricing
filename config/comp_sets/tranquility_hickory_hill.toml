@@ -1,0 +1,58 @@
+# Tracked comp set for Tranquility at Hickory Hill. Proposed 2026-12-21 (portfolio rollout), APPROVED by LC 2026-12-21.
+# CoStar is used only to identify comps and physical facts. Rents, availability and specials come only from
+# each comp's public website or listing, in data/comp_surveys/tranquility_hickory_hill/<date>.csv (kept out of the public repo).
+# Comps without public rents are "watch" or "drop". distance_mi values are approximate.
+
+[comps.elevation_autumn_ridge]
+name = "The Elevation at Autumn Ridge (55+)"
+address = "6301 Village Grove Dr, Memphis, TN 38115"
+status = "active"
+website = "https://www.apartments.com/the-elevation-at-autumn-ridge-55-senior-memphis-tn/eem67rn/"
+units = 151
+year_built = 1989
+distance_mi = 1.0
+notes = "Only 55+ market-rate comp with public rents. Includes ALL utilities (incl. electric, cable, internet), elevator, gated, clubhouse."
+[comps.elevation_autumn_ridge.features]
+utilities_included = true
+controlled_access = true
+clubhouse = true
+
+[comps.ellington_kirby]
+name = "The Ellington at Kirby"
+address = "3169 Kirby Pkwy, Memphis, TN 38115"
+status = "active"
+website = "https://www.apartments.com/the-ellington-at-kirby-memphis-tn/d09gkkk/"
+units = 164
+year_built = 1985
+distance_mi = 1.5
+notes = "Conventional (CoStar list). Pool, fitness, W/D hookups."
+[comps.ellington_kirby.features]
+pool = true
+fitness = true
+
+[comps.the_nova]
+name = "The Nova"
+address = "6355 Briar Patch Ln, Memphis, TN 38115"
+status = "watch"
+website = "https://www.rentcafe.com/apartments/tn/memphis/the-nova/default.aspx"
+units = 272
+year_built = 1985
+distance_mi = 0.5
+notes = "Conventional (CoStar list). Only a Nov 30 cached copy; re-check."
+[comps.the_nova.features]
+pool = true
+
+[comps.the_bowery]
+name = "The Bowery"
+address = "6332 E Village Grove Pl, Memphis, TN 38115"
+status = "watch"
+website = "https://www.rentcafe.com/apartments/tn/memphis/the-bowery0/default.aspx"
+units = 332
+year_built = 1985
+distance_mi = 1.0
+notes = "Conventional (CoStar list). Only a Nov 11 cached copy; re-check."
+[comps.the_bowery.features]
+pool = true
+fitness = true
+clubhouse = true
+washer_dryer = true

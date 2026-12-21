@@ -1,0 +1,42 @@
+# Whispering Pines: 1973 garden apartments off Dwight Rd, southeast Memphis (Churchill). Takeover/rehab: 15 of 40 rentable leased, 25 vacant-not-ready (PMA 82).
+# Portfolio rollout (Churchill sites, 2026-12-21). Comp set pending LC approval.
+[property]
+key = "whispering_pines"
+name = "Whispering Pines"
+entrata_property_id = 100158629
+address = "2312 Dwight Road, Memphis, TN 38114"
+zip = "38114"
+total_units = 40
+segment = "MFR"
+year_built = 1973
+rentcast_property_type = "Apartment"
+stage = "stabilized"
+construction_status = "rehab"
+rehab_share_complete = 0.4
+budget_occupancy = 0.925
+# PLACEHOLDER: 92.5% until LC sends a budget.
+
+[floorplans."1 BR"]
+bedrooms = 1
+bathrooms = 1
+sqft = 900
+
+[floorplans."2 BR"]
+bedrooms = 2
+bathrooms = 1
+sqft = 1200
+
+[subject_features]
+# apartments.com: 1 BR 900 sf from $750, 2 BR 1,200 sf from $900; water included; laundry room. Entrata units carry 0 bed/bath; mapped by plan name.
+washer_dryer = false
+utilities_included = true
+required_monthly_fees = 0
+
+[comps]
+age_reference_year = 1973
+
+[occupancy]
+occupancy_curve = [[0.85, -0.06], [0.90, -0.02], [0.925, 0.0], [0.95, 0.02], [0.97, 0.04], [0.99, 0.05]]
+
+[concessions]
+weeks_curve = [[0.85, 6.0], [0.90, 4.0], [0.925, 2.0], [0.95, 0.0]]

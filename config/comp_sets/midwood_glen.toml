@@ -1,0 +1,94 @@
+# Tracked comp set for Midwood Glen. Proposed 2026-12-21 (Churchill sites rollout), APPROVED by LC 2026-12-21.
+# CoStar is used only to identify comps and physical facts. Rents, availability and specials come only from
+# each comp's public website or listing, in data/comp_surveys/midwood_glen/<date>.csv (kept out of the public repo).
+# Comps without public rents are "watch" or "drop". distance_mi values are approximate.
+
+[comps.ridgewood]
+name = "Ridgewood"
+address = "3863 Memorial Dr, Decatur, GA 30032"
+status = "active"
+website = "https://www.apartments.com/ridgewood-decatur-ga/0hjbxk0/"
+units = 115
+year_built = 1983
+distance_mi = 1.0
+notes = "CoStar list. Water/sewer/trash billed $66 1BR / $76 2BR. Laundry room, W/D hookups."
+[comps.ridgewood.features]
+
+[comps.langley_place]
+name = "Langley Place"
+address = "3801 Kensington Ct, Decatur, GA 30032"
+status = "active"
+website = "https://www.apartments.com/langley-place-decatur-ga/5hy3dpm/"
+units = 117
+year_built = 1973
+distance_mi = 1.5
+notes = "CoStar list. Pool, playground. Waives app/admin (not a rent concession)."
+[comps.langley_place.features]
+pool = true
+
+[comps.park_estates]
+name = "Park Estates"
+address = "1150 Maple Walk Cir, Decatur, GA 30032"
+status = "active"
+website = "https://www.rentcafe.com/apartments/ga/decatur/park-estates0/default.aspx"
+units = 100
+year_built = 1985
+distance_mi = 1.0
+notes = "CoStar list. Gated. 2x2 only. 'Live the rest of 2026 free' special."
+[comps.park_estates.features]
+controlled_access = true
+
+[comps.alston_3170]
+name = "3170 Alston Townhomes"
+address = "3170 Alston Dr, Decatur, GA 30032"
+status = "active"
+website = "https://www.forrent.com/ga/decatur/3170-alston-townhomes/9n14lc6"
+units = 39
+year_built = 1965
+distance_mi = 1.0
+notes = "CoStar list. Newly renovated, gated townhomes; quotes total price. Only 1-3 BR comp with public 3 BR rent. Renovation not leveled (no $ value yet)."
+[comps.alston_3170.features]
+townhome = true
+controlled_access = true
+
+[comps.forty15]
+name = "Forty15 Apartment Homes"
+address = "4015 Covington Hwy, Decatur, GA 30032"
+status = "watch"
+website = "https://www.apartments.com/forty15-apartments-decatur-ga/0jyg2g3/"
+units = 110
+year_built = 1963
+notes = "CoStar list. Only an old cached copy (spring special, 2BR $950-$1,350); re-check."
+[comps.forty15.features]
+
+[comps.skye_midway_manor]
+name = "Skye at Midway Manor"
+address = "3626 Midway Rd, Decatur, GA 30032"
+status = "watch"
+website = "https://www.apartments.com/sky-at-eastlake-2-decatur-ga/p72xzss"
+units = 80
+year_built = 1969
+notes = "CoStar list. Only 'from $1,075' posted, no plan rents. $1,000 off 2nd month in Dec."
+[comps.skye_midway_manor.features]
+pool = true
+
+[comps.candler_village]
+name = "Candler Village"
+address = "2425 Candler Rd, Decatur, GA 30032"
+status = "watch"
+website = "https://apartments.com/candler-village-decatur-ga/x0996rp"
+units = 90
+year_built = 1964
+notes = "CoStar list. From $899, no plan rents or availability."
+[comps.candler_village.features]
+pool = true
+
+[comps.ashberry]
+name = "The Ashberry"
+address = "3760 Flat Shoals Pkwy, Decatur, GA 30034"
+status = "watch"
+website = "https://www.apartments.com/ashberry-decatur-ga/15w2zp5/"
+units = 117
+year_built = 1971
+notes = "CoStar list. From $849, no plan rents."
+[comps.ashberry.features]

@@ -1,0 +1,69 @@
+# Tracked comp set for Casitas at Plum Creek. Proposed 2026-12-21 (portfolio rollout wave 1), APPROVED by LC 2026-12-21.
+#
+# Rule: CoStar (and anything else licensed) is used only to IDENTIFY comps and for physical
+# facts. Rents, availability and specials come only from each comp's own public website or
+# listing, captured in data/comp_surveys/casitas_plum_creek/<date>.csv (kept out of the public repo).
+# Comps without public rents are "watch" or "drop". distance_mi values are approximate.
+
+[comps.beacon_hymeadow]
+name = "Beacon at Hymeadow"
+address = "704 Delta Crest, Maxwell, TX 78656"
+status = "active"
+website = "https://www.apartments.com/beacon-at-hymeadow-maxwell-tx/26qr039"
+units = 146
+year_built = 2023
+product = "BTR single-family"
+distance_mi = 9.0
+notes = "~$130 monthly fees (tech 25, trash 30, lawn 75). 6 weeks free. W/D hookups only."
+[comps.beacon_hymeadow.features]
+pool = true
+private_yard = true
+washer_dryer = false
+garage_cars = 2
+
+[comps.magnolia_bunton_creek]
+name = "Magnolia at Bunton Creek Rental Homes (formerly Beacon at Bunton Creek)"
+address = "521 Bunton Reserve Blvd, Kyle, TX 78640"
+status = "active"
+website = "https://livebh.com/apartments/bunton-creek-rental-homes/"
+manager = "BH"
+units = 103
+year_built = 2022
+product = "BTR single-family"
+notes = "On LC's CoStar list. Quotes total monthly price incl. required fees. Up to 2 months free on select homes."
+[comps.magnolia_bunton_creek.features]
+private_yard = true
+smart_home = true
+garage_cars = 2
+
+[comps.estates_at_plum_creek]
+name = "Estates at Plum Creek"
+address = "151 Rikardson, Kyle, TX 78640"
+status = "watch"
+website = "https://forrent.com/tx/kyle/estates-at-plum-creek/2l9mpk9"
+units = 144
+year_built = 2021
+product = "Single-story rental cottages"
+notes = "On LC's CoStar list, same Plum Creek area. No public rents or availability (check back)."
+[comps.estates_at_plum_creek.features]
+
+[comps.corridor_sunset_oaks]
+name = "The Corridor at Sunset Oaks Rental Homes"
+address = "351 Cobb Branch Dr, Maxwell, TX 78656"
+status = "watch"
+website = "https://www.apartments.com/the-corridor-at-sunset-oaks-rental-homes-maxwell-tx/6mg01gs"
+units = 157
+year_built = 2023
+notes = "On LC's CoStar list. Only a starting price is public. 2-car garages."
+[comps.corridor_sunset_oaks.features]
+
+[comps.preserve_plum_creek]
+name = "Preserve at Plum Creek"
+address = "5020 Cromwell Dr, Kyle, TX 78640"
+status = "watch"
+website = "https://apartments.com/preserve-at-plum-creek-kyle-tx/nqr6zem"
+units = 179
+year_built = 2016
+product = "Garden apartments"
+notes = "Bedroom count not tied to prices publicly."
+[comps.preserve_plum_creek.features]
