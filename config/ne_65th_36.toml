@@ -1,0 +1,35 @@
+# 36 NE 65th St: 24 units in two 1922 buildings (36 NE 65th St and 35 NE 64th Terrace), Little Haiti, Miami (Churchill).
+# Comp set only, 2026-12-27. NOT ready to price: no Entrata property yet, and the unit mix and sizes below are assumptions.
+[property]
+key = "ne_65th_36"
+name = "36 NE 65th St"
+address = "36 NE 65th St, Miami, FL 33138"
+zip = "33138"
+total_units = 24
+segment = "MFR"
+year_built = 1922
+rentcast_property_type = "Apartment"
+stage = "stabilized"
+
+# PLACEHOLDER sizes from past public listings (studios 300-425 sf, 1 BRs 400-600 sf). Replace with measured sizes.
+[floorplans.studio]
+bedrooms = 0
+bathrooms = 1
+sqft = 380
+
+[floorplans.1x1]
+bedrooms = 1
+bathrooms = 1
+sqft = 500
+
+[subject_features]
+# ASSUMED from old listings: owner pays water, sewer, trash. Confirm.
+utilities_included = true
+required_monthly_fees = 0
+
+[comps]
+age_reference_year = 1922
+
+[compset]
+# Small older Miami units vary widely in size, so allow a wider size gap than the 30% default.
+max_sqft_gap = 0.6
