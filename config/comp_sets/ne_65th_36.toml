@@ -1,0 +1,276 @@
+# Tracked comp set for 36 NE 65th St (24 units, Little Haiti, Miami). Proposed 2026-12-27, PENDING LC approval.
+# Built to be reused for later Miami properties: copy the entries that fit, and re-measure distance_mi from the new address.
+# Rents, availability and specials come only from each comp's public listing, in data/comp_surveys/ne_65th_36/<date>.csv
+# (kept out of the public repo). Most comps are single units in small older buildings. distance_mi values are approximate.
+
+[comps.n_miami_5500]
+name = "5500 N Miami Ave"
+address = "5500 N Miami Ave, Miami, FL 33127"
+status = "active"
+website = "https://www.apartments.com/5500-n-miami-ave-miami-fl/19n4b77"
+units = 9
+year_built = 1953
+distance_mi = 0.6
+notes = "One-story, 9 units. No laundry. Tenant pays utilities. One listing site tags it senior living; its own apartments.com page shows no age limit. Confirm."
+[comps.n_miami_5500.features]
+
+[comps.ne_78th_1]
+name = "1 NE 78th St"
+address = "1 NE 78th St, Miami, FL 33138"
+status = "active"
+website = "https://www.redfin.com/FL/Miami/1-NE-78th-St-33138/unit-3/apartment/201242672"
+year_built = 1971
+distance_mi = 0.8
+notes = "Gated parking and shared laundry. Agent listing."
+[comps.ne_78th_1.features]
+controlled_access = true
+
+[comps.ne_49th_53]
+name = "53 NE 49th St"
+address = "53 NE 49th St, Miami, FL 33137"
+status = "active"
+website = "https://www.homes.com/miami-fl/little-haiti-neighborhood/apartments-for-rent/"
+year_built = 1926
+distance_mi = 1.0
+notes = "Renovated 1926 building, shared laundry. Rent includes ELECTRIC, water and pest control, so the standard utilities value understates the difference."
+[comps.ne_49th_53.features]
+utilities_included = true
+
+[comps.nw_64th_240]
+name = "240 NW 64th St"
+address = "240 NW 64th St, Miami, FL 33150"
+status = "active"
+website = "https://www.redfin.com/FL/Miami/240-NW-64th-St-33150/unit-4/apartment/201699280"
+distance_mi = 0.4
+notes = "Agent listing, west of N Miami Ave. Size not posted."
+[comps.nw_64th_240.features]
+
+[comps.ne_56th_110]
+name = "110 NE 56th St"
+address = "110 NE 56th St, Miami, FL 33137"
+status = "active"
+website = "https://www.rentcafe.com/apartments/fl/miami/jr-1bd-1bath-in-charming-gated-complex-110-ne-56th-s/default.aspx"
+distance_mi = 0.6
+notes = "Gated complex. Water and trash included. The 300 sf junior 1 BR is compared as a studio."
+[comps.ne_56th_110.features]
+controlled_access = true
+utilities_included = true
+
+[comps.ne_63rd_119]
+name = "119 NE 63rd St"
+address = "119 NE 63rd St, Miami, FL 33138"
+status = "active"
+website = "https://www.apartmentfinder.com/Florida/Miami-Apartments/119-Ne-63Rd-St-Apartments-bqrpjd9"
+distance_mi = 0.1
+notes = "Closest live 1 BR. Two-story older building, off-street parking. Size not posted."
+[comps.ne_63rd_119.features]
+
+[comps.ne_68th_180]
+name = "180 NE 68th St"
+address = "180 NE 68th St, Miami, FL 33138"
+status = "active"
+website = "https://www.redfin.com/FL/Miami/180-NE-68th-St-33138/unit-1/home/205522043"
+year_built = 1947
+distance_mi = 0.2
+notes = "Secured entry, shared laundry, off-street parking."
+[comps.ne_68th_180.features]
+controlled_access = true
+
+[comps.ne_71st_140]
+name = "140 NE 71st St"
+address = "140 NE 71st St, Miami, FL 33138"
+status = "active"
+website = "https://www.redfin.com/FL/Miami/140-NE-71st-St-33138/unit-04/apartment/197184421"
+year_built = 1954
+distance_mi = 0.3
+notes = "Remodeled, 1 parking space."
+[comps.ne_71st_140.features]
+
+[comps.ne_71st_180]
+name = "180 NE 71st St"
+address = "180 NE 71st St, Miami, FL 33138"
+status = "active"
+website = "https://www.redfin.com/FL/Miami/180-NE-71st-St-33138/unit-10/apartment/195129159"
+year_built = 1971
+distance_mi = 0.3
+notes = "Fully gated, 1 parking space."
+[comps.ne_71st_180.features]
+controlled_access = true
+
+[comps.ne_59th_155]
+name = "155 NE 59th St"
+address = "155 NE 59th St, Miami, FL 33137"
+status = "active"
+website = "https://www.redfin.com/FL/Miami/155-NE-59th-St-33137/unit-1/apartment/188527339"
+year_built = 1957
+distance_mi = 0.4
+notes = "Water included, 1 assigned space. Unit size not posted (ad shows building size)."
+[comps.ne_59th_155.features]
+utilities_included = true
+
+[comps.ne_60th_60]
+name = "60 NE 60th St"
+address = "60 NE 60th St, Miami, FL 33137"
+status = "active"
+website = "https://www.apartmentfinder.com/Florida/Miami-Apartments/60-Ne-60Th-St-Apartments-jtnb0e4"
+distance_mi = 0.3
+notes = "Water and trash included. Accepts housing vouchers."
+[comps.ne_60th_60.features]
+utilities_included = true
+
+[comps.nw_79th_60]
+name = "60 NW 79"
+address = "60 NW 79th St, Miami, FL 33150"
+status = "active"
+website = "https://www.redfin.com/FL/Miami/60-NW-79th-St-33150/home/200951206"
+year_built = 1959
+distance_mi = 0.8
+notes = "Best like-for-like: small professionally run older building. Gated, shared laundry. $50 application fee, $1,000 deposit. Posts live prices for several units."
+[comps.nw_79th_60.features]
+controlled_access = true
+
+[comps.nw_59th_ter_335]
+name = "335 NW 59th Ter"
+address = "335 NW 59th Ter, Miami, FL 33127"
+status = "active"
+website = "https://www.redfin.com/FL/Miami/335-NW-59th-Ter-33127/unit-A/apartment/203280323"
+year_built = 1927
+distance_mi = 0.6
+notes = "Renovated second-story cottage. ELECTRIC and water included, so the standard utilities value understates the difference."
+[comps.nw_59th_ter_335.features]
+utilities_included = true
+
+[comps.ne_70th_330]
+name = "330 NE 70th St"
+address = "330 NE 70th St, Miami, FL 33138"
+status = "active"
+website = "https://www.redfin.com/FL/Miami/330-NE-70th-St-33138/unit-5/home/206538869"
+year_built = 1949
+distance_mi = 0.4
+notes = "Remodeled, impact windows, private fenced yard."
+[comps.ne_70th_330.features]
+private_yard = true
+
+[comps.ne_1st_ave_5900]
+name = "5900 NE 1st Ave"
+address = "5900 NE 1st Ave, Miami, FL 33137"
+status = "active"
+website = "https://www.redfin.com/FL/Miami/5900-NE-1st-Ave-33137/unit-1/home/200756698"
+distance_mi = 0.4
+notes = "Fully renovated (quartz, stainless), private entrance, parking. Shows the renovated price level."
+[comps.ne_1st_ave_5900.features]
+
+[comps.nw_74th_101]
+name = "101 NW 74th St"
+address = "101 NW 74th St, Miami, FL 33150"
+status = "active"
+website = "https://www.redfin.com/FL/Miami/101-NW-74th-St-33150/unit-1/apartment/202694904"
+year_built = 1953
+distance_mi = 0.6
+notes = "Renovated kitchen and bath, parking. Shows the renovated price level."
+[comps.nw_74th_101.features]
+
+[comps.ne_miami_ct_8450]
+name = "8450 NE Miami Ct"
+address = "8450 NE Miami Ct, Miami, FL 33138"
+status = "active"
+website = "https://www.redfin.com/FL/Miami/8450-NE-Miami-Ct-33138/unit-4/apartment/202332866"
+year_built = 1965
+distance_mi = 1.2
+notes = "No laundry, parking."
+[comps.ne_miami_ct_8450.features]
+
+[comps.ne_miami_pl_6701]
+name = "6701 NE Miami Pl"
+address = "6701 NE Miami Pl, Miami, FL 33138"
+status = "watch"
+website = "https://www.apartments.com/6701-ne-miami-pl-miami-fl-unit-1/j5kr3w5/"
+year_built = 1954
+distance_mi = 0.1
+notes = "2 BR reference for later properties. Water and sewer included, washer/dryer hookups, fenced yard."
+[comps.ne_miami_pl_6701.features]
+utilities_included = true
+
+[comps.nw_62nd_56]
+name = "56 NW 62nd St"
+address = "56 NW 62nd St, Miami, FL 33150"
+status = "watch"
+website = "https://www.homes.com/miami-fl/little-haiti-neighborhood/apartments-for-rent/"
+year_built = 1960
+distance_mi = 0.2
+notes = "2 BR reference for later properties. Remodeled."
+[comps.nw_62nd_56.features]
+
+[comps.ne_67th_145]
+name = "145 NE 67th St"
+address = "145 NE 67th St, Miami, FL 33138"
+status = "watch"
+website = "https://redfin.com/neighborhood/146131/FL/Miami/Little-Haiti/cheap-apartments-for-rent"
+year_built = 1947
+distance_mi = 0.2
+notes = "2 BR reference for later properties. Price seen on the listing index only."
+[comps.ne_67th_145.features]
+
+[comps.ne_55th_120]
+name = "120 NE 55th St"
+address = "120 NE 55th St, Miami, FL 33137"
+status = "watch"
+website = "https://www.redfin.com/FL/Miami/120-NE-55th-St-33137/unit-3/apartment/178437446"
+year_built = 1953
+distance_mi = 0.7
+notes = "Listed as a 1 BR but described as a studio, no true size. Clarify before using."
+[comps.ne_55th_120.features]
+
+[comps.marine_plaza]
+name = "Marine Plaza"
+address = "660 NE 78th St, Miami, FL 33138"
+status = "watch"
+website = "https://www.rentcafe.com/apartments/fl/miami/marine-plaza-apartments/default.aspx"
+units = 66
+year_built = 1965
+distance_mi = 1.1
+notes = "Waterfront with pool, stronger location. Only a Nov 13 copy of its page could be read. Useful for a bigger or better-located later property."
+[comps.marine_plaza.features]
+pool = true
+controlled_access = true
+
+[comps.ne_78th_500]
+name = "500-534 NE 78th St"
+address = "500 NE 78th St, Miami, FL 33138"
+status = "watch"
+website = "https://www.rentcafe.com/apartments/fl/miami/500-northeast-78th-street/default.aspx"
+distance_mi = 1.0
+notes = "Three sister buildings near the Little River, stronger location."
+[comps.ne_78th_500.features]
+
+[comps.ne_69th_25]
+name = "25 NE 69th St (River 25)"
+address = "25 NE 69th St, Miami, FL 33138"
+status = "watch"
+website = "https://www.rentcafe.com/apartments/fl/miami/25-ne-69th-st/default.aspx"
+units = 2
+year_built = 1936
+distance_mi = 0.2
+notes = "2-3 BR, but rents are 'ask for pricing', so not usable under the public-rent rule."
+[comps.ne_69th_25.features]
+
+[comps.lafayette]
+name = "Lafayette / Lafayette Square"
+address = "150 NE 79th St, Miami, FL 33138"
+status = "drop"
+website = "https://www.rentcafe.com/housing/fl/miami/lafayette-1-2/default.aspx"
+year_built = 2007
+distance_mi = 0.8
+notes = "Income-restricted. Not a market comp."
+[comps.lafayette.features]
+
+[comps.nw_59th_147]
+name = "147 NW 59th St"
+address = "147 NW 59th St, Miami, FL 33127"
+status = "drop"
+website = "https://www.apartmentfinder.com/Florida/Miami-Apartments/147-Nw-59Th-St-Apartments-k5vggdc"
+units = 13
+year_built = 2026
+distance_mi = 0.4
+notes = "The low 'studio' prices are furnished rooms in shared apartments. Not a like unit."
+[comps.nw_59th_147.features]

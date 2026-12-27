@@ -128,9 +128,48 @@
         "zipCode": "37311"
       },
       "status": 200
+    },
+    {
+      "at": "2026-12-27T04:20:00+00:00",
+      "endpoint": "listings/rental/long-term",
+      "params": {
+        "address": "36 NE 65th St, Miami, FL 33138",
+        "radius": 1.25,
+        "status": "Active",
+        "propertyType": "Apartment|Multi-Family",
+        "limit": 500
+      },
+      "status": 200
+    },
+    {
+      "at": "2026-12-27T04:20:00+00:00",
+      "endpoint": "properties",
+      "params": {
+        "address": "36 NE 65th St, Miami, FL 33138"
+      },
+      "status": 200
+    },
+    {
+      "at": "2026-12-27T04:20:00+00:00",
+      "endpoint": "properties",
+      "params": {
+        "address": "35 NE 64th Ter, Miami, FL 33138"
+      },
+      "status": 404
+    },
+    {
+      "at": "2026-12-27T04:20:00+00:00",
+      "endpoint": "listings/rental/long-term",
+      "params": {
+        "address": "36 NE 65th St, Miami, FL 33138",
+        "radius": 0.12,
+        "status": "Inactive",
+        "limit": 500
+      },
+      "status": 200
     }
   ],
   "months": {
-    "2026-12": 15
+    "2026-12": 19
   }
 }
