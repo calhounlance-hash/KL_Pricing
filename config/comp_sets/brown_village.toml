@@ -1,0 +1,289 @@
+# Tracked comp set for Brown Village Apartments (48 units, Stone Mountain, GA). Proposed 2026-12-30, PENDING LC approval.
+# CoStar is used only to identify comps and physical facts. Rents, availability and specials come only from each
+# comp's public website or listing, in data/comp_surveys/brown_village/<date>.csv (kept out of the public repo).
+# distance_mi is straight-line from 33.80768,-84.18317.
+
+[comps.willow_lake]
+name = "Willow Lake"
+address = "5100 W Mountain St, Stone Mountain, GA 30083"
+status = "active"
+website = "https://www.redfin.com/GA/Stone-Mountain/Willow-Lake/apartment/179447821"
+units = 280
+year_built = 1972
+distance_mi = 0.1
+notes = "Next door. 2 BR has 2 baths and is larger. Special: 1 month free, or half off the first and second months."
+[comps.willow_lake.features]
+pool = true
+clubhouse = true
+fitness = true
+
+[comps.southern_oaks]
+name = "Southern Oaks"
+address = "5159 W Mountain Dr, Stone Mountain, GA 30083"
+status = "active"
+website = "https://www.apartments.com/southern-oaks-stone-mountain-ga/tf6d67c/"
+units = 165
+year_built = 1970
+distance_mi = 0.3
+notes = "Closest match in age, size and layout (2x1). Page lists both washer/dryer and hookups, so no washer/dryer credit taken. No special posted."
+[comps.southern_oaks.features]
+
+[comps.adar_golden_gate]
+name = "Adar at Golden Gate"
+address = "4900 Central Dr, Stone Mountain, GA 30083"
+status = "active"
+website = "https://www.redfin.com/GA/Stone-Mountain/Adar-at-Golden-Gate/apartment/162546825"
+units = 191
+year_built = 1972
+distance_mi = 0.5
+notes = "Redfin shows units available; ApartmentFinder shows none the same day. Confirm by phone."
+[comps.adar_golden_gate.features]
+pool = true
+
+[comps.shadow_trace]
+name = "Shadow Trace"
+address = "105 Trace Ter, Stone Mountain, GA 30083"
+status = "active"
+website = "https://www.apartmentfinder.com/Georgia/Stone-Mountain-Apartments/Shadow-Trace-Apartments-mx5gnmj"
+units = 81
+year_built = 1984
+distance_mi = 0.5
+notes = "One story, no amenities. \"Available soon\". Water billed by usage."
+[comps.shadow_trace.features]
+
+[comps.hairston_woods]
+name = "Hairston Woods"
+address = "1173 N Hairston Rd, Stone Mountain, GA 30083"
+status = "active"
+website = "https://www.redfin.com/GA/Stone-Mountain/Hairston-Woods/apartment/177392822"
+units = 240
+year_built = 1984
+distance_mi = 0.7
+notes = "Up to 6 weeks free on select homes. Required monthly fees: amenity, doorstep trash, pest, trash hauling."
+[comps.hairston_woods.features]
+pool = true
+fitness = true
+dog_park = true
+
+[comps.kasteel]
+name = "Kasteel at Stone Mountain"
+address = "854 Sheppard Rd, Stone Mountain, GA 30083"
+status = "active"
+website = "https://www.apartmentfinder.com/Georgia/Stone-Mountain-Apartments/Kasteel-At-Stone-Mountain-Apartments-jc12qd5"
+units = 102
+year_built = 1972
+distance_mi = 0.7
+notes = "Water included, not trash or sewer, so no utilities credit taken. Shows a \"Super Special\" without details; an October copy said two months free."
+[comps.kasteel.features]
+dog_park = true
+
+[comps.golden_gate_th]
+name = "Golden Gate Townhomes"
+address = "1 Chatfield Dr, Stone Mountain, GA 30083"
+status = "active"
+website = "https://www.apartments.com/golden-gate-townhomes-stone-mountain-ga/3dywydf/"
+units = 314
+distance_mi = 0.9
+notes = "Required monthly utilities fee covers water, sewer, trash and heat. Move-in special with no details. Page says built 2015, which looks like a renovation date."
+[comps.golden_gate_th.features]
+pool = true
+clubhouse = true
+fitness = true
+controlled_access = true
+utilities_included = true
+
+[comps.tucker_square]
+name = "Tucker Square"
+address = "1313 Stone Mill Way, Stone Mountain, GA 30083"
+status = "active"
+website = "https://www.apartmentfinder.com/Georgia/Stone-Mountain-Apartments/Tucker-Square-Apartments-0dqcrw1"
+units = 276
+year_built = 1972
+distance_mi = 0.9
+notes = "Rent and two months free on select units are on the 12/30 search page; plan size and required fees are from an October copy of its own page."
+[comps.tucker_square.features]
+pool = true
+clubhouse = true
+fitness = true
+utilities_included = true
+
+[comps.lakeview]
+name = "Lakeview"
+address = "1401 N Hairston Rd, Stone Mountain, GA 30083"
+status = "active"
+website = "https://www.apartmentfinder.com/Georgia/Stone-Mountain-Apartments/Lakeview-Apartments-xvv5fvp"
+units = 540
+year_built = 1970
+distance_mi = 1.1
+notes = "Two months free if moved in by December 31, so this special may end. Unrenovated 1.5-bath plan used."
+[comps.lakeview.features]
+pool = true
+clubhouse = true
+controlled_access = true
+
+[comps.polo_club]
+name = "Polo Club"
+address = "100 Ashley Creek Cir, Stone Mountain, GA 30083"
+status = "active"
+website = "https://www.apartments.com/polo-club-apartments-stone-mountain-ga/1s3lyj6/"
+units = 224
+year_built = 1984
+distance_mi = 1.7
+notes = "2x1 units open mid-January to mid-February. Redfin shows a lower \"from\" price the same day."
+[comps.polo_club.features]
+pool = true
+clubhouse = true
+fitness = true
+
+[comps.the_pointe]
+name = "The Pointe"
+address = "5130 E Ponce De Leon Ave, Stone Mountain, GA 30083"
+status = "active"
+website = "https://www.apartmentfinder.com/Georgia/Stone-Mountain-Apartments/The-Pointe-Apartments"
+units = 356
+year_built = 1987
+distance_mi = 1.9
+notes = "Best amenities in the set. No special posted."
+[comps.the_pointe.features]
+pool = true
+clubhouse = true
+fitness = true
+controlled_access = true
+washer_dryer = true
+
+[comps.ashgrove]
+name = "Ashgrove"
+address = "481 Hambrick Rd, Stone Mountain, GA 30083"
+status = "active"
+website = "https://www.apartments.com/ashgrove-apartments-stone-mountain-ga/2bfzp39/"
+units = 92
+year_built = 1984
+distance_mi = 2.2
+notes = "One story, no amenities. Monthly charge covers water, sewer and trash. Accepts Section 8."
+[comps.ashgrove.features]
+utilities_included = true
+
+[comps.jackson_brown]
+name = "Jackson Brown Courts"
+address = "1055 Lancashire Cir, Stone Mountain, GA 30083"
+status = "watch"
+website = "https://www.apartments.com/jackson-brown-courts-stone-mountain-ga/4bvk4kh/"
+units = 64
+year_built = 1981
+distance_mi = 0.4
+notes = "2 BR has 2 baths. Current page shows no floor plans or rents."
+[comps.jackson_brown.features]
+pool = true
+utilities_included = true
+
+[comps.the_vue]
+name = "The Vue at Stone Mountain"
+address = "4969 Central Dr, Stone Mountain, GA 30083"
+status = "watch"
+website = "https://www.apartments.com/the-vue-stone-mountain-ga/3l0zdbg/"
+distance_mi = 0.3
+notes = "Shows a \"from\" rent, but no plan sizes, units or special posted."
+[comps.the_vue.features]
+pool = true
+clubhouse = true
+
+[comps.mountain_place]
+name = "Mountain Place"
+address = "4719 Central Dr, Stone Mountain, GA 30083"
+status = "watch"
+website = "https://www.apartmentfinder.com/Georgia/Stone-Mountain-Apartments/Mountain-Place-Apartments-x1sh0np"
+units = 168
+year_built = 1972
+distance_mi = 0.8
+notes = "One month free, but only an October copy of its plans could be read."
+[comps.mountain_place.features]
+pool = true
+controlled_access = true
+
+[comps.park_at_500]
+name = "Park at 500"
+address = "500 Hambrick Rd, Stone Mountain, GA 30083"
+status = "watch"
+website = "https://www.apartments.com/park-at-500-stone-mountain-ga/ljv7sdg/"
+units = 556
+year_built = 1971
+distance_mi = 2.0
+notes = "2x2, 1,200 sf with up to two months free, but availability is by phone only."
+[comps.park_at_500.features]
+pool = true
+clubhouse = true
+fitness = true
+controlled_access = true
+
+[comps.bolden_pines]
+name = "Bolden Pines"
+address = "2784 Kelly Lake Rd, Decatur, GA 30032"
+status = "watch"
+website = "https://apartments.com/bolden-pines-apartments-decatur-ga/dfn7zjk"
+units = 40
+year_built = 1965
+distance_mi = 8.2
+notes = "From the CoStar list. Very similar building, water, sewer and trash included, but a different submarket."
+[comps.bolden_pines.features]
+utilities_included = true
+
+[comps.white_oak]
+name = "White Oak Townhomes"
+address = "2721 White Oak Dr, Decatur, GA 30032"
+status = "watch"
+website = "https://www.apartments.com/white-oak-townhomes-decatur-ga/ssx57e5"
+units = 35
+year_built = 1970
+distance_mi = 7.1
+notes = "From the CoStar list. 2x1.5, 1,100 sf with one month free. Different submarket."
+[comps.white_oak.features]
+townhome = true
+
+[comps.nissan_golden_gate]
+name = "Nissan Golden Gate"
+address = "1075 N Hairston Rd, Stone Mountain, GA 30083"
+status = "drop"
+website = "https://www.apartments.com/nissan-golden-gate-stone-mountain-ga/ywke6vr/"
+units = 280
+year_built = 1967
+distance_mi = 0.6
+notes = "Posts income limits."
+[comps.nissan_golden_gate.features]
+pool = true
+clubhouse = true
+utilities_included = true
+
+[comps.spring_chase]
+name = "Spring Chase"
+address = "4949 Memorial Dr, Stone Mountain, GA 30083"
+status = "drop"
+website = "https://www.apartments.com/spring-chase-apartments-stone-mountain-ga/6fzvkzr/"
+units = 380
+year_built = 1972
+distance_mi = 2.9
+notes = "Posts income limits."
+[comps.spring_chase.features]
+pool = true
+clubhouse = true
+
+[comps.oxford_village]
+name = "Oxford Village Townhomes"
+address = "481 Moore St, Oxford, GA 30054"
+status = "drop"
+website = "https://www.apartments.com/oxford-village-townhomes-oxford-ga/9j13tc6"
+units = 40
+distance_mi = 21.9
+notes = "From the CoStar list. About 22 miles away."
+[comps.oxford_village.features]
+controlled_access = true
+
+[comps.villages_on_ram]
+name = "Villages on Ram"
+address = "150 Ram Dr, Covington, GA 30014"
+status = "drop"
+website = "https://www.apartments.com/villages-at-ram-covington-ga/v63jjef/"
+units = 40
+year_built = 2026
+distance_mi = 22.5
+notes = "From the CoStar list. New 2026 construction, about 22 miles away."
+[comps.villages_on_ram.features]
