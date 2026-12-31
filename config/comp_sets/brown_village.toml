@@ -1,4 +1,4 @@
-# Tracked comp set for Brown Village Apartments (48 units, Stone Mountain, GA). Proposed 2026-12-30, PENDING LC approval.
+# Tracked comp set for Brown Village Apartments (48 units, Stone Mountain, GA). Proposed 2026-12-30, APPROVED by LC 2026-12-30 with Bolden Pines added.
 # CoStar is used only to identify comps and physical facts. Rents, availability and specials come only from each
 # comp's public website or listing, in data/comp_surveys/brown_village/<date>.csv (kept out of the public repo).
 # distance_mi is straight-line from 33.80768,-84.18317.
@@ -218,12 +218,12 @@ controlled_access = true
 [comps.bolden_pines]
 name = "Bolden Pines"
 address = "2784 Kelly Lake Rd, Decatur, GA 30032"
-status = "watch"
+status = "active"
 website = "https://apartments.com/bolden-pines-apartments-decatur-ga/dfn7zjk"
 units = 40
 year_built = 1965
 distance_mi = 8.2
-notes = "From the CoStar list. Very similar building, water, sewer and trash included, but a different submarket."
+notes = "From the CoStar list. Very similar building, water, sewer and trash included. Different submarket; LC added it 2026-12-30."
 [comps.bolden_pines.features]
 utilities_included = true
 
