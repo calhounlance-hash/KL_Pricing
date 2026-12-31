@@ -25,9 +25,12 @@ from .config import Config
 from . import expirations as xp
 from .renewals import renewal_offers
 from . import amenities as am
-from .fees import subject_leveling
+from .advertised import ad_check, is_loss_leader, is_marketed, leader_rows
+from .entrata import unit_base_rent, unit_fees
+from .fees import subject_fee_total, subject_leveling
 from .leader import suggest as suggest_leader
 from .presentation import present_concession, present_rent
+from .specials import current_special, lease_check_flags, recent_concessions
 
 LEASED_STATUSES = {3, 4, 5}  # Future, Current, Notice
 
@@ -70,6 +73,9 @@ class PlanRecommendation:
     term_grid: list[dict]
     drivers: list[str] = field(default_factory=list)
     signals: dict = field(default_factory=dict)
+    # Required monthly fees Entrata's quoted rent includes. Every rent above is base rent, before these.
+    fees_in_rent: float = 0.0
+    loss_leaders: list[str] = field(default_factory=list)
 
     def row(self) -> dict:
         return {
@@ -84,6 +90,10 @@ class PlanRecommendation:
             "recommended_base": self.recommended_base,
             "recommended_concession_weeks": self.recommended_concession_weeks,
             "recommended_effective": _r(self.recommended_effective),
+            "required_fees_in_rent": self.fees_in_rent,
+            "current_total": _r(self.current_base + self.fees_in_rent) if self.current_base else None,
+            "recommended_total": _r(self.recommended_base + self.fees_in_rent) if self.recommended_base else None,
+            "loss_leader_units": "; ".join(self.loss_leaders),
         }
 
 
@@ -175,7 +185,7 @@ def expiration_counts(leases: list[dict], applicant_weight: float) -> Counter:
 
 def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list[dict], rentcast: dict,
               today: date, leads: list[dict] | None = None, lead_events: list[dict] | None = None,
-              charges: list[dict] | None = None) -> dict:
+              charges: list[dict] | None = None, ads: list[dict] | None = None, ads_date: str | None = None) -> dict:
     cc, pc, dc, lc, ec, kc, gc = (cfg.section(s) for s in
                                   ("comps", "positioning", "demand", "leaseup", "expirations", "concessions", "guardrails"))
     total_units = int(cfg.prop.get("total_units") or len(units))
@@ -195,6 +205,8 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
         sf = subject_leveling(cfg)
         if sf:
             subject["_fees"] = sf
+    else:
+        sf = None
     leased = leased_units_by_plan(leases)
     leased_ids = set().union(*leased.values()) if leased else set()
     leased_share = len(leased_ids) / max(total_units, 1)
@@ -209,8 +221,12 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
     unleased = {p: sum(1 for u in units_by_plan[p] if str(u["unit_id"]) not in leased_ids) for p in plans}
     pace = lease_pace(leases, plans, unleased, today, lc["pace_window_days"], lc["applicant_weight"])
 
-    active_weeks = [s["weeks_free"] for s in specials if s["active"] and s.get("weeks_free")]
-    current_weeks = max(active_weeks) if active_weeks else 0.0
+    special = current_special(specials, today)
+    current_weeks = special["weeks_free"]
+    # A special that needs a longer lease is spread over that lease, not over 12 months.
+    special_term = max(term, (special["special"] or {}).get("lease_term_months") or term)
+    given = recent_concessions(leases, today)
+    special_flags = special["flags"] + lease_check_flags(current_weeks, given)
     expirations = expiration_counts(leases, lc["applicant_weight"])
     season = xp.seasonal_index(cfg, leads, today)
     season_adj, season_idx = xp.seasonal_price_adj(cfg, season, today)
@@ -234,6 +250,7 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
     ac = cfg.section("amenity_premiums")
     reg = am.load_registry(cfg.key) if ac.get("enabled") else {"premiums": {}, "units": {}, "match": {}}
 
+    low_units: list[dict] = []
     results: list[PlanRecommendation] = []
     unit_rows: list[dict] = []
     for p in plans:
@@ -242,14 +259,30 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
         subj_p = subject
         if subject is not None and fp.garage_cars is not None:
             subj_p = {**subject, "garage_cars": fp.garage_cars}
+        known = [f for u in plan_units if (f := unit_fees(u)) is not None]
+        fees_in_rent = median(known) if known else 0.0
+        if subject is not None and known:
+            subj_p = {**subj_p, "_fees_in_rent": fees_in_rent, "_fee_total": subject_fee_total(cfg, fees_in_rent, sf)}
         mr = market_rent_for(fp, comps, (rentcast.get("avm") or {}).get(p), cfg, today, subj_p)
         # Current asking rent: from units being marketed (vacant or on notice) when there are any,
         # since occupied units' list rents can be stale; otherwise from every unit of the plan.
-        marketed = [u for u in plan_units if "(Available)" in (u.get("status") or "")] or plan_units
-        asks = [u.get("rent_12mo") or u.get("asking_rent") for u in marketed if (u.get("rent_12mo") or u.get("asking_rent"))]
+        # Units Entrata tags as loss leaders never set the plan's rent.
+        leaders = [u for u in plan_units if is_loss_leader(u, cfg)]
+        regular = [u for u in plan_units if not is_loss_leader(u, cfg)]
+        pools = [("", [u for u in regular if is_marketed(u)]),
+                 ("Only loss leaders are open, so today's rent comes from the plan's other units", regular),
+                 ("Every unit in the plan is a loss leader, so today's rent is a loss-leader rent", leaders)]
+        asks, ask_note = next(((a, n) for n, us in pools if (a := [b for u in us if (b := unit_base_rent(u))])), ([], ""))
         cur_base = median(asks) if asks else None
-        cur_eff = effective_rent(cur_base, current_weeks, term) if cur_base else None
+        cur_eff = effective_rent(cur_base, current_weeks, special_term) if cur_base else None
+        ll_rows = leader_rows(cfg, p, plan_units, cur_base)
+        low_units.extend(ll_rows)
+        open_leaders = [r["unit_number"] for r in ll_rows if r["tagged"]]
         drivers: list[str] = []
+        if open_leaders:
+            drivers.append(f"Loss leaders left out of today's rent (tagged in Entrata): {', '.join(open_leaders)}")
+        if ask_note and any(is_marketed(u) for u in leaders):
+            drivers.append(ask_note)
         signals: dict = {"stage": stage}
 
         # demand ---------------------------------------------------------------
@@ -409,13 +442,16 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
             prem, parts = am.unit_premium(reg, u, ac.get("apply_statuses", ["approved"]))
             pprem, pparts = am.unit_premium(reg, u, ac.get("show_statuses", ["proposed"]))
             unit_prem[str(u["unit_number"])] = prem + pprem
-            ucur = u.get("rent_12mo") or u.get("asking_rent")
+            ucur = unit_base_rent(u)
+            leader = is_loss_leader(u, cfg)
             u_base = rec_base
             if rec_base and prem:
                 u_base = present_rent(rec_base + prem, ucur, prc).price if prc.get("enabled") else _round_to(rec_base + prem, gc["rounding"])
             u_prop = None
             if rec_base and pprem:
                 u_prop = present_rent(rec_base + prem + pprem, ucur, prc).price if prc.get("enabled") else _round_to(rec_base + prem + pprem, gc["rounding"])
+            if leader and ucur:   # hold the leader's own price; never above the rest of the plan
+                u_base, u_prop = (min(ucur, rec_base) if rec_base else ucur), None
             udom = days_on_market(u, today)
             extra = dom_adjustment(udom, dc) - dom_adj
             adj_bldg = str(u.get("building")) in {str(b) for b in con_info.get("adjacent_buildings", [])}
@@ -425,20 +461,22 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
             unit_rows.append({
                 "unit_number": u["unit_number"], "floorplan": p, "status": u["status"],
                 "available_date": u["available_date"], "days_on_market": udom,
-                "current_rent": u.get("rent_12mo") or u.get("asking_rent"),
+                "current_rent": ucur,
                 "recommended_base": u_base,
                 "plan_base": rec_base,
                 "amenity_premium": prem, "premiums": "; ".join(parts),
                 "proposed_premium": pprem, "proposed_premiums": "; ".join(pparts),
                 "base_with_proposed": u_prop,
-                "recommended_concession_weeks": min(kc["max_weeks"], rec_weeks + extra_weeks) if kc["enabled"] else 0,
-                "aged_unit_extra_weeks": extra_weeks,
+                "recommended_concession_weeks": (0 if not kc["enabled"] else rec_weeks if leader
+                                                 else min(kc["max_weeks"], rec_weeks + extra_weeks)),
+                "aged_unit_extra_weeks": 0.0 if leader else extra_weeks,
                 "next_to_construction": adj_bldg,
+                "loss_leader": leader,
             })
 
         if prc.get("enabled") and rec_weeks and rec_base:
             signals["concession_display"] = present_concession(rec_weeks, rec_base, prc)
-        ll = suggest_leader(cfg, p, fp_sig, avail, today, rec_base, cur_base, pace_applied, unit_prem)
+        ll = suggest_leader(cfg, p, fp_sig, avail, today, rec_base, cur_base, pace_applied, unit_prem, ll_rows)
         if ll:
             signals["loss_leader"] = ll
             if ll.get("suggested"):
@@ -449,13 +487,17 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
             market=mr, current_base=cur_base, current_concession_weeks=current_weeks, current_effective=cur_eff,
             demand_adj_pct=demand, dom_adj_pct=dom_adj, target_effective=target_eff,
             recommended_base=rec_base, recommended_concession_weeks=rec_weeks, recommended_effective=rec_eff,
-            term_grid=grid, drivers=drivers, signals=signals))
+            term_grid=grid, drivers=drivers, signals=signals, fees_in_rent=fees_in_rent, loss_leaders=open_leaders))
 
+    base_plans = {p for p in plans if any(unit_fees(u) is not None for u in units_by_plan[p])}
     return {
         "property": cfg.prop.get("name"), "as_of": today.isoformat(), "stage": stage,
         "leased_units": len(leased_ids), "total_units": total_units, "leased_share": round(leased_share, 3),
         "current_specials": [s for s in specials if s["active"]],
-        "plans": results, "units": unit_rows,
+        "special_check": {"special": special["special"], "weeks_free": current_weeks, "recent_leases": given,
+                          "flags": special_flags},
+        "plans": results, "units": unit_rows, "loss_leaders": low_units,
+        "ad_check": ad_check(cfg, results, units, ads or [], ads_date),
         "comp_set": {"survey": compset_info.get("survey"), "used": compset_info.get("used", []),
                      "skipped": compset_info.get("skipped", []),
                      "status": {k: v.get("status") for k, v in compset_info.get("comp_set", {}).items()}},
@@ -463,7 +505,7 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
         "amenity_premiums": {
             "premiums": reg["premiums"],
             "review": am.review(cfg, reg, units, leased_ids, stage, today) if ac.get("enabled") else [],
-            "implied_spread": am.implied_spread(units),
+            "implied_spread": am.implied_spread(units, {str(u["unit_id"]) for u in units if is_loss_leader(u, cfg)}),
             "intake": am.intake_rows(cfg, units, reg),
         },
         "fees": _fees(cfg, compset_info, leases, charges, today),
@@ -480,7 +522,8 @@ def recommend(cfg: Config, units: list[dict], leases: list[dict], specials: list
         "renewals": renewal_offers(cfg, leases, {r.floorplan: r.market.market_rent for r in results if r.market.market_rent},
                                    profile, caps, season, today,
                                    plan_new_lease={r.floorplan: r.recommended_effective for r in results
-                                                   if r.recommended_effective}, exposure_scale=xscale),
+                                                   if r.recommended_effective}, exposure_scale=xscale,
+                                   base_plans=base_plans),
     }
 
 

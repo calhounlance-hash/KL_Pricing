@@ -19,6 +19,8 @@ market stats). No nonpublic competitor data is pooled or used.
 | `data/comp_surveys/<property>/<date>.csv` | Rents, fees, specials and availability captured from each comp's **public** website. |
 | `src/kl_pricing/compset.py` | Loads the comp set and latest survey; normalizes quoted prices to total monthly effective cost. |
 | `src/kl_pricing/comps.py` | Comp selection, adjustment (size, bedrooms, loft, age, stale listings) and weighting. |
+| `src/kl_pricing/specials.py` | Reads posted specials: weeks free, term, end date, limits, and flags. |
+| `src/kl_pricing/advertised.py` | Loss-leader tags from Entrata, low-priced units, and the advertised-price check. |
 | `src/kl_pricing/recommend.py` | Baseline recommender: market rent, demand and days-on-market adjustments, base vs. concession levers, lease-term grid. |
 | `data/entrata/<property>/<date>/` | Sanitized daily snapshots (units, floor plans, leases, specials). |
 | `data/rentcast/` | Cached RentCast responses and `usage.json` call ledger. |
@@ -40,6 +42,18 @@ market stats). No nonpublic competitor data is pooled or used.
 - **Loss leader** (`leader.py`, `[loss_leader]`). Suggests one unit per plan at a sharp "from" price, keeping
   the rest at full rent, only when the plan is short on traffic (prospects convert normally) and has 3+
   vacancies. Never when people tour and don't apply, or applications stall. The least desirable unit leads.
+  A unit is an actual loss leader while Entrata carries a "Loss Leader" amenity on it (`advertised.py`,
+  `entrata_amenity_names`). Tagged units never set the plan's rent, keep their own price, and stop a second
+  leader from being suggested. A low price without the tag is flagged in `loss_leader_units.csv`, never assumed.
+- **Base rent and fees.** Entrata's quoted rent can include required monthly fees; its base rent is kept apart.
+  Every current and recommended rent is base rent. Comps are compared on total monthly cost, then our required
+  fees come off once. `required_fees_in_rent`, `current_total` and `recommended_total` show the total.
+- **Specials** (`specials.py`). Reads weeks free, the lease term a special needs, its end date and "select units"
+  or "up to" limits. A dated special stops counting after its date; text that can't be read is flagged, never
+  silently zero. The posted special is compared with concessions on new leases from the last 90 days.
+- **Ad check** (`ad_check.csv`). Put advertised prices in `data/ad_checks/<key>/<date>.csv` (`floorplan`,
+  `advertised_rent`, `advertised_fees`, `source`); each run compares them with the lowest open unit in Entrata and
+  today's rent here. The folder is gitignored because it holds rents.
 - **Fees** (`fees.py`, `config/fees/<key>.toml`, `[comps.<id>.fees]`, `[fees]`). Our fee schedule and each
   comp's, what each costs and what it is worth to the renter, viewed separately from rent. Only required monthly
   fees enter the weekly pricing; one-time fees (application, admin, pet fees) are tracked, never priced. Leveling credits required services (usage

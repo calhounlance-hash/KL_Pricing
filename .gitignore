@@ -82,3 +82,6 @@ data/recommendations/ne_65th_36/
 data/entrata/brown_village/
 data/comp_surveys/brown_village/
 data/recommendations/brown_village/
+
+# Advertised prices for the weekly ad check: rents stay off the public repo.
+data/ad_checks/

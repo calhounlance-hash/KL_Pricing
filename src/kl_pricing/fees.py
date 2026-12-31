@@ -93,6 +93,18 @@ def comp_fee_value(meta: dict, survey_fees: float, fc: dict) -> tuple[float, str
     return round(survey_fees * fc["unknown_fee_value_share"], 2), "assumed"
 
 
+def subject_fee_total(cfg: Config, in_rent: float, leveling: dict | None) -> float:
+    """All required monthly fees on top of our base rent.
+
+    ``in_rent`` is what Entrata's quoted rent already includes. With a fee schedule, add the required fees
+    billed outside the rent. Without one, the configured figure and Entrata's may describe the same fee, so the
+    larger one counts, never both.
+    """
+    if leveling:
+        return in_rent + leveling["outside_rent"]
+    return max(in_rent, float(cfg.section("subject_features").get("required_monthly_fees", 0) or 0))
+
+
 def subject_leveling(cfg: Config) -> dict | None:
     """What leveling needs about our own fees, or None to keep the old fee rule."""
     fc = cfg.section("fees")

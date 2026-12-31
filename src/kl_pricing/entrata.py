@@ -15,6 +15,8 @@ from typing import Any, Iterable
 
 import requests
 
+from .specials import parse_special, special_text
+
 BASE_URL = "https://apis.entrata.com/ext/orgs/{org}/v1/{service}"
 DEFAULT_ORG = "homerivergroup"
 
@@ -151,11 +153,12 @@ def normalize_units(units_result: dict) -> list[dict]:
             amenities = [a.get("name") for space in _as_list((unit.get("unitSpaces") or {}).get("unitSpace"))
                          for a in _as_list((space.get("amenities") or {}).get("amenity"))]
             for space in _as_list((unit.get("unitSpaces") or {}).get("unitSpace")):
-                term_rents = {}
+                term_rents, term_base = {}, {}
                 for tr in _as_list((space.get("rent") or {}).get("termRent")):
                     t = _term_months(tr.get("leaseTerm"))
                     if t is not None:
                         term_rents[t] = _money(tr.get("rent"))
+                        term_base[t] = _money(tr.get("baseRent"))
                 rows.append({
                     "property_id": prop.get("propertyId"),
                     "unit_id": unit.get("id"),
@@ -172,10 +175,32 @@ def normalize_units(units_result: dict) -> list[dict]:
                     "asking_rent": _money(space.get("effectiveRent")),
                     "rent_12mo": term_rents.get(12),
                     "term_rents": term_rents,
+                    "base_rent_12mo": term_base.get(12),
+                    "required_fees": _fees_in_rent(term_rents, term_base),
                     "web_visible": space.get("webVisible"),
                     "amenities": sorted(set(a for a in amenities if a)),
                 })
     return rows
+
+
+def _fees_in_rent(term_rents: dict, term_base: dict) -> float | None:
+    """Required monthly fees inside Entrata's ``rent`` (rent minus baseRent); None when base rent isn't given."""
+    for t in sorted(term_rents, key=lambda t: t != 12):
+        if term_rents[t] and term_base.get(t):
+            return round(term_rents[t] - term_base[t], 2)
+    return None
+
+
+def unit_fees(u: dict) -> float | None:
+    return u.get("required_fees")
+
+
+def unit_base_rent(u: dict) -> float | None:
+    """Asking base rent. Snapshots saved before base rent was kept fall back to the total."""
+    if u.get("base_rent_12mo"):
+        return u["base_rent_12mo"]
+    total = u.get("rent_12mo") or u.get("asking_rent")
+    return total - (unit_fees(u) or 0.0) if total else None
 
 
 def normalize_floorplans(avail_result: dict) -> list[dict]:
@@ -199,41 +224,20 @@ def normalize_floorplans(avail_result: dict) -> list[dict]:
     return rows
 
 
-MONTHS_FREE_RE = re.compile(r"(\w+)\s+months?'?s?\s+free", re.I)
-WEEKS_FREE_RE = re.compile(r"(\w+)\s+weeks?'?s?\s+free", re.I)
-_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "eight": 8, "half": 0.5}
-
-
-def _num(word: str) -> float | None:
-    w = word.lower()
-    if w in _WORDS:
-        return float(_WORDS[w])
-    try:
-        return float(w)
-    except ValueError:
-        return None
-
-
 def normalize_specials(specials_result: dict) -> list[dict]:
-    """Active concessions, with a best-effort parse of 'N months/weeks free'."""
+    """Concessions with weeks free, required lease term, end date and limits read from the text."""
     prop = ((specials_result.get("PhysicalProperty") or {}).get("Property")) or {}
     out = []
     for c in _as_list(prop.get("Concession")):
-        text = " ".join(str(c.get(k) or "") for k in ("DescriptionHeader", "DescriptionBody", "DescriptionFooter"))
-        weeks = None
-        if m := MONTHS_FREE_RE.search(text):
-            n = _num(m.group(1))
-            weeks = round(n * 52 / 12, 2) if n is not None else None
-        elif m := WEEKS_FREE_RE.search(text):
-            weeks = _num(m.group(1))
-        out.append({
+        row = {
             "active": bool((c.get("@attributes") or {}).get("Active")),
             "header": c.get("DescriptionHeader"),
             "body": c.get("DescriptionBody"),
+            "footer": c.get("DescriptionFooter"),
             "recipients": c.get("RecipientTypes"),
             "value": _money(c.get("Value")),
-            "weeks_free": weeks,
-        })
+        }
+        out.append({**row, **parse_special(special_text(row))})
     return out
 
 

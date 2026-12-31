@@ -56,8 +56,8 @@ townhome = true
 utilities_included = false
 garage_cars = 0
 pedestrian_score = 80
-# Entrata's unit "rent" already includes the required monthly charges on top of base rent. Current and recommended rents here are on that all-in basis, so
-# comps are compared on total monthly cost and nothing is taken back off.
+# Entrata's unit "rent" includes the required monthly charges; base rent comes separately and is what gets priced.
+# Those charges are read from Entrata each run and taken off the comps' total monthly cost, so nothing is set here.
 required_monthly_fees = 0
 
 [comps]
@@ -77,5 +77,6 @@ weeks_curve = [[0.85, 6.0], [0.90, 4.0], [0.925, 2.0], [0.95, 0.0]]
 listing_property_types = ["Townhouse", "Apartment"]
 
 [renewals]
-# Entrata unit rents (and so market rent here) include $24 of required monthly charges; lease "rent" does not.
+# Entrata's total unit rent includes $24 of required monthly charges; lease "rent" does not. Used only for plans
+# with no base rent from Entrata.
 market_fee_basis_usd = 24

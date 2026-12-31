@@ -173,6 +173,8 @@ def feature_adjustment(c: Comp, subject: dict | None, adj: dict) -> float:
         fee_value = sf["value"] - (c.fee_value or 0.0)
     else:
         fees = -float(subject.get("required_monthly_fees", 0) or 0)
+    if "_fee_total" in subject:   # Entrata gave base rent: take off every required fee so market rent is a base rent
+        fees = -subject["_fee_total"]
     adj["amenities_usd"], adj["garage_usd"], adj["walk_usd"], adj["fees_usd"] = amen, garage, walk + loc, fees
     adj["fee_value_usd"] = fee_value
     return amen + garage + walk + loc + fees + fee_value
@@ -331,6 +333,8 @@ def market_rent_for(fp: FloorPlan, comps: list[Comp], avm_entry: dict | None, cf
         public = [a for a in public if abs(a.adjusted_rent / mid - 1) <= band]
     rc_rent = weighted_median([a.adjusted_rent for a in public], [a.weight for a in public]) if public else None
     avm_rent = (avm_entry or {}).get("data", {}).get("rent") if avm_entry else None
+    if avm_rent and subject:   # the AVM stands in for our quoted rent, which includes these fees
+        avm_rent -= subject.get("_fees_in_rent", 0.0)
     if rc_rent and avm_rent:
         dev = cc["avm_max_deviation_pct"]
         avm_used = min(max(avm_rent, rc_rent * (1 - dev)), rc_rent * (1 + dev))

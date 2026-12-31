@@ -80,12 +80,13 @@ def intake_rows(cfg: Config, units: list[dict], reg: dict) -> list[dict]:
     return rows
 
 
-def implied_spread(units: list[dict]) -> list[dict]:
-    """Asking rents that differ inside a plan: premiums already in Entrata rents that no registry explains yet."""
+def implied_spread(units: list[dict], skip: set[str] | frozenset = frozenset()) -> list[dict]:
+    """Asking rents that differ inside a plan: premiums already in Entrata rents that no registry explains yet.
+    ``skip``: unit ids left out (loss leaders, whose low price would make every other unit look like a premium)."""
     by: dict[str, list[dict]] = {}
     seen = set()
     for u in units:
-        if u.get("unit_id") in seen:
+        if u.get("unit_id") in seen or str(u.get("unit_id")) in skip:
             continue
         seen.add(u.get("unit_id"))
         r = u.get("rent_12mo") or u.get("asking_rent")

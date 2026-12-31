@@ -6,6 +6,7 @@ import json
 from datetime import date
 from pathlib import Path
 
+from .advertised import load_ads
 from .config import DATA_DIR, load_config
 from .pull import latest_snapshot, load_lead_events, load_leads, load_rentcast, pull_entrata, pull_leads, pull_rentcast
 from .recommend import recommend
@@ -20,10 +21,11 @@ def run_recommend(key: str, as_of: date | None = None, data_dir: Path = DATA_DIR
     cfg = load_config(key)
     snap = latest_snapshot(cfg, data_dir)
     today = as_of or date.fromisoformat(snap.name)
+    ads_date, ads = load_ads(cfg.key, today, data_dir)
     rec = recommend(cfg, _load(snap, "units"), _load(snap, "leases"), _load(snap, "specials"),
                     load_rentcast(cfg, data_dir), today, leads=load_leads(cfg, data_dir),
                     lead_events=load_lead_events(cfg, data_dir),
-                    charges=_load(snap, "charges") if (snap / "charges.json").exists() else None)
+                    charges=_load(snap, "charges") if (snap / "charges.json").exists() else None, ads=ads, ads_date=ads_date)
     return write_outputs(cfg, rec, data_dir)
 
 

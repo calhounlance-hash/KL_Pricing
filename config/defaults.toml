@@ -359,6 +359,10 @@ discount_pct = 0.06         # leader rent vs. the rest of the plan (placeholder)
 min_discount_pct = 0.04
 max_discount_pct = 0.10
 # The rest of the plan then skips the traffic-limited pace cut it would otherwise take.
+# A unit is a loss leader only while Entrata carries one of these amenities on it (LC 2026-12-31).
+entrata_amenity_names = ["Loss Leader"]
+below_plan_flag_pct = 0.04  # an untagged open unit this far under its plan is flagged, not treated as a leader
+ad_tolerance_usd = 5        # advertised price within this of the lowest open unit counts as a match
 
 [fees]
 # Fees and other charges (LC 2026-12-19). Schedules: config/fees/<key>.toml (ours) and
