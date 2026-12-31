@@ -30,7 +30,9 @@ def render_markdown(rec: dict) -> str:
     for s in rec["current_specials"]:
         lines.append(f"Active special: {s['header']}"
                      + (f" (~{s['weeks_free']:g} weeks free)" if s.get("weeks_free") else ""))
-    lines += ["", "Effective rents assume a 12-month lease with the concession spread over the term.", "",
+    lines += [f"- {x}" for x in (rec.get("special_check") or {}).get("flags", [])]
+    lines += ["", "All rents are base rent, before required monthly fees. Effective rents assume a 12-month lease with "
+              "the concession spread over the term.", "",
               "| Floor plan | Units (leased) | Market rent | Current base | Current weeks free | Current effective "
               "| Rec. base | Rec. weeks free | Rec. effective |",
               "|---|---|---|---|---|---|---|---|---|"]
@@ -106,9 +108,27 @@ def render_markdown(rec: dict) -> str:
             lines.append(f"| {r['unit_number']} | {r['floorplan']} | {r['lease_end'] or 'MTM'} | {r['offer_by']} "
                          f"| {_money(r['current_rent'])} | {_money(r['market_rent'])} | {_money(r['rec_rent_12'])} "
                          f"| {r['rec_increase_pct']:+.1%} | {r['expected_retention']:.0%} | {r['promote_term']} mo | {r['notes']} |")
-    lines += render_presentation(rec) + render_premiums(rec) + render_fees(rec)
+    lines += render_advertised(rec) + render_presentation(rec) + render_premiums(rec) + render_fees(rec)
     lines += ["", "Data: Entrata (own data) and RentCast public listings and AVM. No nonpublic competitor data.", ""]
     return "\n".join(lines)
+
+
+def render_advertised(rec: dict) -> list[str]:
+    lines = []
+    if rec.get("loss_leaders"):
+        lines += ["", "## Loss leaders and low-priced units", "",
+                  "| Unit | Plan | Tagged in Entrata | Base rent | Plan rent today | Below plan | On website | Note |",
+                  "|---|---|---|---|---|---|---|---|"]
+        for r in rec["loss_leaders"]:
+            lines.append(f"| {r['unit_number']} | {r['floorplan']} | {'yes' if r['tagged'] else 'no'} | {_money(r['base_rent'])} "
+                         f"| {_money(r['plan_rent'])} | {r['discount_pct']:.0%} | {'yes' if r['on_website'] else 'no'} | {r['note']} |")
+    if any(r["advertised_rent"] for r in rec.get("ad_check") or []):
+        lines += ["", "## Advertised rents", "", "| Plan | Advertised | Lowest open unit, base | With fees | Today's rent used here | Check |",
+                  "|---|---|---|---|---|---|"]
+        for r in rec["ad_check"]:
+            lines.append(f"| {r['floorplan']} | {_money(r['advertised_rent'])} | {_money(r['entrata_low_base'])} "
+                         f"| {_money(r['entrata_low_total'])} | {_money(r['module_current_base'])} | {r['check']} |")
+    return lines
 
 
 def render_presentation(rec: dict) -> list[str]:
@@ -225,6 +245,8 @@ def write_outputs(cfg: Config, rec: dict, data_dir: Path = DATA_DIR) -> Path:
     _csv(out / "other_charges.csv", fees.get("observed") or [])
     _csv(out / "vacancy_by_month.csv", (rec.get("vacancy_cost") or {}).get("rows") or [])
     _csv(out / "loss_leader.csv", [{"floorplan": p.floorplan, **(p.signals.get("loss_leader") or {})} for p in rec["plans"]])
+    _csv(out / "loss_leader_units.csv", rec.get("loss_leaders") or [])
+    _csv(out / "ad_check.csv", rec.get("ad_check") or [])
     summary = {k: v for k, v in rec.items() if k not in ("plans",)}
     if ap:
         summary["amenity_premiums"] = {k: v for k, v in ap.items() if k != "intake"}

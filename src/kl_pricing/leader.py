@@ -10,7 +10,7 @@ reset lower. It is the right tool only when the plan's problem is traffic:
 - the plan has at least ``min_vacant_units`` units vacant or ready soon.
 
 The leader is the least desirable vacant unit: fewest premiums, then longest on
-market. The rest of the plan skips the traffic-limited pace cut.
+market. A plan that already has a low-priced unit gets no second one. The rest of the plan skips the traffic-limited pace cut.
 """
 from __future__ import annotations
 
@@ -21,17 +21,26 @@ from .presentation import present_rent
 
 
 def suggest(cfg: Config, plan: str, fp_sig: dict | None, avail: list[dict], today: date, rec_base: float | None,
-            cur_base: float | None, pace_applied: float, unit_premiums: dict[str, float]) -> dict | None:
+            cur_base: float | None, pace_applied: float, unit_premiums: dict[str, float],
+            low_units: list[dict] | None = None) -> dict | None:
     lc = cfg.section("loss_leader")
     fc = cfg.section("funnel")
     pc = cfg.section("presentation")
     if not lc.get("enabled") or not fp_sig or not rec_base:
         return None
     soon = today + timedelta(days=lc["ready_within_days"])
-    vacant = [u for u in avail if u.get("available_date") and date.fromisoformat(u["available_date"]) <= soon]
+    leaders = [r for r in low_units or [] if r["tagged"] and r["discount_pct"] >= 0.005]
+    unmarked = [r for r in low_units or [] if not r["tagged"]]
+    tagged = {r["unit_number"] for r in low_units or [] if r["tagged"]}
+    vacant = [u for u in avail if u["unit_number"] not in tagged and u.get("available_date") and date.fromisoformat(u["available_date"]) <= soon]
     poor = fc["poor_conversion_ratio"]
     why_not = None
-    if fp_sig["raw_adj_pct"] >= 0:
+    if leaders:
+        why_not = f"plan already has a loss leader: unit {leaders[0]['unit_number']} at ${leaders[0]['base_rent']:,.0f}"
+    elif unmarked:
+        why_not = (f"unit {unmarked[0]['unit_number']} is already {unmarked[0]['discount_pct']:.0%} below the plan at "
+                   f"${unmarked[0]['base_rent']:,.0f}, with no loss-leader tag in Entrata")
+    elif fp_sig["raw_adj_pct"] >= 0:
         why_not = "plan is leasing on pace"
     elif fp_sig["conversion_ratio"] <= poor:
         why_not = "prospects tour but don't apply, so price/value is the problem, not traffic"

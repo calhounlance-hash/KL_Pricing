@@ -88,9 +88,10 @@ def choose_increase(cfg: Config, rent: float, other: float, market: float | None
 
 def renewal_offers(cfg: Config, leases: list[dict], plan_rents: dict[str, float], profile: dict, caps: dict,
                    season: dict, today: date, plan_new_lease: dict[str, float] | None = None,
-                   exposure_scale: float = 1.0) -> list[dict]:
+                   exposure_scale: float = 1.0, base_plans: set[str] | frozenset = frozenset()) -> list[dict]:
     """plan_rents: leveled comp market rent per plan (what the resident could rent elsewhere).
-    plan_new_lease: our recommended 12-month new-lease effective rent (what we re-lease at if they leave)."""
+    plan_new_lease: our recommended 12-month new-lease effective rent (what we re-lease at if they leave).
+    base_plans: plans whose rents above are already base rent, so ``market_fee_basis_usd`` is not taken off again."""
     rc = cfg.section("renewals")
     ec = cfg.section("expirations")
     sc = cfg.section("seasonality")
@@ -116,16 +117,17 @@ def renewal_offers(cfg: Config, leases: list[dict], plan_rents: dict[str, float]
         plan = l.get("floorplan")
         market = plan_rents.get(plan)
         proxy = not market
+        basis = 0.0 if plan in base_plans and not proxy else rc["market_fee_basis_usd"]
         if proxy:  # plan not priced (e.g. off the marketing feed): assume market is current rent plus expected growth
-            market = (rent + rc["market_fee_basis_usd"]) * (1 + ec["market_growth_pct"])
+            market = (rent + basis) * (1 + ec["market_growth_pct"])
         if market:
             # Season the renewal starts in vs the season today's new-lease rent was set for.
             idx_start = season["index"][start.month]
             sea = max(-sc["max_pricing_adj_pct"], min(sc["max_pricing_adj_pct"], sc["pricing_sensitivity"] * (idx_start - idx_now)))
-            market = market * (1 + sea) - rc["market_fee_basis_usd"]
+            market = market * (1 + sea) - basis
         repl = (plan_new_lease or {}).get(plan)
         if repl:
-            repl -= rc["market_fee_basis_usd"]
+            repl -= basis
         c = choose_increase(cfg, rent, other, market, end, season, replacement=repl)
         floor = rent * (1 + (rc["min_increase_pct"] if rc["never_reduce"] else -1))
         prof = {**profile, "counts": dict(profile["counts"])}
