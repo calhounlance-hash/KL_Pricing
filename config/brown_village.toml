@@ -1,0 +1,29 @@
+# Brown Village: 48-unit garden apartments in Stone Mountain, GA (Churchill).
+# Comp set only, 2026-12-30. NOT ready to price: no units in Entrata yet.
+[property]
+key = "brown_village"
+name = "Brown Village"
+entrata_property_id = 100198765
+address = "5030 W Mountain St, Stone Mountain, GA 30083"
+zip = "30083"
+total_units = 48
+segment = "MFR"
+year_built = 1970
+rentcast_property_type = "Apartment"
+stage = "stabilized"
+
+# Size is CoStar's 1,040 sf average. Public listings say 950 and 1,175; replace with measured size.
+[floorplans.2x1]
+bedrooms = 2
+bathrooms = 1
+sqft = 1040
+
+[subject_features]
+# ASSUMED: residents pay utilities, washer/dryer hookups only, no amenities. Confirm.
+washer_dryer = false
+utilities_included = false
+required_monthly_fees = 0
+
+[comps]
+age_reference_year = 1970
+age_adjust_both_ways = true
